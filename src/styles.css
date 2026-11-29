@@ -256,7 +256,7 @@ html.lumen-stage-on .champion-select .champion-select-background {
   position: fixed;
   left: 14px;
   bottom: 14px;
-  z-index: 8999;
+  z-index: 2147483000; /* above the client's own layers */
   display: grid;
   place-items: center;
   width: 36px;
@@ -286,7 +286,7 @@ html.lumen-stage-on .champion-select .champion-select-background {
 #lu-vault {
   position: fixed;
   inset: 0;
-  z-index: 9000;
+  z-index: 2147483001;
   overflow: hidden;
   color: var(--lu-gold-1);
   font-family: var(--lu-body);
@@ -976,7 +976,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
   position: fixed;
   left: 60px;
   bottom: 14px;
-  z-index: 8999;
+  z-index: 2147483000;
   display: flex;
   align-items: stretch;
   background: rgba(1, 10, 19, 0.94);
@@ -1071,7 +1071,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 #lu-tilt {
   position: fixed;
   inset: 0;
-  z-index: 9500;
+  z-index: 2147483002;
   display: grid;
   place-items: center;
   background: rgba(1, 10, 19, 0.82);

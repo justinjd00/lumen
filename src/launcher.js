@@ -1,7 +1,7 @@
 // Corner button, keyboard shortcut, Pengu command bar entry, and deal alerts.
 
 import { data, onData } from "./data.js";
-import { h, svg, fmt, timeLeft } from "./dom.js";
+import { h, svg, fmt, timeLeft, rescueClicks } from "./dom.js";
 import { icons } from "./icons.js";
 import { getSettings, subscribe, wishIds, unseenSaleKeys, markSalesSeen } from "./store.js";
 import { openVault, toggleVault } from "./vault.js";
@@ -29,10 +29,12 @@ function renderButton() {
   if (!button) {
     button = h(
       "button",
-      { id: "lu-launcher", "aria-label": "Open Lumen Vault (Ctrl+Shift+L)", title: "Lumen Vault  ·  Ctrl+Shift+L", onclick: () => openVault() },
+      { id: "lu-launcher", type: "button", "aria-label": "Open Lumen Vault (Ctrl+Shift+L)", title: "Lumen Vault  ·  Ctrl+Shift+L" },
       svg(icons.mark)
     );
     document.body.append(button);
+    // One handler for mouse and keyboard; also works under client layers.
+    rescueClicks(button, () => toggleVault());
   }
   button.classList.toggle("has-deal", data.ready && dealKeys().length > 0);
 }

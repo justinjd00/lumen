@@ -264,7 +264,7 @@ html.lumen-stage-on .champion-select .champion-select-background {
   position: fixed;
   left: 14px;
   bottom: 14px;
-  z-index: 8999;
+  z-index: 2147483000; /* above the client's own layers */
   display: grid;
   place-items: center;
   width: 36px;
@@ -294,7 +294,7 @@ html.lumen-stage-on .champion-select .champion-select-background {
 #lu-vault {
   position: fixed;
   inset: 0;
-  z-index: 9000;
+  z-index: 2147483001;
   overflow: hidden;
   color: var(--lu-gold-1);
   font-family: var(--lu-body);
@@ -984,7 +984,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
   position: fixed;
   left: 60px;
   bottom: 14px;
-  z-index: 8999;
+  z-index: 2147483000;
   display: flex;
   align-items: stretch;
   background: rgba(1, 10, 19, 0.94);
@@ -1079,7 +1079,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 #lu-tilt {
   position: fixed;
   inset: 0;
-  z-index: 9500;
+  z-index: 2147483002;
   display: grid;
   place-items: center;
   background: rgba(1, 10, 19, 0.82);
@@ -1424,6 +1424,36 @@ function timeLeft(iso) {
   if (hours < 1) return "ends within the hour";
   if (hours < 48) return `${hours} h left`;
   return `${Math.round(hours / 24)} days left`;
+}
+var LUMEN_SURFACES = "#lu-vault, #lu-tilt, .lu-settings";
+function rescueClicks(el2, onActivate) {
+  const inside = (e) => {
+    if (!el2.isConnected || !e.isTrusted) return false;
+    const r = el2.getBoundingClientRect();
+    if (!(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return false;
+    const top = document.elementFromPoint(e.clientX, e.clientY);
+    return !(top && top !== el2 && !el2.contains(top) && top.closest(LUMEN_SURFACES));
+  };
+  const swallow = (e) => {
+    if (e.target === el2 || el2.contains(e.target) || inside(e)) {
+      e.stopPropagation();
+      return true;
+    }
+    return false;
+  };
+  const onClick = (e) => {
+    if (swallow(e)) {
+      e.preventDefault();
+      onActivate(e);
+    }
+  };
+  const types = ["pointerdown", "mousedown", "pointerup", "mouseup"];
+  for (const type of types) window.addEventListener(type, swallow, true);
+  window.addEventListener("click", onClick, true);
+  return () => {
+    for (const type of types) window.removeEventListener(type, swallow, true);
+    window.removeEventListener("click", onClick, true);
+  };
 }
 
 // src/icons.js
@@ -3238,10 +3268,11 @@ function renderButton() {
   if (!button) {
     button = h(
       "button",
-      { id: "lu-launcher", "aria-label": "Open Lumen Vault (Ctrl+Shift+L)", title: "Lumen Vault  \xB7  Ctrl+Shift+L", onclick: () => openVault2() },
+      { id: "lu-launcher", type: "button", "aria-label": "Open Lumen Vault (Ctrl+Shift+L)", title: "Lumen Vault  \xB7  Ctrl+Shift+L" },
       svg(icons.mark)
     );
     document.body.append(button);
+    rescueClicks(button, () => toggleVault());
   }
   button.classList.toggle("has-deal", data.ready && dealKeys().length > 0);
 }
@@ -3283,8 +3314,11 @@ var openVault3 = () => {
 var setPostgameOpener = (fn) => openVault3 = fn;
 var el = null;
 var timer = 0;
+var release = [];
 function hide() {
   clearTimeout(timer);
+  release.forEach((fn) => fn());
+  release = [];
   if (el) el.remove();
   el = null;
 }
@@ -3298,18 +3332,16 @@ function show(rec) {
     hide();
   };
   if (getSettings().filmAuto) return open();
-  el = h(
-    "div",
-    { id: "lu-postgame", role: "status" },
-    h(
-      "button",
-      { class: "lu-postgame-open", onclick: open },
-      svg(icons.mark),
-      h("span", null, h("b", null, "Film Room"), h("small", null, rec.deaths.length ? `Your ${rec.deaths.length} deaths and your lane, on the map` : "This game on the map"))
-    ),
-    h("button", { class: "lu-iconbtn", "aria-label": "Dismiss", onclick: hide }, svg(icons.close))
+  const openBtn = h(
+    "button",
+    { class: "lu-postgame-open", type: "button" },
+    svg(icons.mark),
+    h("span", null, h("b", null, "Film Room"), h("small", null, rec.deaths.length ? `Your ${rec.deaths.length} deaths and your lane, on the map` : "This game on the map"))
   );
+  const closeBtn = h("button", { class: "lu-iconbtn", type: "button", "aria-label": "Dismiss" }, svg(icons.close));
+  el = h("div", { id: "lu-postgame", role: "status" }, openBtn, closeBtn);
   document.body.append(el);
+  release = [rescueClicks(openBtn, open), rescueClicks(closeBtn, hide)];
   timer = setTimeout(hide, 9e4);
 }
 async function onEndOfGame() {

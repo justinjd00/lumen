@@ -210,6 +210,14 @@ if (scene === "champselect") {
   window.Lumen.open(opts);
   if (params.get("settings") === "1") document.querySelector(".lu-top .lu-iconbtn").click();
 }
+// The real client stacks transparent full-window layers (modals, toasts,
+// tooltips) above everything plugins add early. Simulate one.
+if (params.get("overlay")) {
+  const layer = document.createElement("div");
+  layer.id = "mock-client-layer";
+  layer.style.cssText = `position:fixed;inset:0;z-index:${params.get("overlay") === "max" ? 2147483647 : 9000};background:transparent`;
+  document.body.append(layer);
+}
 window.__ready = true;
 </script>
 </body>

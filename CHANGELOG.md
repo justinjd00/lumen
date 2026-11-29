@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1, 2026-11-29
+
+- The corner button opens the Vault on click again. The client's own window layers could swallow the click; Lumen's buttons now sit above them and catch clicks on their area first.
+
 ## 0.2.0, 2026-11-29
 
 Insights: Lumen now learns from your own games.

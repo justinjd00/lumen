@@ -1,12 +1,12 @@
 {
   "name": "lumen",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Reactive champ select, a skin Vault with wishlist and deals, and Insights from your own games (Film Room, Death Map). A Pengu Loader plugin for the League of Legends client.",
   "scripts": {
     "build": "node build.mjs",
     "preview": "python3 mock/server.py 8787",
     "shots": "node mock/shoot.mjs",
-    "test:ui": "node mock/interact.mjs",
+    "test:ui": "node mock/interact.mjs && node mock/launcher-check.mjs",
     "test": "node --test tests/*.test.mjs",
     "media": "node mock/media.mjs"
   },

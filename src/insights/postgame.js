@@ -2,7 +2,7 @@
 // Film Room with one button (or open it, if the player asked for that).
 
 import { observe, get } from "../lcu.js";
-import { h, svg } from "../dom.js";
+import { h, svg, rescueClicks } from "../dom.js";
 import { icons } from "../icons.js";
 import { getSettings } from "../store.js";
 import { history, syncHistory, recordById } from "./history.js";
@@ -13,9 +13,12 @@ export const setPostgameOpener = (fn) => (openVault = fn);
 
 let el = null;
 let timer = 0;
+let release = [];
 
 function hide() {
   clearTimeout(timer);
+  release.forEach((fn) => fn());
+  release = [];
   if (el) el.remove();
   el = null;
 }
@@ -30,18 +33,16 @@ function show(rec) {
     hide();
   };
   if (getSettings().filmAuto) return open();
-  el = h(
-    "div",
-    { id: "lu-postgame", role: "status" },
-    h(
+  const openBtn = h(
       "button",
-      { class: "lu-postgame-open", onclick: open },
+      { class: "lu-postgame-open", type: "button" },
       svg(icons.mark),
       h("span", null, h("b", null, "Film Room"), h("small", null, rec.deaths.length ? `Your ${rec.deaths.length} deaths and your lane, on the map` : "This game on the map"))
-    ),
-    h("button", { class: "lu-iconbtn", "aria-label": "Dismiss", onclick: hide }, svg(icons.close))
-  );
+    );
+  const closeBtn = h("button", { class: "lu-iconbtn", type: "button", "aria-label": "Dismiss" }, svg(icons.close));
+  el = h("div", { id: "lu-postgame", role: "status" }, openBtn, closeBtn);
   document.body.append(el);
+  release = [rescueClicks(openBtn, open), rescueClicks(closeBtn, hide)];
   timer = setTimeout(hide, 90000);
 }
 

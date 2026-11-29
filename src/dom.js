@@ -66,3 +66,38 @@ export function waitFor(selector, root = document, timeout = 0) {
     if (timeout) setTimeout(() => (mo.disconnect(), resolve(null)), timeout);
   });
 }
+
+// The League client stacks its own transparent layers over the whole window,
+// which can swallow clicks meant for elements Lumen adds. This catches clicks
+// on `el`'s area in the capture phase, before any client layer sees them.
+// It only steps in when no other Lumen surface lies on top of that spot.
+const LUMEN_SURFACES = "#lu-vault, #lu-tilt, .lu-settings";
+export function rescueClicks(el, onActivate) {
+  const inside = (e) => {
+    if (!el.isConnected || !e.isTrusted) return false;
+    const r = el.getBoundingClientRect();
+    if (!(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return false;
+    const top = document.elementFromPoint(e.clientX, e.clientY);
+    return !(top && top !== el && !el.contains(top) && top.closest(LUMEN_SURFACES));
+  };
+  const swallow = (e) => {
+    if (e.target === el || el.contains(e.target) || inside(e)) {
+      e.stopPropagation();
+      return true;
+    }
+    return false;
+  };
+  const onClick = (e) => {
+    if (swallow(e)) {
+      e.preventDefault();
+      onActivate(e);
+    }
+  };
+  const types = ["pointerdown", "mousedown", "pointerup", "mouseup"];
+  for (const type of types) window.addEventListener(type, swallow, true);
+  window.addEventListener("click", onClick, true);
+  return () => {
+    for (const type of types) window.removeEventListener(type, swallow, true);
+    window.removeEventListener("click", onClick, true);
+  };
+}
