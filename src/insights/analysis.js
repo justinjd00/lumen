@@ -1,6 +1,7 @@
 // Insight functions over GameRecords. Pure: no DOM, no network, so every
 // claim Lumen makes can be unit-tested. Thresholds keep thin samples quiet.
 
+import { t } from "../i18n.js";
 import { zoneOf, zoneLabel, toMap } from "./rift.js";
 
 export const MIN_DEATHS = 15;
@@ -189,28 +190,28 @@ export function smartPick(records, ctx, facts) {
 
   const out = cands.map(([champ, p]) => {
     let score = (p.wins + 2) / (p.games + 4);
-    const reasons = [`${p.wins} wins in ${p.games} games.`];
+    const reasons = [t(p.wins === 1 ? "{w} win in {g} games." : "{w} wins in {g} games.", { w: p.wins, g: p.games })];
     let vsDelta = 0;
     for (const e of ctx.enemies || []) {
       const g = records.filter((r) => r.champ === champ && r.enemies.includes(e));
       if (g.length < MIN_MATCHUP) continue;
       const w = g.filter((r) => r.win).length;
       vsDelta += w - (g.length - w);
-      if (w / g.length >= 0.6) reasons.push(`You won ${w} of ${g.length} against {champ:${e}}.`); // UI swaps in the name
+      if (w / g.length >= 0.6) reasons.push(t("You won {w} of {g} against {enemy}.", { w, g: g.length, enemy: `{champ:${e}}` })); // UI swaps in the name
     }
     score += Math.max(-0.15, Math.min(0.15, 0.05 * vsDelta));
     const f = facts.get(champ);
     if (f && teamKnown) {
       if (f.damage === "kMagic" && !hasMagic) {
         score += 0.08;
-        reasons.push("Your team has no magic damage yet.");
+        reasons.push(t("Your team has no magic damage yet."));
       } else if (f.damage === "kPhysical" && !hasPhys) {
         score += 0.08;
-        reasons.push("Your team has no physical damage yet.");
+        reasons.push(t("Your team has no physical damage yet."));
       }
       if (f.durability >= 3 && !hasFront) {
         score += 0.05;
-        reasons.push("Your team has no frontline yet.");
+        reasons.push(t("Your team has no frontline yet."));
       }
     }
     return { champ, score, reasons };

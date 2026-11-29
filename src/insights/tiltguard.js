@@ -3,6 +3,7 @@
 // says why, with one click to queue anyway. In a party it only warns, so
 // friends are never pulled out of queue by one player's plugin.
 
+import { t as tr, word } from "../i18n.js";
 import { get, send, observe, log } from "../lcu.js";
 import { h, svg } from "../dom.js";
 import { icons } from "../icons.js";
@@ -14,7 +15,7 @@ const SESSION_GAP_MS = 45 * 60e3;
 const tg = { overrideUntil: 0, el: null, tick: 0 };
 
 const words = ["zero", "one", "two", "three", "four", "five"];
-const say = (n) => words[n] || String(n);
+const say = (n) => word(words[n] || String(n));
 
 export function tiltState(now = Date.now()) {
   const s = getSettings();
@@ -60,18 +61,18 @@ function notice(state) {
       "div",
       { class: "lu-tilt-panel" },
       h("div", { class: "lu-tilt-mark" }, svg(icons.mark)),
-      h("h2", { id: "lu-tilt-title", class: "lu-tilt-title" }, `${say(state.losses).replace(/^./, (c) => c.toUpperCase())} losses in a row`),
-      h("p", { class: "lu-tilt-text" }, "Lumen paused this queue. Your break ends in ", timer, "."),
+      h("h2", { id: "lu-tilt-title", class: "lu-tilt-title" }, tr("{n} losses in a row", { n: say(state.losses) }).replace(/^./, (c) => c.toUpperCase())),
+      h("p", { class: "lu-tilt-text" }, tr("Lumen paused this queue. Your break ends in "), timer, "."),
       stats.situations >= MIN_STREAK
-        ? h("p", { class: "lu-tilt-stat" }, `After ${say(n)} losses in a row, your next game was a win ${stats.nextWins} ${stats.nextWins === 1 ? "time" : "times"} out of ${stats.situations}.`)
-        : h("p", { class: "lu-tilt-stat" }, "Get up, drink something, look at something far away. The next game will still be there."),
+        ? h("p", { class: "lu-tilt-stat" }, tr("After {n} losses in a row, your next game was a win {w} of {s} times.", { n: say(n), w: stats.nextWins, s: stats.situations }))
+        : h("p", { class: "lu-tilt-stat" }, tr("Get up, drink something, look at something far away. The next game will still be there.")),
       h(
         "div",
         { class: "lu-actions" },
-        h("button", { class: "lu-btn", onclick: close }, "Take the break"),
-        h("button", { class: "lu-btn lu-btn-quiet", onclick: queueAnyway }, "Queue anyway")
+        h("button", { class: "lu-btn", onclick: close }, tr("Take the break")),
+        h("button", { class: "lu-btn lu-btn-quiet", onclick: queueAnyway }, tr("Queue anyway"))
       ),
-      h("p", { class: "lu-tilt-foot" }, "You set this up in Lumen’s settings. Turn it off there any time.")
+      h("p", { class: "lu-tilt-foot" }, tr("You set this up in Lumen’s settings. Turn it off there any time."))
     )
   );
   document.body.append(tg.el);
@@ -92,7 +93,7 @@ async function onSearch(state) {
   const lobby = await get("/lol-lobby/v2/lobby", null);
   const members = lobby && Array.isArray(lobby.members) ? lobby.members.length : 1;
   if (members > 1) {
-    const msg = `${say(t.losses).replace(/^./, (c) => c.toUpperCase())} losses in a row. You are in a party, so Lumen leaves the queue alone. Your break would end in ${left(t.cooldownUntil - Date.now())}.`;
+    const msg = tr("{n} losses in a row. You are in a party, so Lumen leaves the queue alone. Your break would end in {left}.", { n: say(t.losses), left: left(t.cooldownUntil - Date.now()) }).replace(/^./, (c) => c.toUpperCase());
     if (window.Toast) window.Toast.success(msg);
     else log(msg);
     tg.overrideUntil = t.cooldownUntil; // warn once per streak

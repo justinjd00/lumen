@@ -1132,6 +1132,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-mu-lines { display: grid; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; }
 .lu-mu-line { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; line-height: 1.3; color: var(--lu-grey-1); }
 .lu-mu-line img { width: 22px; height: 22px; border: 1px solid rgba(200, 70, 60, 0.7); }
+.lu-mu-line.is-thin { opacity: 0.72; }
 .lu-mu-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .lu-mu-text b { margin-right: 5px; font-weight: 700; color: var(--lu-gold-1); }
 .lu-mu-text em { font-style: normal; color: var(--lu-gold-2); }

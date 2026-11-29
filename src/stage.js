@@ -3,6 +3,7 @@
 // has a video), a slow drift, a wash in the skin's own colour, and a compact
 // card that says honestly whether you own it and what it costs right now.
 
+import { t } from "./i18n.js";
 import { get, observe } from "./lcu.js";
 import { data, load, onData, skinsForChampion } from "./data.js";
 import { h, svg, fmt, timeLeft, fill } from "./dom.js";
@@ -147,11 +148,11 @@ async function tint(skin) {
 }
 
 function priceLine(skin) {
-  if (skin.isBase) return h("span", { class: "lu-state is-owned" }, svg(icons.check), "Default");
-  if (skin.owned) return h("span", { class: "lu-state is-owned" }, svg(icons.check), "Owned");
+  if (skin.isBase) return h("span", { class: "lu-state is-owned" }, svg(icons.check), t("Default"));
+  if (skin.owned) return h("span", { class: "lu-state is-owned" }, svg(icons.check), t("Owned"));
   const parts = [];
   if (skin.offer) {
-    parts.push(h("span", { class: "lu-state is-deal" }, svg(icons.tag), `${fmt(skin.offer.cost)} RP in Your Shop`));
+    parts.push(h("span", { class: "lu-state is-deal" }, svg(icons.tag), t("{cost} RP in Your Shop", { cost: fmt(skin.offer.cost) })));
   } else if (skin.sale) {
     parts.push(
       h("span", { class: "lu-state is-deal" }, svg(icons.tag), `${fmt(skin.sale.cost)} RP`),
@@ -160,9 +161,9 @@ function priceLine(skin) {
   } else if (skin.price) {
     parts.push(h("span", { class: "lu-state" }, `${fmt(skin.price.cost)} ${skin.price.currency}`));
   } else {
-    parts.push(h("span", { class: "lu-state is-muted" }, skin.legacy ? "Legacy, not in store" : "Not in store"));
+    parts.push(h("span", { class: "lu-state is-muted" }, skin.legacy ? t("Legacy, not in store") : t("Not in store")));
   }
-  if (skin.shard) parts.push(h("span", { class: "lu-state is-shard" }, svg(icons.shard), "Shard in loot"));
+  if (skin.shard) parts.push(h("span", { class: "lu-state is-shard" }, svg(icons.shard), t("Shard in loot")));
   return parts;
 }
 
@@ -192,15 +193,15 @@ function renderCard(skin) {
             {
               class: "lu-iconbtn" + (wished ? " is-on" : ""),
               "aria-pressed": wished ? "true" : "false",
-              "aria-label": wished ? "Remove from wishlist" : "Add to wishlist",
-              title: wished ? "Remove from wishlist" : "Add to wishlist",
+              "aria-label": wished ? t("Remove from wishlist") : t("Add to wishlist"),
+              title: wished ? t("Remove from wishlist") : t("Add to wishlist"),
               onclick: () => toggleWish(skin.id),
             },
             svg(wished ? icons.heartFill : icons.heart)
           ),
       h(
         "button",
-        { class: "lu-iconbtn lu-vault-btn", "aria-label": "Open in the Lumen Vault", title: "Open this champion in the Lumen Vault", onclick: () => openVault({ championId: skin.championId, skinId: skin.id }) },
+        { class: "lu-iconbtn lu-vault-btn", "aria-label": t("Open in the Lumen Vault"), title: t("Open this champion in the Lumen Vault"), onclick: () => openVault({ championId: skin.championId, skinId: skin.id }) },
         svg(icons.mark)
       )
     )

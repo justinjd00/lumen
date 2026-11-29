@@ -6,7 +6,8 @@
  */
 
 import css from "./styles.css";
-import { bindSocket, log } from "./lcu.js";
+import { bindSocket, log, get } from "./lcu.js";
+import { detectLang } from "./i18n.js";
 import { load, watch } from "./data.js";
 import { initStage, setVaultOpener } from "./stage.js";
 import { initVault, openVault } from "./vault.js";
@@ -28,8 +29,10 @@ export function init(context) {
   if (context && context.socket) bindSocket(context.socket);
 }
 
-function load_() {
+async function load_() {
   injectStyles();
+  // Language first, so every label is built in the client's language.
+  await Promise.race([detectLang(get), new Promise((r) => setTimeout(r, 1500))]);
   setVaultOpener(openVault);
   initVault();
   initStage();

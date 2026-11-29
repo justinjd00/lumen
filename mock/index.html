@@ -130,6 +130,7 @@ const routes = {
   "/lol-loot/v1/player-loot": loot,
   "/lol-champion-mastery/v1/local-player/champion-mastery": mastery,
   "/lol-inventory/v1/wallet/RP": { RP: 1135 },
+  "/riotclient/region-locale": { locale: params.get("lang") === "de" ? "de_DE" : "en_US" },
   "/lol-champ-select/v1/session": scene === "champselect" ? session(222004) : null,
   "/lol-perks/v1/pages": [{ id: 1, name: "Default", isDeletable: false }, { id: 10, name: "My page", isDeletable: true }],
   "/lol-perks/v1/inventory": { ownedPageCount: params.get("runes") === "full" ? 1 : 4 },
@@ -229,7 +230,7 @@ else document.body.insertAdjacentHTML("beforeend", `<div class="client-nav"><spa
 
 const plugin = await import("/dist/Lumen/index.js");
 plugin.init({ socket });
-plugin.load();
+await plugin.load();
 
 // Lumen waits for the client to settle; the harness can skip that.
 await window.Lumen.reload();

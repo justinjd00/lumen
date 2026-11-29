@@ -121,6 +121,11 @@ await b.close();
   ok2(await p.isVisible(".lu-skincard .lu-iconbtn[aria-pressed]"), "unowned skin: wishlist button in the row");
   await p.close();
 
+  p = await open("?scene=champselect&lang=de&skin=222038&toasts=0");
+  ok2((await p.textContent(".lu-mu-runes")).includes("Runen") && (await p.textContent(".lu-mu-head")).startsWith("Dein"), "German client: champ select panel in German");
+  ok2((await p.textContent(".lu-skincard .lu-card-price")).includes("noch"), "German client: time left in German");
+  await p.close();
+
   p = await open("?scene=champselect&pick=1&toasts=0");
   ok2(await clear(p), "pick phase: cards keep enemy team and bans visible");
   await p.click(".lu-pick-row");

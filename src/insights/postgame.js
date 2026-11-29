@@ -1,6 +1,7 @@
 // After a game: once the finished game shows up in match history, offer the
 // Film Room with one button (or open it, if the player asked for that).
 
+import { t } from "../i18n.js";
 import { observe, get } from "../lcu.js";
 import { h, svg, rescueClicks } from "../dom.js";
 import { icons } from "../icons.js";
@@ -37,9 +38,9 @@ function show(rec) {
       "button",
       { class: "lu-postgame-open", type: "button" },
       svg(icons.mark),
-      h("span", null, h("b", null, "Film Room"), h("small", null, rec.deaths.length ? `Your ${rec.deaths.length} deaths and your lane, on the map` : "This game on the map"))
+      h("span", null, h("b", null, "Film Room"), h("small", null, rec.deaths.length ? t("Your {n} deaths and your lane, on the map", { n: rec.deaths.length }) : t("This game on the map")))
     );
-  const closeBtn = h("button", { class: "lu-iconbtn", type: "button", "aria-label": "Dismiss" }, svg(icons.close));
+  const closeBtn = h("button", { class: "lu-iconbtn", type: "button", "aria-label": t("Dismiss") }, svg(icons.close));
   el = h("div", { id: "lu-postgame", role: "status" }, openBtn, closeBtn);
   document.body.append(el);
   release = [

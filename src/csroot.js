@@ -4,6 +4,7 @@
 // remembers both, because champ select layouts differ between client
 // versions and screen sizes. Double-click the bar to put it back.
 
+import { t } from "./i18n.js";
 import { loadKey, saveKey } from "./store.js";
 import { h, svg } from "./dom.js";
 import { icons } from "./icons.js";
@@ -41,13 +42,13 @@ function setFolded(col, folded) {
   const btn = col.querySelector(".lu-cs-fold");
   if (btn) {
     btn.setAttribute("aria-expanded", folded ? "false" : "true");
-    btn.title = folded ? "Show Lumen" : "Hide Lumen";
+    btn.title = folded ? t("Show Lumen") : t("Hide Lumen");
   }
 }
 
 function makeBar(col, root) {
-  const fold = h("button", { class: "lu-cs-fold", type: "button", "aria-label": "Show or hide Lumen cards" }, svg(icons.chevron));
-  const bar = h("div", { class: "lu-cs-bar", title: "Drag to move. Double-click to reset." }, svg(icons.mark), h("span", null, "Lumen"), h("i", { class: "lu-cs-grip", "aria-hidden": "true" }), fold);
+  const fold = h("button", { class: "lu-cs-fold", type: "button", "aria-label": t("Show or hide Lumen cards") }, svg(icons.chevron));
+  const bar = h("div", { class: "lu-cs-bar", title: t("Drag to move. Double-click to reset.") }, svg(icons.mark), h("span", null, "Lumen"), h("i", { class: "lu-cs-grip", "aria-hidden": "true" }), fold);
 
   fold.addEventListener("click", (e) => {
     e.stopPropagation();

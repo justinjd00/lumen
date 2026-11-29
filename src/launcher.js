@@ -1,8 +1,10 @@
 // Corner button, keyboard shortcut, Pengu command bar entry, and deal alerts.
 
+import { t } from "./i18n.js";
 import { data, onData } from "./data.js";
 import { h, svg, fmt, timeLeft, rescueClicks } from "./dom.js";
 import { icons } from "./icons.js";
+import { findRoot } from "./csroot.js";
 import { getSettings, subscribe, wishIds, unseenSaleKeys, markSalesSeen } from "./store.js";
 import { openVault, toggleVault } from "./vault.js";
 
@@ -27,7 +29,7 @@ function dealKeys() {
 const findButton = () => document.getElementById(ID);
 
 function createButton() {
-  return h("button", { id: ID, type: "button", "aria-label": "Open Lumen Vault (Ctrl+Shift+L)", title: "Lumen  ·  Ctrl+Shift+L" }, svg(icons.mark));
+  return h("button", { id: ID, type: "button", "aria-label": t("Open Lumen Vault (Ctrl+Shift+L)"), title: t("Lumen  ·  Ctrl+Shift+L") }, svg(icons.mark));
 }
 
 function placeButton() {
@@ -51,6 +53,9 @@ function placeButton() {
     button.classList.remove("is-docked");
     if (button.parentElement !== document.body) document.body.append(button);
   }
+  // Champ select has no social bar, and its bottom-left corner is the chat.
+  // Lumen's own panel and Ctrl+Shift+L cover that screen, so no loose button.
+  button.hidden = !bar && Boolean(findRoot());
   button.classList.toggle("has-deal", data.ready && dealKeys().length > 0);
   if (!clicksBound) {
     clicksBound = true;
@@ -86,11 +91,12 @@ function alertDeals() {
   const first = data.skinById.get(Number(fresh[0].split(":")[1]));
   const deal = first.offer && fresh[0].startsWith("offer") ? first.offer : first.sale;
   const more = fresh.length - 1;
+  const inShop = first.offer && fresh[0].startsWith("offer");
+  const left = timeLeft(deal.endDate);
   const msg =
-    `${first.name} from your wishlist is ${fmt(deal.cost)} RP${first.offer && fresh[0].startsWith("offer") ? " in Your Shop" : " this week"}` +
-    (timeLeft(deal.endDate) ? `, ${timeLeft(deal.endDate)}` : "") +
-    "." +
-    (more > 0 ? ` ${more} more wishlisted ${more === 1 ? "skin is" : "skins are"} discounted.` : "");
+    t(inShop ? "{skin} from your wishlist is {cost} RP in Your Shop." : "{skin} from your wishlist is {cost} RP this week.", { skin: first.name, cost: fmt(deal.cost) }) +
+    (left ? ` (${left})` : "") +
+    (more > 0 ? " " + (more === 1 ? t("1 more wishlisted skin is discounted.") : t("{n} more wishlisted skins are discounted.", { n: more })) : "");
   if (window.Toast) window.Toast.success(msg);
   else console.log("[Lumen]", msg);
 }
@@ -104,9 +110,9 @@ export function initLauncher() {
   });
   if (window.CommandBar && typeof window.CommandBar.addAction === "function") {
     try {
-      window.CommandBar.addAction({ name: "Lumen: open Vault", legend: "Ctrl+Shift+L", tags: ["lumen", "skins", "wishlist"], group: "Lumen", perform: () => openVault() });
-      window.CommandBar.addAction({ name: "Lumen: wishlist", tags: ["lumen", "wishlist"], group: "Lumen", perform: () => openVault({ view: "wishlist" }) });
-      window.CommandBar.addAction({ name: "Lumen: deals", tags: ["lumen", "sale"], group: "Lumen", perform: () => openVault({ view: "sales" }) });
+      window.CommandBar.addAction({ name: t("Lumen: open Vault"), legend: "Ctrl+Shift+L", tags: ["lumen", "skins", "wishlist"], group: "Lumen", perform: () => openVault() });
+      window.CommandBar.addAction({ name: t("Lumen: wishlist"), tags: ["lumen", "wishlist"], group: "Lumen", perform: () => openVault({ view: "wishlist" }) });
+      window.CommandBar.addAction({ name: t("Lumen: deals"), tags: ["lumen", "sale"], group: "Lumen", perform: () => openVault({ view: "sales" }) });
     } catch {
       /* older Pengu builds have a different CommandBar shape */
     }

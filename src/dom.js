@@ -1,5 +1,6 @@
 // Tiny DOM helpers. No framework: the client already runs plenty of code and
 // Lumen should add as little as possible to it.
+import { t } from "./i18n.js";
 
 export function h(tag, props, ...children) {
   const el = document.createElement(tag);
@@ -46,9 +47,9 @@ export function timeLeft(iso) {
   const ms = new Date(iso).getTime() - Date.now();
   if (!(ms > 0)) return "";
   const hours = Math.floor(ms / 3.6e6);
-  if (hours < 1) return "ends within the hour";
-  if (hours < 48) return `${hours} h left`;
-  return `${Math.round(hours / 24)} days left`;
+  if (hours < 1) return t("ends within the hour");
+  if (hours < 48) return t("{n} h left", { n: hours });
+  return t("{n} days left", { n: Math.round(hours / 24) });
 }
 
 export function waitFor(selector, root = document, timeout = 0) {
