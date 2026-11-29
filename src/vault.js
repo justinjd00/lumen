@@ -7,6 +7,8 @@ import { h, svg, fmt, timeLeft, fill } from "./dom.js";
 import { icons } from "./icons.js";
 import { paletteFor } from "./palette.js";
 import { getSettings, setSetting, isWished, toggleWish, wishIds, subscribe } from "./store.js";
+import { filmRoomView, film, currentFilmRecord } from "./insights/filmroom.js";
+import { onHistory } from "./insights/history.js";
 
 const ui = {
   open: false,
@@ -143,7 +145,7 @@ function topBar() {
     "header",
     { class: "lu-top" },
     h("div", { class: "lu-brand" }, svg(icons.mark), h("span", null, "Lumen")),
-    h("nav", { class: "lu-tabs", role: "tablist" }, tab("collection", "Collection"), tab("wishlist", "Wishlist", wishCount), tab("sales", "Deals", saleCount)),
+    h("nav", { class: "lu-tabs", role: "tablist" }, tab("collection", "Collection"), tab("wishlist", "Wishlist", wishCount), tab("sales", "Deals", saleCount), tab("film", "Film Room")),
     h("div", { class: "lu-wallet" }, wallet.join("   ")),
     h(
       "button",
@@ -445,6 +447,7 @@ function body() {
   if (!data.ready) {
     return h("div", { class: "lu-body lu-loading" }, h("div", { class: "lu-rail" }, h("div", { class: "lu-skeleton lu-skeleton-rail" })), h("div", { class: "lu-main" }, h("div", { class: "lu-skeleton lu-skeleton-title" }), h("div", { class: "lu-grid" }, Array.from({ length: 8 }, () => h("div", { class: "lu-skeleton lu-skeleton-card" })))));
   }
+  if (ui.view === "film") return filmRoomView(render);
   if (ui.view === "wishlist") return h("div", { class: "lu-body is-solo" }, wishlistMain());
   if (ui.view === "sales") return h("div", { class: "lu-body is-solo" }, salesMain());
   return h("div", { class: "lu-body" }, rail(), ui.skinId ? h("div", { class: "lu-main lu-main-detail" }, detail()) : collectionMain());
@@ -470,7 +473,9 @@ function renderRailOnly() {
 }
 
 async function backdropFor() {
-  const skin = data.skinById.get(ui.skinId) || (data.championById.get(ui.championId) || { skins: [] }).skins.find((s) => s.owned && !s.isBase) || (data.championById.get(ui.championId) || { skins: [] }).skins[0];
+  const filmRec = ui.view === "film" ? currentFilmRecord() : null;
+  const filmChamp = filmRec ? data.championById.get(filmRec.champ) : null;
+  const skin = filmChamp ? filmChamp.skins.find((s) => s.isBase) || filmChamp.skins[0] : data.skinById.get(ui.skinId) || (data.championById.get(ui.championId) || { skins: [] }).skins.find((s) => s.owned && !s.isBase) || (data.championById.get(ui.championId) || { skins: [] }).skins[0];
   const bd = ui.el && ui.el.querySelector(".lu-backdrop");
   if (!bd || !skin) return;
   bd.style.backgroundImage = `url("${skin.splash}")`;
@@ -531,6 +536,11 @@ export function openVault(opts = {}) {
   if (opts.view) ui.view = opts.view;
   ui.skinId = opts.skinId || 0;
   if (opts.championId) ui.view = "collection";
+  if (opts.gameId) {
+    film.gameId = opts.gameId;
+    film.mode = "game";
+    ui.view = "film";
+  }
   if (!data.ready) load().then(() => ensureChampion() && render());
   ensureChampion();
   render();
@@ -563,8 +573,15 @@ function toast(msg, isError) {
   console.log("[Lumen]", msg);
 }
 
+let historyFrame = 0;
 export function initVault() {
   onData(render);
+  // Sync progress arrives often; repaint at most once per frame, and only when visible.
+  onHistory(() => {
+    if (!ui.open || ui.view !== "film") return;
+    cancelAnimationFrame(historyFrame);
+    historyFrame = requestAnimationFrame(render);
+  });
   subscribe(render);
 }
 

@@ -799,3 +799,190 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
   .lu-motion .lu-stage-layer.is-front img, .lu-motion .lu-stage-layer.is-front video { animation: none; }
   .lu-stage-drift { transition: none; transform: none; }
 }
+
+/* ---------------- film room ---------------- */
+
+:root { --lu-loss: #e84057; --lu-ghost: #cdfafa; }
+
+.lu-film { grid-template-columns: 236px minmax(0, 1fr); }
+
+.lu-film-tabs { margin: 14px 14px 8px; }
+.lu-film-tabs .lu-seg { display: flex; }
+.lu-film-tabs .lu-seg-btn { flex: 1; }
+
+.lu-game .lu-champ-name { display: grid; line-height: 1.2; }
+.lu-game .lu-champ-name small { font-size: 11px; font-weight: 500; color: var(--lu-grey-1); }
+.lu-win { color: var(--lu-deal); }
+.lu-loss { color: var(--lu-loss); }
+.lu-game { height: 46px; }
+
+.lu-film-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 108px;
+  gap: 18px 30px;
+  height: 100%;
+  min-height: 0;
+  padding: 22px 30px 18px;
+}
+.lu-film-main.is-deaths { grid-template-rows: minmax(0, 1fr); }
+
+.lu-map {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--lu-ground);
+  border: 1px solid var(--lu-gold-5);
+}
+.lu-map-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.lu-map.is-vector .lu-map-img { display: none; }
+.lu-map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lu-vector { display: none; fill: none; stroke: #32281e; stroke-width: 34; stroke-linecap: square; }
+.lu-map.is-vector .lu-vector { display: block; }
+.lu-vector-river { stroke: #0a1c2a; stroke-width: 60; }
+
+.lu-route-line { fill: none; stroke: var(--lu-accent); stroke-width: 2.5; stroke-opacity: 0.5; stroke-linejoin: round; }
+.lu-route-dot { fill: var(--lu-accent); stroke: var(--lu-ground); stroke-width: 2.5; }
+.lu-ghost-line { fill: none; stroke: var(--lu-ghost); stroke-width: 3; stroke-dasharray: 10 9; stroke-opacity: 0.75; }
+.lu-ghost-dot { fill: var(--lu-ground); stroke: var(--lu-ghost); stroke-width: 3; }
+
+.lu-death { cursor: pointer; }
+.lu-death-hit { fill: rgba(1, 10, 19, 0.7); stroke: var(--lu-loss); stroke-width: 2.5; transition: fill 160ms; }
+.lu-death-x { stroke: var(--lu-loss); stroke-width: 5; stroke-linecap: square; }
+.lu-death:hover .lu-death-hit { fill: rgba(232, 64, 87, 0.25); }
+.lu-death.is-on .lu-death-hit { fill: var(--lu-loss); }
+.lu-death.is-on .lu-death-x { stroke: var(--lu-gold-1); }
+.lu-death-t {
+  font: 700 26px var(--lu-body);
+  fill: var(--lu-gold-1);
+  paint-order: stroke;
+  stroke: var(--lu-ground);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+
+.lu-snap rect { fill: var(--lu-ground); stroke-width: 4; }
+.lu-snap-ally { stroke: var(--lu-deal); }
+.lu-snap-enemy { stroke: var(--lu-loss); }
+
+.lu-map { --lu-heat: #ff6a3d; }
+.lu-heat { mix-blend-mode: screen; }
+.lu-heat-dot { fill: var(--lu-gold-1); fill-opacity: 0.55; }
+
+.lu-film-story { min-height: 0; overflow-y: auto; padding-right: 6px; }
+
+.lu-film-head { margin-bottom: 16px; }
+.lu-film-result {
+  margin: 0;
+  font-family: var(--lu-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--lu-loss);
+}
+.lu-film-result.is-win { color: var(--lu-deal); }
+.is-deaths .lu-film-result, .lu-film-story > .lu-film-head .lu-film-result:not(.is-win):only-child { color: var(--lu-gold-1); }
+.lu-film-meta { margin: 9px 0 0; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lu-gold-2); }
+.lu-film-kda { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: var(--lu-gold-1); font-variant-numeric: tabular-nums; }
+.lu-film-lane { margin: 0 0 14px; max-width: 46ch; font-size: 14px; line-height: 1.55; color: var(--lu-gold-1); }
+.lu-ghost-toggle { margin: 4px 0 8px; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.lu-film-ghost { margin: 0 0 14px 24px; font-size: 13.5px; color: var(--lu-ghost); }
+
+.lu-drows { display: grid; border-top: 1px solid rgba(70, 55, 20, 0.8); }
+.lu-drow {
+  display: grid;
+  grid-template-columns: 46px 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 8px 6px 4px;
+  text-align: left;
+  color: var(--lu-gold-1);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(70, 55, 20, 0.8);
+  cursor: pointer;
+  transition: background 160ms;
+}
+.lu-drow:hover { background: rgba(200, 170, 110, 0.06); }
+.lu-drow.is-on { background: rgba(232, 64, 87, 0.12); }
+.lu-drow:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: -2px; }
+.lu-drow-t { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lu-gold-2); }
+.lu-drow-icon { width: 28px; height: 28px; border: 1px solid var(--lu-loss); }
+.lu-drow-text { display: grid; font-size: 13px; font-weight: 600; }
+.lu-drow-text small { font-size: 12px; font-weight: 400; color: var(--lu-grey-1); }
+.lu-drow-odds { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--lu-loss); }
+
+.lu-film-filters { display: grid; gap: 8px; margin-bottom: 20px; justify-items: start; }
+.lu-film-insights p { margin: 0 0 14px; max-width: 44ch; font-size: 16px; line-height: 1.5; color: var(--lu-gold-1); text-wrap: pretty; }
+.lu-film-insights p:first-child { font-family: var(--lu-display); font-size: 20px; line-height: 1.35; }
+
+.lu-seg { display: inline-flex; border: 1px solid var(--lu-gold-5); }
+.lu-seg-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lu-grey-1);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 160ms, background 160ms;
+}
+.lu-seg-btn + .lu-seg-btn { border-left: 1px solid var(--lu-gold-5); }
+.lu-seg-btn:hover { color: var(--lu-gold-1); }
+.lu-seg-btn.is-on { color: var(--lu-gold-1); background: color-mix(in srgb, var(--lu-accent) 18%, transparent); }
+.lu-seg-btn:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: -2px; }
+
+.lu-strip { grid-column: 1 / -1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; min-height: 0; }
+.lu-strip.is-empty { align-content: center; }
+.lu-strip-head { display: flex; justify-content: space-between; align-items: baseline; }
+.lu-strip-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lu-gold-2); }
+.lu-strip.is-empty .lu-strip-label { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; color: var(--lu-grey-1); }
+.lu-strip-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--lu-grey-1); }
+.lu-strip-legend i { display: inline-block; width: 10px; height: 10px; margin-left: 8px; }
+.lu-strip-legend i.is-up { background: color-mix(in srgb, var(--lu-deal) 55%, transparent); }
+.lu-strip-legend i.is-down { background: color-mix(in srgb, var(--lu-loss) 55%, transparent); }
+.lu-strip-chart { position: relative; min-height: 0; border-top: 1px solid rgba(70, 55, 20, 0.6); border-bottom: 1px solid rgba(70, 55, 20, 0.6); }
+.lu-strip-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lu-strip-up { fill: var(--lu-deal); fill-opacity: 0.28; }
+.lu-strip-down { fill: var(--lu-loss); fill-opacity: 0.26; }
+.lu-strip-zero { stroke: var(--lu-gold-4); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lu-strip-line { fill: none; stroke: var(--lu-gold-1); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lu-strip-ticks span { position: absolute; bottom: -16px; transform: translateX(-50%); font-size: 10px; color: var(--lu-grey-2); font-variant-numeric: tabular-nums; }
+
+#lu-postgame {
+  position: fixed;
+  left: 60px;
+  bottom: 14px;
+  z-index: 8999;
+  display: flex;
+  align-items: stretch;
+  background: rgba(1, 10, 19, 0.94);
+  border: 1px solid var(--lu-gold-4);
+  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.9);
+  animation: lu-card-in 320ms var(--lu-ease) both;
+}
+.lu-postgame-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: var(--lu-gold-1);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lu-postgame-open .lu-mark { color: var(--lu-accent); width: 24px; height: 24px; }
+.lu-postgame-open b { display: block; font-family: var(--lu-display); font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; }
+.lu-postgame-open small { display: block; margin-top: 2px; font-size: 12px; color: var(--lu-grey-1); }
+.lu-postgame-open:hover b { color: var(--lu-gold-1); }
+.lu-postgame-open:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: -2px; }
+#lu-postgame .lu-iconbtn { height: auto; border-left: 1px solid rgba(70, 55, 20, 0.8); }

@@ -1,0 +1,68 @@
+// After a game: once the finished game shows up in match history, offer the
+// Film Room with one button (or open it, if the player asked for that).
+
+import { observe, get } from "../lcu.js";
+import { h, svg } from "../dom.js";
+import { icons } from "../icons.js";
+import { getSettings } from "../store.js";
+import { history, syncHistory, recordById } from "./history.js";
+import { film } from "./filmroom.js";
+
+let openVault = () => {};
+export const setPostgameOpener = (fn) => (openVault = fn);
+
+let el = null;
+let timer = 0;
+
+function hide() {
+  clearTimeout(timer);
+  if (el) el.remove();
+  el = null;
+}
+
+function show(rec) {
+  hide();
+  const open = () => {
+    film.gameId = rec.id;
+    film.mode = "game";
+    film.death = -1;
+    openVault({ view: "film" });
+    hide();
+  };
+  if (getSettings().filmAuto) return open();
+  el = h(
+    "div",
+    { id: "lu-postgame", role: "status" },
+    h(
+      "button",
+      { class: "lu-postgame-open", onclick: open },
+      svg(icons.mark),
+      h("span", null, h("b", null, "Film Room"), h("small", null, rec.deaths.length ? `Your ${rec.deaths.length} deaths and your lane, on the map` : "This game on the map"))
+    ),
+    h("button", { class: "lu-iconbtn", "aria-label": "Dismiss", onclick: hide }, svg(icons.close))
+  );
+  document.body.append(el);
+  timer = setTimeout(hide, 90000);
+}
+
+async function onEndOfGame() {
+  const eog = await get("/lol-end-of-game/v1/eog-stats-block", null);
+  const gameId = eog && eog.gameId;
+  const before = new Set(history.records.map((r) => r.id));
+  // Match history can lag a few seconds behind the end of the game.
+  for (let i = 0; i < 6; i++) {
+    await syncHistory({ reason: "postgame" });
+    const rec = gameId ? recordById(gameId) : history.records.find((r) => !before.has(r.id));
+    if (rec) return show(rec);
+    await new Promise((r) => setTimeout(r, 8000));
+  }
+}
+
+export function initPostgame() {
+  observe("/lol-gameflow/v1/gameflow-phase", (phase) => {
+    if (phase === "EndOfGame") onEndOfGame();
+    else if (phase === "ChampSelect" || phase === "InProgress") hide();
+  });
+}
+
+export const _postgame = { onEndOfGame, show };

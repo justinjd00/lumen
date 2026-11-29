@@ -27,9 +27,9 @@ test("jungle halves", () => {
 
 test("map calibration on the fountains", () => {
   const a = toMap(394, 461);
-  assert.ok(Math.abs(a.u - 0.107) < 0.01 && Math.abs(a.v - 0.948) < 0.01);
+  assert.ok(Math.abs(a.u - 0.112) < 0.01 && Math.abs(a.v - 0.888) < 0.01);
   const b = toMap(14340, 14390);
-  assert.ok(Math.abs(b.u - 0.891) < 0.01 && Math.abs(b.v - 0.107) < 0.01);
+  assert.ok(Math.abs(b.u - 0.888) < 0.01 && Math.abs(b.v - 0.112) < 0.01);
 });
 
 test("dist", () => {

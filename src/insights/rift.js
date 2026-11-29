@@ -18,10 +18,11 @@ export function zoneOf(x, y) {
   return { area: "jungle", side: w > u ? "top" : "bot", half: u + w < 1 ? 100 : 200 };
 }
 
-// Calibrated on the two fountains in map11.png (3708 px square).
+// Calibrated on the two fountain markers in map11.png (3708 px square, the
+// art is symmetric: blue at 0.112/0.888, red at 0.888/0.112).
 // Recheck on a live client if markers look shifted.
 export function toMap(x, y) {
-  return { u: 0.0849 + 5.622e-5 * x, v: 0.9758 - 6.038e-5 * y };
+  return { u: 0.0901 + 5.564e-5 * x, v: 0.9137 - 5.571e-5 * y };
 }
 
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

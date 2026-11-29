@@ -86,7 +86,15 @@ export function buildRecord(game, timeline, myId) {
           const p = parts.find((q) => q.participantId === id);
           return p && p.teamId !== side;
         });
-        deaths.push({ t: tsec, x: e.position.x, y: e.position.y, killer: champOf.get(e.killerId) || 0, attackers: 1 + assisting.length, allyNear });
+        // Where the other nine were at the nearest minute frame (champions only).
+        const snap = parts
+          .filter((p) => p.participantId !== myId)
+          .map((p) => {
+            const pf = frameFor(frames, p.participantId, near);
+            return pf && pf.position ? { champ: p.championId, ally: p.teamId === side, x: pf.position.x, y: pf.position.y } : null;
+          })
+          .filter(Boolean);
+        deaths.push({ t: tsec, x: e.position.x, y: e.position.y, killer: champOf.get(e.killerId) || 0, attackers: 1 + assisting.length, allyNear, snap });
       } else if (e.killerId === myId) {
         kills.push({ t: tsec, x: e.position.x, y: e.position.y });
       }

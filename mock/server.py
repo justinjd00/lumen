@@ -14,6 +14,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = pathlib.Path("/home/claude/cache/cdragon")
 LOCAL_JSON = pathlib.Path("/home/claude/data")
+FE_MH = "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default/"
 CDRAGON = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/"
 TYPES = {".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html", ".json": "application/json", ".jpg": "image/jpeg",
          ".png": "image/png", ".webm": "video/webm", ".css": "text/css"}
@@ -39,6 +40,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if f.is_file():
                 return self.send_bytes(f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
             return self.send_bytes(b"not found", "text/plain", 404)
+        if path.startswith("/fe/lol-match-history/"):
+            # The client serves its plugins' own assets under /fe/<plugin>/.
+            rel = path[len("/fe/lol-match-history/"):]
+            cached = CACHE.parent / "fe-match-history" / rel
+            if not cached.is_file():
+                try:
+                    req = urllib.request.Request(FE_MH + rel, headers={"User-Agent": "curl/8.5.0"})
+                    with urllib.request.urlopen(req, timeout=30) as r:
+                        data = r.read()
+                    cached.parent.mkdir(parents=True, exist_ok=True)
+                    cached.write_bytes(data)
+                except Exception as e:
+                    sys.stderr.write(f"miss fe {rel}: {e}\n")
+                    return self.send_bytes(b"", "text/plain", 404)
+            return self.send_bytes(cached.read_bytes(), TYPES.get(cached.suffix, "application/octet-stream"))
         if path.startswith("/lol-game-data/assets/"):
             rel = path[len("/lol-game-data/assets/"):].lower()
             if rel.startswith("v1/") and (LOCAL_JSON / rel[3:]).is_file():

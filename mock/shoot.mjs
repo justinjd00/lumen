@@ -16,6 +16,11 @@ const all = {
   sales: "?scene=sales",
   settings: "?scene=vault&settings=1",
   home: "?scene=home",
+  film: "?scene=film",
+  "film-death": "?scene=film&death=1",
+  "film-ghost": "?scene=film&ghost=1",
+  "film-deaths": "?scene=film&mode=deaths",
+  postgame: "?scene=postgame",
 };
 const pick = process.argv.slice(2);
 const scenes = pick.length ? pick : Object.keys(all);

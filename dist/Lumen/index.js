@@ -807,6 +807,193 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
   .lu-motion .lu-stage-layer.is-front img, .lu-motion .lu-stage-layer.is-front video { animation: none; }
   .lu-stage-drift { transition: none; transform: none; }
 }
+
+/* ---------------- film room ---------------- */
+
+:root { --lu-loss: #e84057; --lu-ghost: #cdfafa; }
+
+.lu-film { grid-template-columns: 236px minmax(0, 1fr); }
+
+.lu-film-tabs { margin: 14px 14px 8px; }
+.lu-film-tabs .lu-seg { display: flex; }
+.lu-film-tabs .lu-seg-btn { flex: 1; }
+
+.lu-game .lu-champ-name { display: grid; line-height: 1.2; }
+.lu-game .lu-champ-name small { font-size: 11px; font-weight: 500; color: var(--lu-grey-1); }
+.lu-win { color: var(--lu-deal); }
+.lu-loss { color: var(--lu-loss); }
+.lu-game { height: 46px; }
+
+.lu-film-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 108px;
+  gap: 18px 30px;
+  height: 100%;
+  min-height: 0;
+  padding: 22px 30px 18px;
+}
+.lu-film-main.is-deaths { grid-template-rows: minmax(0, 1fr); }
+
+.lu-map {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--lu-ground);
+  border: 1px solid var(--lu-gold-5);
+}
+.lu-map-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.lu-map.is-vector .lu-map-img { display: none; }
+.lu-map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lu-vector { display: none; fill: none; stroke: #32281e; stroke-width: 34; stroke-linecap: square; }
+.lu-map.is-vector .lu-vector { display: block; }
+.lu-vector-river { stroke: #0a1c2a; stroke-width: 60; }
+
+.lu-route-line { fill: none; stroke: var(--lu-accent); stroke-width: 2.5; stroke-opacity: 0.5; stroke-linejoin: round; }
+.lu-route-dot { fill: var(--lu-accent); stroke: var(--lu-ground); stroke-width: 2.5; }
+.lu-ghost-line { fill: none; stroke: var(--lu-ghost); stroke-width: 3; stroke-dasharray: 10 9; stroke-opacity: 0.75; }
+.lu-ghost-dot { fill: var(--lu-ground); stroke: var(--lu-ghost); stroke-width: 3; }
+
+.lu-death { cursor: pointer; }
+.lu-death-hit { fill: rgba(1, 10, 19, 0.7); stroke: var(--lu-loss); stroke-width: 2.5; transition: fill 160ms; }
+.lu-death-x { stroke: var(--lu-loss); stroke-width: 5; stroke-linecap: square; }
+.lu-death:hover .lu-death-hit { fill: rgba(232, 64, 87, 0.25); }
+.lu-death.is-on .lu-death-hit { fill: var(--lu-loss); }
+.lu-death.is-on .lu-death-x { stroke: var(--lu-gold-1); }
+.lu-death-t {
+  font: 700 26px var(--lu-body);
+  fill: var(--lu-gold-1);
+  paint-order: stroke;
+  stroke: var(--lu-ground);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+
+.lu-snap rect { fill: var(--lu-ground); stroke-width: 4; }
+.lu-snap-ally { stroke: var(--lu-deal); }
+.lu-snap-enemy { stroke: var(--lu-loss); }
+
+.lu-map { --lu-heat: #ff6a3d; }
+.lu-heat { mix-blend-mode: screen; }
+.lu-heat-dot { fill: var(--lu-gold-1); fill-opacity: 0.55; }
+
+.lu-film-story { min-height: 0; overflow-y: auto; padding-right: 6px; }
+
+.lu-film-head { margin-bottom: 16px; }
+.lu-film-result {
+  margin: 0;
+  font-family: var(--lu-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--lu-loss);
+}
+.lu-film-result.is-win { color: var(--lu-deal); }
+.is-deaths .lu-film-result, .lu-film-story > .lu-film-head .lu-film-result:not(.is-win):only-child { color: var(--lu-gold-1); }
+.lu-film-meta { margin: 9px 0 0; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lu-gold-2); }
+.lu-film-kda { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: var(--lu-gold-1); font-variant-numeric: tabular-nums; }
+.lu-film-lane { margin: 0 0 14px; max-width: 46ch; font-size: 14px; line-height: 1.55; color: var(--lu-gold-1); }
+.lu-ghost-toggle { margin: 4px 0 8px; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.lu-film-ghost { margin: 0 0 14px 24px; font-size: 13.5px; color: var(--lu-ghost); }
+
+.lu-drows { display: grid; border-top: 1px solid rgba(70, 55, 20, 0.8); }
+.lu-drow {
+  display: grid;
+  grid-template-columns: 46px 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 8px 6px 4px;
+  text-align: left;
+  color: var(--lu-gold-1);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(70, 55, 20, 0.8);
+  cursor: pointer;
+  transition: background 160ms;
+}
+.lu-drow:hover { background: rgba(200, 170, 110, 0.06); }
+.lu-drow.is-on { background: rgba(232, 64, 87, 0.12); }
+.lu-drow:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: -2px; }
+.lu-drow-t { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lu-gold-2); }
+.lu-drow-icon { width: 28px; height: 28px; border: 1px solid var(--lu-loss); }
+.lu-drow-text { display: grid; font-size: 13px; font-weight: 600; }
+.lu-drow-text small { font-size: 12px; font-weight: 400; color: var(--lu-grey-1); }
+.lu-drow-odds { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--lu-loss); }
+
+.lu-film-filters { display: grid; gap: 8px; margin-bottom: 20px; justify-items: start; }
+.lu-film-insights p { margin: 0 0 14px; max-width: 44ch; font-size: 16px; line-height: 1.5; color: var(--lu-gold-1); text-wrap: pretty; }
+.lu-film-insights p:first-child { font-family: var(--lu-display); font-size: 20px; line-height: 1.35; }
+
+.lu-seg { display: inline-flex; border: 1px solid var(--lu-gold-5); }
+.lu-seg-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lu-grey-1);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 160ms, background 160ms;
+}
+.lu-seg-btn + .lu-seg-btn { border-left: 1px solid var(--lu-gold-5); }
+.lu-seg-btn:hover { color: var(--lu-gold-1); }
+.lu-seg-btn.is-on { color: var(--lu-gold-1); background: color-mix(in srgb, var(--lu-accent) 18%, transparent); }
+.lu-seg-btn:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: -2px; }
+
+.lu-strip { grid-column: 1 / -1; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; min-height: 0; }
+.lu-strip.is-empty { align-content: center; }
+.lu-strip-head { display: flex; justify-content: space-between; align-items: baseline; }
+.lu-strip-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lu-gold-2); }
+.lu-strip.is-empty .lu-strip-label { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; color: var(--lu-grey-1); }
+.lu-strip-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--lu-grey-1); }
+.lu-strip-legend i { display: inline-block; width: 10px; height: 10px; margin-left: 8px; }
+.lu-strip-legend i.is-up { background: color-mix(in srgb, var(--lu-deal) 55%, transparent); }
+.lu-strip-legend i.is-down { background: color-mix(in srgb, var(--lu-loss) 55%, transparent); }
+.lu-strip-chart { position: relative; min-height: 0; border-top: 1px solid rgba(70, 55, 20, 0.6); border-bottom: 1px solid rgba(70, 55, 20, 0.6); }
+.lu-strip-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lu-strip-up { fill: var(--lu-deal); fill-opacity: 0.28; }
+.lu-strip-down { fill: var(--lu-loss); fill-opacity: 0.26; }
+.lu-strip-zero { stroke: var(--lu-gold-4); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lu-strip-line { fill: none; stroke: var(--lu-gold-1); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lu-strip-ticks span { position: absolute; bottom: -16px; transform: translateX(-50%); font-size: 10px; color: var(--lu-grey-2); font-variant-numeric: tabular-nums; }
+
+#lu-postgame {
+  position: fixed;
+  left: 60px;
+  bottom: 14px;
+  z-index: 8999;
+  display: flex;
+  align-items: stretch;
+  background: rgba(1, 10, 19, 0.94);
+  border: 1px solid var(--lu-gold-4);
+  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.9);
+  animation: lu-card-in 320ms var(--lu-ease) both;
+}
+.lu-postgame-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: var(--lu-gold-1);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lu-postgame-open .lu-mark { color: var(--lu-accent); width: 24px; height: 24px; }
+.lu-postgame-open b { display: block; font-family: var(--lu-display); font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; }
+.lu-postgame-open small { display: block; margin-top: 2px; font-size: 12px; color: var(--lu-grey-1); }
+.lu-postgame-open:hover b { color: var(--lu-gold-1); }
+.lu-postgame-open:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: -2px; }
+#lu-postgame .lu-iconbtn { height: auto; border-left: 1px solid rgba(70, 55, 20, 0.8); }
 `;
 
 // src/lcu.js
@@ -838,8 +1025,8 @@ async function send(method, path, body2) {
 }
 var socket = null;
 var pending = [];
-function bindSocket(s) {
-  socket = s;
+function bindSocket(s2) {
+  socket = s2;
   while (pending.length) {
     const [uri, fn] = pending.shift();
     socket.observe(uri, fn);
@@ -937,10 +1124,10 @@ function build(stat, acc) {
     }
   }
   const saleById = /* @__PURE__ */ new Map();
-  for (const s of Array.isArray(acc.sales) ? acc.sales : []) {
-    if (!s || !s.item || s.item.inventoryType !== "CHAMPION_SKIN" || !s.sale) continue;
-    const p = rpPrice(s.sale.prices);
-    if (p) saleById.set(s.item.itemId, { cost: p.cost, endDate: s.sale.endDate || null });
+  for (const s2 of Array.isArray(acc.sales) ? acc.sales : []) {
+    if (!s2 || !s2.item || s2.item.inventoryType !== "CHAMPION_SKIN" || !s2.sale) continue;
+    const p = rpPrice(s2.sale.prices);
+    if (p) saleById.set(s2.item.itemId, { cost: p.cost, endDate: s2.sale.endDate || null });
   }
   const offerById = /* @__PURE__ */ new Map();
   for (const o of Array.isArray(acc.offers) ? acc.offers : []) {
@@ -982,8 +1169,8 @@ function build(stat, acc) {
   for (const raw of Object.values(stat.skins)) {
     if (!raw || raw.skinClassification !== "kChampion") continue;
     const championId = Math.floor(raw.id / 1e3);
-    const champ = champions.get(championId);
-    if (!champ) continue;
+    const champ2 = champions.get(championId);
+    if (!champ2) continue;
     const item = catalogById.get(raw.id);
     const owned = raw.isBase ? true : acc.ownedFallback ? acc.ownedFallback.has(raw.id) : Boolean(item && item.owned);
     const lineId = raw.skinLines && raw.skinLines[0] ? raw.skinLines[0].id : null;
@@ -993,7 +1180,7 @@ function build(stat, acc) {
     const skin = {
       id: raw.id,
       championId,
-      champion: champ.name,
+      champion: champ2.name,
       name: raw.name,
       isBase: Boolean(raw.isBase),
       rarity: RARITY[raw.rarity] || null,
@@ -1015,16 +1202,16 @@ function build(stat, acc) {
       permanentInLoot: !owned && permanentById.has(raw.id)
     };
     skin.bestCost = bestCost(skin);
-    champ.skins.push(skin);
+    champ2.skins.push(skin);
     skinById.set(skin.id, skin);
   }
-  const list = [...champions.values()].filter((c) => c.skins.some((s) => s.isBase));
+  const list = [...champions.values()].filter((c) => c.skins.some((s2) => s2.isBase));
   for (const c of list) {
     c.skins.sort((a, b) => a.id - b.id);
-    const missing2 = c.skins.filter((s) => !s.owned && !s.isBase);
-    c.ownedCount = c.skins.filter((s) => s.owned && !s.isBase).length;
-    c.totalCount = c.skins.filter((s) => !s.isBase).length;
-    c.completeCost = missing2.reduce((sum, s) => sum + (s.price && s.price.currency === "RP" ? s.price.cost : 0), 0);
+    const missing2 = c.skins.filter((s2) => !s2.owned && !s2.isBase);
+    c.ownedCount = c.skins.filter((s2) => s2.owned && !s2.isBase).length;
+    c.totalCount = c.skins.filter((s2) => !s2.isBase).length;
+    c.completeCost = missing2.reduce((sum, s2) => sum + (s2.price && s2.price.currency === "RP" ? s2.price.cost : 0), 0);
   }
   list.sort((a, b) => b.mastery - a.mastery || a.name.localeCompare(b.name));
   state.champions = list;
@@ -1087,32 +1274,32 @@ function skinsForChampion(championId) {
 
 // src/dom.js
 function h(tag, props, ...children) {
-  const el = document.createElement(tag);
+  const el2 = document.createElement(tag);
   if (props) {
     for (const [k, v] of Object.entries(props)) {
       if (v === void 0 || v === null || v === false) continue;
-      if (k === "class") el.className = v;
-      else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
-      else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
-      else if (k === "html") el.innerHTML = v;
-      else if (v === true) el.setAttribute(k, "");
-      else el.setAttribute(k, v);
+      if (k === "class") el2.className = v;
+      else if (k === "style" && typeof v === "object") Object.assign(el2.style, v);
+      else if (k.startsWith("on") && typeof v === "function") el2.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === "html") el2.innerHTML = v;
+      else if (v === true) el2.setAttribute(k, "");
+      else el2.setAttribute(k, v);
     }
   }
-  append(el, children);
-  return el;
+  append(el2, children);
+  return el2;
 }
-function append(el, children) {
+function append(el2, children) {
   for (const c of children) {
     if (c === null || c === void 0 || c === false) continue;
-    if (Array.isArray(c)) append(el, c);
-    else el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    if (Array.isArray(c)) append(el2, c);
+    else el2.append(c instanceof Node ? c : document.createTextNode(String(c)));
   }
 }
-function fill(el, ...children) {
-  el.replaceChildren();
-  append(el, children);
-  return el;
+function fill(el2, ...children) {
+  el2.replaceChildren();
+  append(el2, children);
+  return el2;
 }
 function svg(markup) {
   const t = document.createElement("template");
@@ -1159,19 +1346,19 @@ function rgbToHsl(r, g, b) {
   const l = (max + min) / 2;
   if (max === min) return [0, 0, l];
   const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const s2 = l > 0.5 ? d / (2 - max - min) : d / (max + min);
   let h2;
   if (max === r) h2 = (g - b) / d + (g < b ? 6 : 0);
   else if (max === g) h2 = (b - r) / d + 2;
   else h2 = (r - g) / d + 4;
-  return [h2 * 60, s, l];
+  return [h2 * 60, s2, l];
 }
-function hsl(h2, s, l) {
-  return `hsl(${Math.round(h2)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
+function hsl(h2, s2, l) {
+  return `hsl(${Math.round(h2)} ${Math.round(s2 * 100)}% ${Math.round(l * 100)}%)`;
 }
-function hslToRgb(h2, s, l) {
+function hslToRgb(h2, s2, l) {
   const k = (n) => (n + h2 / 30) % 12;
-  const a = s * Math.min(l, 1 - l);
+  const a = s2 * Math.min(l, 1 - l);
   const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
   return [f(0), f(8), f(4)].map((v) => Math.round(v * 255));
 }
@@ -1200,23 +1387,23 @@ async function paletteFor(src) {
       const px = ctx.getImageData(0, 0, W, H).data;
       const buckets = new Array(24).fill(0).map(() => ({ w: 0, h: 0, s: 0, l: 0 }));
       for (let i = 0; i < px.length; i += 4) {
-        const [h3, s2, l] = rgbToHsl(px[i], px[i + 1], px[i + 2]);
-        if (l < 0.12 || l > 0.92 || s2 < 0.18) continue;
-        const w = s2 * s2 * (1 - Math.abs(l - 0.5) * 1.4);
+        const [h3, s3, l] = rgbToHsl(px[i], px[i + 1], px[i + 2]);
+        if (l < 0.12 || l > 0.92 || s3 < 0.18) continue;
+        const w = s3 * s3 * (1 - Math.abs(l - 0.5) * 1.4);
         const b = buckets[Math.floor(h3 / 15) % 24];
         b.w += w;
         b.h += h3 * w;
-        b.s += s2 * w;
+        b.s += s3 * w;
         b.l += l * w;
       }
       const best = buckets.reduce((a, b) => b.w > a.w ? b : a);
       if (best.w < 0.5) return FALLBACK;
       const h2 = best.h / best.w;
-      const s = Math.min(0.85, Math.max(0.45, best.s / best.w));
-      const accent = hsl(h2, s, 0.68);
-      const deep = hsl(h2, Math.min(0.6, s), 0.1);
-      const glow = `hsl(${Math.round(h2)} ${Math.round(s * 100)}% 60% / 0.35)`;
-      return { accent, deep, glow, rgb: hslToRgb(h2, s, 0.68) };
+      const s2 = Math.min(0.85, Math.max(0.45, best.s / best.w));
+      const accent = hsl(h2, s2, 0.68);
+      const deep = hsl(h2, Math.min(0.6, s2), 0.1);
+      const glow = `hsl(${Math.round(h2)} ${Math.round(s2 * 100)}% 60% / 0.35)`;
+      return { accent, deep, glow, rgb: hslToRgb(h2, s2, 0.68) };
     } catch {
       return FALLBACK;
     }
@@ -1332,9 +1519,9 @@ var st = {
   raf: 0
 };
 function findRoot() {
-  for (const s of ROOT_SELECTORS) {
-    const el = document.querySelector(s);
-    if (el) return el;
+  for (const s2 of ROOT_SELECTORS) {
+    const el2 = document.querySelector(s2);
+    if (el2) return el2;
   }
   return null;
 }
@@ -1343,10 +1530,10 @@ function currentSkin() {
   if (!skins.length) return null;
   if (st.carouselName) {
     const n = st.carouselName.trim().toLowerCase();
-    const byName = skins.find((s) => s.name.toLowerCase() === n);
+    const byName = skins.find((s2) => s2.name.toLowerCase() === n);
     if (byName) return byName;
   }
-  return skins.find((s) => s.id === st.sessionSkinId) || skins.find((s) => s.isBase) || skins[0];
+  return skins.find((s2) => s2.id === st.sessionSkinId) || skins.find((s2) => s2.isBase) || skins[0];
 }
 function mount() {
   const root = findRoot();
@@ -1422,11 +1609,11 @@ function showArt(skin) {
 async function tint(skin) {
   const pal = await paletteFor(skin.tile || skin.splash);
   if (!st.el || st.skinId !== skin.id) return;
-  for (const el of [st.el, st.card]) {
-    if (!el) continue;
-    el.style.setProperty("--lu-accent", pal.accent);
-    el.style.setProperty("--lu-deep", pal.deep);
-    el.style.setProperty("--lu-glow", pal.glow);
+  for (const el2 of [st.el, st.card]) {
+    if (!el2) continue;
+    el2.style.setProperty("--lu-accent", pal.accent);
+    el2.style.setProperty("--lu-deep", pal.deep);
+    el2.style.setProperty("--lu-glow", pal.glow);
   }
 }
 function priceLine(skin) {
@@ -1499,9 +1686,9 @@ function render() {
   if (changed) tint(skin);
 }
 function readCarouselName() {
-  for (const s of NAME_SELECTORS) {
-    const el = document.querySelector(s);
-    if (el && el.textContent.trim()) return el.textContent.trim();
+  for (const s2 of NAME_SELECTORS) {
+    const el2 = document.querySelector(s2);
+    if (el2 && el2.textContent.trim()) return el2.textContent.trim();
   }
   return "";
 }
@@ -1541,18 +1728,679 @@ function onSession(session, event) {
   if (!me) return;
   if (!st.inSession && !data.ready) load();
   st.inSession = true;
-  const champ = me.championId || me.championPickIntent || 0;
-  if (champ !== st.championId) st.carouselName = "";
-  st.championId = champ;
+  const champ2 = me.championId || me.championPickIntent || 0;
+  if (champ2 !== st.championId) st.carouselName = "";
+  st.championId = champ2;
   st.sessionSkinId = me.selectedSkinId || 0;
   watchDom();
   render();
 }
 function initStage() {
   observe("/lol-champ-select/v1/session", onSession);
-  get("/lol-champ-select/v1/session", null).then((s) => s && onSession(s));
+  get("/lol-champ-select/v1/session", null).then((s2) => s2 && onSession(s2));
   onData(render);
   subscribe(render);
+}
+
+// src/insights/rift.js
+var RIFT_MAX_X = 14870;
+var RIFT_MAX_Y = 14980;
+function zoneOf(x, y) {
+  const u = x / RIFT_MAX_X;
+  const w = y / RIFT_MAX_Y;
+  if (u < 0.24 && w < 0.24) return { area: "base", side: null, half: 100 };
+  if (u > 0.76 && w > 0.76) return { area: "base", side: null, half: 200 };
+  if (u < 0.14 && w > 0.26 || w > 0.86 && u < 0.74) return { area: "top", side: null, half: null };
+  if (w < 0.14 && u > 0.26 || u > 0.86 && w < 0.74) return { area: "bot", side: null, half: null };
+  if (Math.abs(u - w) < 0.075) return { area: "mid", side: null, half: null };
+  if (Math.abs(u + w - 1) < 0.075) return { area: "river", side: u < w ? "top" : "bot", half: null };
+  return { area: "jungle", side: w > u ? "top" : "bot", half: u + w < 1 ? 100 : 200 };
+}
+function toMap(x, y) {
+  return { u: 0.0901 + 5564e-8 * x, v: 0.9137 - 5571e-8 * y };
+}
+var dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function zoneLabel(zone, mySide) {
+  switch (zone.area) {
+    case "base":
+      return zone.half === mySide ? "your base" : "the enemy base";
+    case "river":
+      return `the ${zone.side}-side river`;
+    case "jungle":
+      return zone.half === mySide ? "your jungle" : "the enemy jungle";
+    default:
+      return `${zone.area} lane`;
+  }
+}
+
+// src/insights/record.js
+var RIFT_QUEUES = /* @__PURE__ */ new Set([400, 420, 430, 440, 480, 490]);
+var isRiftQueue = (q) => RIFT_QUEUES.has(q);
+function findMe(game, puuid) {
+  const ids = game && game.participantIdentities;
+  if (!Array.isArray(ids)) return null;
+  const hit = ids.find((p) => p.player && p.player.puuid === puuid);
+  return hit ? hit.participantId : null;
+}
+function frameFor(frames, pid, i) {
+  const f = frames[i];
+  return f && f.participantFrames ? f.participantFrames[String(pid)] : null;
+}
+function deriveRole(frames, pid) {
+  const last = Math.min(10, frames.length - 1);
+  if (last < 3) return null;
+  const counts = { top: 0, mid: 0, bot: 0, jungle: 0 };
+  for (let m = 2; m <= last; m++) {
+    const pf = frameFor(frames, pid, m);
+    if (!pf || !pf.position) continue;
+    const z = zoneOf(pf.position.x, pf.position.y);
+    if (z.area in counts) counts[z.area]++;
+  }
+  const at = frameFor(frames, pid, last) || {};
+  if ((at.jungleMinionsKilled || 0) >= 20) return "jungle";
+  const lane = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  if (!lane || lane[1] === 0) return null;
+  if (lane[0] === "jungle") return "jungle";
+  if (lane[0] === "bot") return (at.minionsKilled || 0) < 30 ? "support" : "bot";
+  return lane[0];
+}
+var patchOf = (v) => typeof v === "string" ? v.split(".").slice(0, 2).join(".") : "";
+function buildRecord(game, timeline, myId) {
+  if (!game || !myId || !timeline || !Array.isArray(timeline.frames) || timeline.frames.length < 2) return null;
+  const parts = game.participants || [];
+  const me = parts.find((p) => p.participantId === myId);
+  if (!me) return null;
+  const frames = timeline.frames;
+  const side = me.teamId;
+  const s2 = me.stats || {};
+  const roles = new Map(parts.map((p) => [p.participantId, deriveRole(frames, p.participantId)]));
+  const role = roles.get(myId) || null;
+  const rivals = role ? parts.filter((p) => p.teamId !== side && roles.get(p.participantId) === role) : [];
+  const opp = rivals.length === 1 ? rivals[0] : null;
+  const min = frames.map((_, i) => {
+    const pf = frameFor(frames, myId, i) || {};
+    const pos = pf.position || { x: 0, y: 0 };
+    return { x: pos.x, y: pos.y, g: pf.totalGold || 0, cs: (pf.minionsKilled || 0) + (pf.jungleMinionsKilled || 0), lv: pf.level || 1 };
+  });
+  const oppMin = opp ? frames.map((_, i) => {
+    const pf = frameFor(frames, opp.participantId, i) || {};
+    return { g: pf.totalGold || 0, cs: (pf.minionsKilled || 0) + (pf.jungleMinionsKilled || 0), lv: pf.level || 1 };
+  }) : null;
+  const allyIds = parts.filter((p) => p.teamId === side && p.participantId !== myId).map((p) => p.participantId);
+  const champOf = new Map(parts.map((p) => [p.participantId, p.championId]));
+  const deaths = [];
+  const kills = [];
+  for (const f of frames) {
+    for (const e of f.events || []) {
+      if (e.type !== "CHAMPION_KILL" || !e.position) continue;
+      const tsec = Math.round((e.timestamp || 0) / 1e3);
+      if (e.victimId === myId) {
+        const near = Math.min(frames.length - 1, Math.round(tsec / 60));
+        const allyNear = allyIds.some((id) => {
+          const pf = frameFor(frames, id, near);
+          return pf && pf.position && dist(pf.position, e.position) < 2e3;
+        });
+        const assisting = (e.assistingParticipantIds || []).filter((id) => {
+          const p = parts.find((q) => q.participantId === id);
+          return p && p.teamId !== side;
+        });
+        const snap = parts.filter((p) => p.participantId !== myId).map((p) => {
+          const pf = frameFor(frames, p.participantId, near);
+          return pf && pf.position ? { champ: p.championId, ally: p.teamId === side, x: pf.position.x, y: pf.position.y } : null;
+        }).filter(Boolean);
+        deaths.push({ t: tsec, x: e.position.x, y: e.position.y, killer: champOf.get(e.killerId) || 0, attackers: 1 + assisting.length, allyNear, snap });
+      } else if (e.killerId === myId) {
+        kills.push({ t: tsec, x: e.position.x, y: e.position.y });
+      }
+    }
+  }
+  return {
+    id: game.gameId,
+    at: game.gameCreation || 0,
+    dur: game.gameDuration || 0,
+    queue: game.queueId,
+    patch: patchOf(game.gameVersion),
+    win: Boolean(s2.win),
+    side,
+    champ: me.championId,
+    role,
+    kda: [s2.kills || 0, s2.deaths || 0, s2.assists || 0],
+    runes: {
+      primary: s2.perkPrimaryStyle || 0,
+      sub: s2.perkSubStyle || 0,
+      perks: [s2.perk0, s2.perk1, s2.perk2, s2.perk3, s2.perk4, s2.perk5].map((v) => v || 0),
+      shards: [s2.statPerk0, s2.statPerk1, s2.statPerk2].map((v) => v || 0)
+    },
+    items: [s2.item0, s2.item1, s2.item2, s2.item3, s2.item4, s2.item5, s2.item6].map((v) => v || 0),
+    opp: opp ? { champ: opp.championId } : null,
+    min,
+    oppMin,
+    deaths,
+    kills,
+    allies: allyIds.map((id) => champOf.get(id)),
+    enemies: parts.filter((p) => p.teamId !== side).map((p) => p.championId)
+  };
+}
+
+// src/insights/history.js
+var KEY = "lumen.history.v1";
+var NO_SYNC = /* @__PURE__ */ new Set(["ChampSelect", "GameStart", "InProgress", "Reconnect"]);
+var PAGE = 20;
+var pace = () => typeof window !== "undefined" && typeof window.__LUMEN_PACE === "number" ? window.__LUMEN_PACE : 300;
+var history = {
+  records: loadKey(KEY, []) || [],
+  syncing: false,
+  progress: { done: 0, total: 0 },
+  lastError: null
+};
+var listeners3 = /* @__PURE__ */ new Set();
+var onHistory = (fn) => (listeners3.add(fn), () => listeners3.delete(fn));
+var emit3 = () => listeners3.forEach((fn) => {
+  try {
+    fn(history);
+  } catch (e) {
+    warn("history listener", e);
+  }
+});
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var missing = /* @__PURE__ */ new Set();
+var phase = "None";
+var running = null;
+var recordById = (id) => history.records.find((r) => r.id === id) || null;
+function persist() {
+  const n = getSettings().historyWindow || 50;
+  history.records.sort((a, b) => b.at - a.at);
+  history.records = history.records.slice(0, n);
+  saveKey(KEY, history.records);
+}
+async function listRiftGames(want) {
+  const out = [];
+  for (let beg = 0; beg < want * 3 && out.length < want; beg += PAGE) {
+    const page = await get(`/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=${beg}&endIndex=${beg + PAGE - 1}`, null);
+    const games = page && page.games && Array.isArray(page.games.games) ? page.games.games : [];
+    if (!games.length) break;
+    for (const g of games) if (g.mapId === 11 && isRiftQueue(g.queueId)) out.push(g);
+    if (games.length < PAGE) break;
+  }
+  return out.slice(0, want);
+}
+function syncHistory({ reason = "manual" } = {}) {
+  if (running) return running;
+  if (NO_SYNC.has(phase)) return Promise.resolve(history);
+  running = (async () => {
+    history.syncing = true;
+    history.lastError = null;
+    emit3();
+    try {
+      const summoner = await get("/lol-summoner/v1/current-summoner", null);
+      const puuid = summoner && summoner.puuid;
+      if (!puuid) throw new Error("no summoner");
+      const want = getSettings().historyWindow || 50;
+      const listed = await listRiftGames(want);
+      const known = new Set(history.records.map((r) => r.id));
+      const todo = listed.filter((g) => !known.has(g.gameId) && !missing.has(g.gameId));
+      history.progress = { done: 0, total: todo.length };
+      emit3();
+      for (const g of todo) {
+        if (NO_SYNC.has(phase)) break;
+        const game = await get(`/lol-match-history/v1/games/${g.gameId}`, null);
+        await sleep(pace() / 2);
+        const timeline = game ? await get(`/lol-match-history/v1/game-timelines/${g.gameId}`, null) : null;
+        const rec = buildRecord(game, timeline, findMe(game, puuid));
+        if (rec) history.records.push(rec);
+        else missing.add(g.gameId);
+        history.progress.done++;
+        if (history.progress.done % 5 === 0) persist();
+        emit3();
+        await sleep(pace());
+      }
+      persist();
+      log(`history: ${history.records.length} games (${reason})`);
+    } catch (e) {
+      history.lastError = String(e && e.message ? e.message : e);
+      warn("history sync failed", e);
+    } finally {
+      history.syncing = false;
+      running = null;
+      emit3();
+    }
+    return history;
+  })();
+  return running;
+}
+function initHistory() {
+  get("/lol-gameflow/v1/gameflow-phase", "None").then((p) => phase = p || "None");
+  observe("/lol-gameflow/v1/gameflow-phase", (p) => {
+    const before = phase;
+    phase = p || "None";
+    if (before !== phase && (phase === "EndOfGame" || phase === "Lobby" || phase === "None")) setTimeout(() => syncHistory({ reason: phase }), 4e3);
+    emit3();
+  });
+  setTimeout(() => syncHistory({ reason: "start" }), 6e3);
+}
+
+// src/insights/analysis.js
+var MIN_DEATHS = 15;
+var SESSION_GAP_MS = 45 * 6e4;
+function phaseOf(t) {
+  if (t < 840) return "laning";
+  if (t <= 1500) return "mid";
+  return "late";
+}
+function shareWord(s2) {
+  if (s2 >= 0.6) return "Most";
+  if (s2 >= 0.45) return "Almost half";
+  if (s2 >= 0.38) return "Two in five";
+  if (s2 >= 0.3) return "About a third";
+  return "A quarter";
+}
+function quantile(sorted, q) {
+  if (!sorted.length) return 0;
+  const i = (sorted.length - 1) * q;
+  const lo = Math.floor(i);
+  const hi = Math.ceil(i);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
+function minuteSpan(times) {
+  const m = times.map((t) => t / 60).sort((a2, b2) => a2 - b2);
+  const a = Math.floor(quantile(m, 0.1));
+  const b = Math.ceil(quantile(m, 0.9));
+  return a === b ? `around minute ${a}` : `between ${a} and ${b} minutes`;
+}
+function deathPatterns(records, { champ: champ2 } = {}) {
+  const recs = champ2 ? records.filter((r) => r.champ === champ2) : records;
+  const deaths = recs.flatMap((r) => r.deaths.map((d) => ({ ...d, side: r.side })));
+  const points = deaths.map((d) => ({ ...toMap(d.x, d.y), w: 1 }));
+  const total = deaths.length;
+  if (total < MIN_DEATHS) return { total, sentences: [], points };
+  const sentences = [];
+  const groups = /* @__PURE__ */ new Map();
+  for (const d of deaths) {
+    const key = `${zoneLabel(zoneOf(d.x, d.y), d.side)}|${phaseOf(d.t)}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(d);
+  }
+  const [topKey, top] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+  const topShare = top.length / total;
+  if (topShare >= 0.25) {
+    const label = topKey.split("|")[0];
+    const many = top.filter((d) => d.attackers >= 2).length / top.length >= 0.5;
+    sentences.push(
+      `${shareWord(topShare)} of your deaths happen in ${label} ${minuteSpan(top.map((d) => d.t))}${many ? ", usually against two or more" : ""}.`
+    );
+  }
+  const multi = deaths.filter((d) => d.attackers >= 2).length / total;
+  if (multi >= 0.4) sentences.push(`In ${Math.round(multi * 10)} of every 10 deaths you faced two or more enemies.`);
+  const alone = deaths.filter((d) => !d.allyNear).length / total;
+  if (alone >= 0.6) sentences.push("Most of the time no teammate was close enough to help.");
+  else {
+    const phases = { laning: 0, mid: 0, late: 0 };
+    deaths.forEach((d) => phases[phaseOf(d.t)]++);
+    const [p, n] = Object.entries(phases).sort((a, b) => b[1] - a[1])[0];
+    if (n / total >= 0.5) {
+      const span = { laning: "in the laning phase, before minute 14", mid: "between minutes 14 and 25", late: "after minute 25" }[p];
+      sentences.push(`Over half of your deaths come ${span}.`);
+    }
+  }
+  return { total, sentences: sentences.slice(0, 3), points };
+}
+var kdaScore = (r) => (r.kda[0] + r.kda[2]) / Math.max(1, r.kda[1]);
+var goldAt = (r, m) => r.min[m] ? r.min[m].g : -Infinity;
+function bestGame(records, champ2, excludeId) {
+  const wins = records.filter((r) => r.champ === champ2 && r.win && r.id !== excludeId);
+  if (!wins.length) return null;
+  return wins.sort((a, b) => goldAt(b, 15) - goldAt(a, 15) || kdaScore(b) - kdaScore(a))[0];
+}
+var clock = (m) => `${m}:00`;
+function ghostDiff(rec, ghost) {
+  if (!rec || !ghost || rec.champ !== ghost.champ) return null;
+  const n = Math.min(rec.min.length, ghost.min.length);
+  const perMin = [];
+  for (let m = 0; m < n; m++) perMin.push({ m, cs: rec.min[m].cs - ghost.min[m].cs, g: rec.min[m].g - ghost.min[m].g });
+  if (rec.min.length < 11 || ghost.min.length < 11) return { perMin, headline: null };
+  const early = perMin.filter((p) => p.m >= 3 && p.m <= 15);
+  const worst = early.reduce((a, b) => Math.abs(b.cs) > Math.abs(a.cs) ? b : a, early[0]);
+  let headline;
+  if (!worst || Math.abs(worst.cs) < 5) headline = "You kept pace with your best game for the first 15 minutes.";
+  else if (worst.cs < 0) headline = `At ${clock(worst.m)} you were ${-worst.cs} CS behind your best game.`;
+  else headline = `At ${clock(worst.m)} you were ${worst.cs} CS ahead of your best game.`;
+  return { perMin, headline };
+}
+
+// src/insights/filmroom.js
+var film = { gameId: 0, mode: "game", death: -1, ghost: false, champ: 0, phase: "all" };
+var MAP_SRC = "/fe/lol-match-history/map11.png";
+var QUEUE = { 400: "Normal Draft", 420: "Ranked Solo/Duo", 430: "Normal Blind", 440: "Ranked Flex", 480: "Swiftplay", 490: "Quickplay" };
+var SVG_NS = "http://www.w3.org/2000/svg";
+var champ = (id) => data.championById.get(id) || null;
+var champName = (id) => champ(id) ? champ(id).name : "Unknown";
+var champIcon = (id) => champ(id) ? champ(id).icon : `/lol-game-data/assets/v1/champion-icons/${id}.png`;
+var mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+function ago(ms) {
+  const days = Math.floor((Date.now() - ms) / 864e5);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  return `${days} days ago`;
+}
+function s(tag, attrs = {}, ...kids) {
+  const el2 = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== void 0 && v !== null && v !== false) el2.setAttribute(k, v);
+  for (const k of kids.flat()) if (k) el2.append(k);
+  return el2;
+}
+var pt = (x, y) => {
+  const { u, v } = toMap(x, y);
+  return [Math.round(u * 1e3), Math.round(v * 1e3)];
+};
+var rerender = () => {
+};
+function mapLayer(rec, ghostRec) {
+  const overlay = s("svg", { class: "lu-map-svg", viewBox: "0 0 1000 1000", "aria-hidden": "true" });
+  const lane = (pts) => s("polyline", { points: pts.map(([x, y]) => pt(x, y).join(",")).join(" ") });
+  overlay.append(
+    s(
+      "g",
+      { class: "lu-vector" },
+      lane([[1300, 2e3], [1300, 13500], [12900, 13600]]),
+      lane([[2e3, 1300], [13600, 1300], [13600, 12900]]),
+      lane([[2e3, 2e3], [12900, 12900]]),
+      s("polyline", { class: "lu-vector-river", points: [[2600, 12300], [7400, 7400], [12300, 2600]].map(([x, y]) => pt(x, y).join(",")).join(" ") })
+    )
+  );
+  overlay.append(
+    s(
+      "defs",
+      {},
+      s("radialGradient", { id: "lu-heat" }, s("stop", { offset: "0%", "stop-color": "var(--lu-heat)", "stop-opacity": "1" }), s("stop", { offset: "100%", "stop-color": "var(--lu-heat)", "stop-opacity": "0" }))
+    )
+  );
+  if (film.mode === "deaths") {
+    const deaths = scopedRecords().flatMap((r) => r.deaths);
+    const op = Math.max(0.07, Math.min(0.35, 14 / Math.max(1, deaths.length)));
+    const g = s("g", { class: "lu-heat" });
+    for (const d of deaths) {
+      const [x, y] = pt(d.x, d.y);
+      g.append(s("circle", { cx: x, cy: y, r: 46, fill: "url(#lu-heat)", "fill-opacity": op.toFixed(3) }));
+    }
+    for (const d of deaths) {
+      const [x, y] = pt(d.x, d.y);
+      g.append(s("circle", { class: "lu-heat-dot", cx: x, cy: y, r: 2.2 }));
+    }
+    overlay.append(g);
+    return overlay;
+  }
+  if (!rec) return overlay;
+  const route = rec.min.slice(1).map((m) => pt(m.x, m.y));
+  if (ghostRec) {
+    const gr = ghostRec.min.slice(1, rec.min.length).map((m) => pt(m.x, m.y));
+    overlay.append(s("polyline", { class: "lu-ghost-line", points: gr.map((p) => p.join(",")).join(" ") }));
+    gr.forEach(([x, y], i) => overlay.append(s("circle", { class: "lu-ghost-dot", cx: x, cy: y, r: 5 }, s("title", {}, document.createTextNode(`Best game, ${i + 1}:00`)))));
+  }
+  overlay.append(s("polyline", { class: "lu-route-line", points: route.map((p) => p.join(",")).join(" ") }));
+  route.forEach(([x, y], i) => overlay.append(s("circle", { class: "lu-route-dot", cx: x, cy: y, r: 4 }, s("title", {}, document.createTextNode(`${i + 1}:00`)))));
+  const sel = rec.deaths[film.death];
+  if (sel) {
+    const g = s("g", { class: "lu-snap" });
+    for (const p of sel.snap || []) {
+      const [x, y] = pt(p.x, p.y);
+      g.append(
+        s("rect", { x: x - 26, y: y - 26, width: 52, height: 52, class: p.ally ? "lu-snap-ally" : "lu-snap-enemy" }),
+        s("image", { href: champIcon(p.champ), x: x - 24, y: y - 24, width: 48, height: 48 }, s("title", {}, document.createTextNode(`${champName(p.champ)}${p.ally ? ", ally" : ", enemy"}`)))
+      );
+    }
+    overlay.append(g);
+  }
+  rec.deaths.forEach((d, i) => {
+    const [x, y] = pt(d.x, d.y);
+    const on = i === film.death;
+    const g = s(
+      "g",
+      { class: "lu-death" + (on ? " is-on" : ""), transform: `translate(${x} ${y})`, tabindex: "-1" },
+      s("circle", { r: 20, class: "lu-death-hit" }),
+      s("path", { d: "M-10 -10 L10 10 M10 -10 L-10 10", class: "lu-death-x" }),
+      s("text", { x: 24, y: -14, class: "lu-death-t" }, document.createTextNode(mmss(d.t)))
+    );
+    g.addEventListener("click", () => {
+      film.death = on ? -1 : i;
+      rerender();
+    });
+    overlay.append(g);
+  });
+  return overlay;
+}
+function mapView(rec, ghostRec) {
+  const img = h("img", { class: "lu-map-img", src: MAP_SRC, alt: "", draggable: "false" });
+  const wrap2 = h("div", { class: "lu-map" }, img, mapLayer(rec, ghostRec));
+  img.addEventListener("error", () => wrap2.classList.add("is-vector"), { once: true });
+  return wrap2;
+}
+function strip(rec, ghostRec) {
+  const useGhost = ghostRec && film.ghost;
+  const series = useGhost ? (ghostDiff(rec, ghostRec) || { perMin: [] }).perMin.map((p) => p.cs) : rec.oppMin ? rec.min.map((m, i) => m.g - (rec.oppMin[i] ? rec.oppMin[i].g : m.g)) : null;
+  if (film.mode === "deaths") return null;
+  if (!series || series.length < 3) {
+    return h("div", { class: "lu-strip is-empty" }, h("span", { class: "lu-strip-label" }, rec.oppMin ? "" : "No clear lane opponent in this game, so there is no lane comparison."));
+  }
+  const max = Math.max(useGhost ? 20 : 1e3, ...series.map(Math.abs));
+  const n = series.length - 1;
+  const X = (i) => i / n * 1e3;
+  const Y = (v) => 50 - v / max * 44;
+  const line = series.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const area = `0,50 ${line} 1000,50`;
+  const chart = s(
+    "svg",
+    { class: "lu-strip-svg", viewBox: "0 0 1000 100", preserveAspectRatio: "none", "aria-hidden": "true" },
+    s("defs", {}, s("clipPath", { id: "lu-up" }, s("rect", { x: 0, y: 0, width: 1e3, height: 50 })), s("clipPath", { id: "lu-down" }, s("rect", { x: 0, y: 50, width: 1e3, height: 50 }))),
+    s("polygon", { points: area, class: "lu-strip-up", "clip-path": "url(#lu-up)" }),
+    s("polygon", { points: area, class: "lu-strip-down", "clip-path": "url(#lu-down)" }),
+    s("line", { x1: 0, x2: 1e3, y1: 50, y2: 50, class: "lu-strip-zero" }),
+    s("polyline", { points: line, class: "lu-strip-line" })
+  );
+  const ticks = [];
+  for (let m = 5; m < series.length; m += 5) ticks.push(h("span", { style: { left: `${m / n * 100}%` } }, `${m}`));
+  const label = useGhost ? "CS against your best game" : `Gold against ${champName(rec.opp.champ)}`;
+  return h(
+    "div",
+    { class: "lu-strip" },
+    h("div", { class: "lu-strip-head" }, h("span", { class: "lu-strip-label" }, label), h("span", { class: "lu-strip-legend" }, h("i", { class: "is-up" }), "ahead", h("i", { class: "is-down" }), "behind")),
+    h("div", { class: "lu-strip-chart" }, chart, h("div", { class: "lu-strip-ticks" }, ticks))
+  );
+}
+function laneSentence(rec) {
+  if (!rec.oppMin) return null;
+  const diff = rec.min.map((m, i) => m.g - (rec.oppMin[i] ? rec.oppMin[i].g : m.g));
+  const name = champName(rec.opp.champ);
+  const parts = [];
+  if (diff.length > 10) {
+    const d = Math.round(diff[10] / 10) * 10;
+    if (Math.abs(d) < 150) parts.push(`At 10:00 you were even with ${name}.`);
+    else parts.push(`At 10:00 you were ${Math.abs(d).toLocaleString("en-US")} gold ${d > 0 ? "ahead of" : "behind"} ${name}.`);
+  }
+  let flip = -1;
+  for (let i = diff.length - 1; i > 10; i--) {
+    if (Math.sign(diff[i]) !== Math.sign(diff[i - 1]) && diff[i] !== 0) {
+      flip = i;
+      break;
+    }
+  }
+  if (flip > 0) parts.push(diff[flip] > 0 ? `You took the lead at ${flip}:00 and kept it.` : `${name} took the lead at ${flip}:00.`);
+  return parts.join(" ");
+}
+function deathRow(d, i) {
+  const others = d.attackers - 1;
+  const who = `${champName(d.killer)}${others ? ` and ${others === 1 ? "one other" : `${others} others`}` : ", alone"}`;
+  const note = !d.allyNear ? "No teammate nearby." : "";
+  return h(
+    "button",
+    {
+      class: "lu-drow" + (i === film.death ? " is-on" : ""),
+      "aria-pressed": i === film.death ? "true" : "false",
+      onclick: () => {
+        film.death = film.death === i ? -1 : i;
+        rerender();
+      }
+    },
+    h("span", { class: "lu-drow-t" }, mmss(d.t)),
+    h("img", { class: "lu-drow-icon", src: champIcon(d.killer), alt: "" }),
+    h("span", { class: "lu-drow-text" }, h("span", null, who), note ? h("small", null, note) : null),
+    d.attackers >= 2 ? h("span", { class: "lu-drow-odds" }, `${d.attackers} vs 1`) : null
+  );
+}
+function thisGameStory(rec, ghostRec, ghostInfo) {
+  const lane = laneSentence(rec);
+  return [
+    h(
+      "div",
+      { class: "lu-film-head" },
+      h("h2", { class: "lu-film-result" + (rec.win ? " is-win" : "") }, rec.win ? "Victory" : "Defeat"),
+      h("p", { class: "lu-film-meta" }, [champName(rec.champ), mmss(rec.dur), QUEUE[rec.queue] || "Summoner's Rift", ago(rec.at)].join("  \xB7  ")),
+      h("p", { class: "lu-film-kda" }, `${rec.kda[0]} / ${rec.kda[1]} / ${rec.kda[2]}`)
+    ),
+    lane ? h("p", { class: "lu-film-lane" }, lane) : null,
+    ghostRec ? h(
+      "label",
+      { class: "lu-toggle lu-ghost-toggle" },
+      h("input", { type: "checkbox", checked: film.ghost, onchange: (e) => (film.ghost = e.target.checked, rerender()) }),
+      h("span", { class: "lu-toggle-box" }),
+      `Compare with your best ${champName(rec.champ)} game`
+    ) : null,
+    film.ghost && ghostInfo && ghostInfo.headline ? h("p", { class: "lu-film-ghost" }, ghostInfo.headline) : null,
+    h("h3", { class: "lu-group-title" }, rec.deaths.length ? `Deaths (${rec.deaths.length})` : "Deaths"),
+    rec.deaths.length ? h("div", { class: "lu-drows" }, rec.deaths.map(deathRow)) : h("p", { class: "lu-empty-small" }, "You did not die this game."),
+    h(
+      "div",
+      { class: "lu-actions" },
+      h("button", { class: "lu-btn lu-btn-quiet", onclick: (e) => watchReplay(rec, e.currentTarget) }, svg(icons.play), "Watch replay")
+    )
+  ];
+}
+var phaseOk = (t) => film.phase === "all" || (film.phase === "laning" ? t < 840 : film.phase === "mid" ? t >= 840 && t <= 1500 : t > 1500);
+function scopedRecords() {
+  return history.records.filter((r) => !film.champ || r.champ === film.champ).map((r) => ({ ...r, deaths: r.deaths.filter((d) => phaseOk(d.t)) }));
+}
+function seg(options, value, onPick, label) {
+  return h(
+    "div",
+    { class: "lu-seg", role: "radiogroup", "aria-label": label },
+    options.map(
+      ([v, text]) => h("button", { class: "lu-seg-btn" + (v === value ? " is-on" : ""), role: "radio", "aria-checked": v === value ? "true" : "false", onclick: () => onPick(v) }, text)
+    )
+  );
+}
+function deathMapStory() {
+  const recs = history.records;
+  const byChamp = /* @__PURE__ */ new Map();
+  recs.forEach((r) => byChamp.set(r.champ, (byChamp.get(r.champ) || 0) + 1));
+  const top = [...byChamp.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => [c, champName(c)]);
+  const sel = scopedRecords();
+  const pat = deathPatterns(sel);
+  return [
+    h("div", { class: "lu-film-head" }, h("h2", { class: "lu-film-result" }, "Death Map"), h("p", { class: "lu-film-meta" }, `${pat.total} deaths in ${sel.length} games`)),
+    h("div", { class: "lu-film-filters" }, seg([[0, "All champions"], ...top], film.champ, (v) => (film.champ = v, rerender()), "Champion"), seg([["all", "Whole game"], ["laning", "Laning"], ["mid", "Mid game"], ["late", "Late"]], film.phase, (v) => (film.phase = v, rerender()), "Phase")),
+    pat.sentences.length ? h("div", { class: "lu-film-insights" }, pat.sentences.map((t) => h("p", null, t))) : h("p", { class: "lu-empty" }, `Lumen needs at least 15 deaths to see a pattern. This selection has ${pat.total}.`)
+  ];
+}
+async function watchReplay(rec, btn) {
+  btn.disabled = true;
+  const body2 = { componentType: "replay-button_match-history" };
+  const first = rec.deaths[film.death] || rec.deaths[0];
+  toast(`Getting the replay ready.${first ? ` Jump to ${mmss(first.t)} for ${film.death >= 0 ? "this" : "your first"} death.` : ""}`);
+  await send("POST", `/lol-replays/v1/rofls/${rec.id}/download/graceful`, body2);
+  for (let i = 0; i < 30; i++) {
+    const meta = await get(`/lol-replays/v1/metadata/${rec.id}`, null);
+    if (meta && meta.state === "watch") break;
+    if (meta && /lost|incompatible|error|unsupported/i.test(meta.state || "")) {
+      toast("This replay is not available any more. Replays expire with each patch.", true);
+      btn.disabled = false;
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 1e3));
+  }
+  const ok = await send("POST", `/lol-replays/v1/rofls/${rec.id}/watch`, body2);
+  if (!ok) toast("The client could not start the replay. Try again from Match History.", true);
+  btn.disabled = false;
+}
+function toast(msg, isError) {
+  const T = window.Toast;
+  if (T) return isError ? T.error(msg) : T.success(msg);
+  console.log("[Lumen]", msg);
+}
+function gameRail() {
+  return h(
+    "div",
+    { class: "lu-rail" },
+    h(
+      "div",
+      { class: "lu-film-tabs" },
+      seg([["game", "Games"], ["deaths", "Death Map"]], film.mode, (v) => (film.mode = v, film.death = -1, rerender()), "Film Room view")
+    ),
+    h(
+      "div",
+      { class: "lu-rail-list", role: "listbox", "aria-label": "Your games" },
+      history.records.map(
+        (r) => h(
+          "button",
+          {
+            class: "lu-champ lu-game" + (r.id === film.gameId && film.mode === "game" ? " is-active" : ""),
+            role: "option",
+            "aria-selected": r.id === film.gameId ? "true" : "false",
+            onclick: () => {
+              film.gameId = r.id;
+              film.mode = "game";
+              film.death = -1;
+              rerender();
+            }
+          },
+          h("img", { src: champIcon(r.champ), alt: "", loading: "lazy" }),
+          h("span", { class: "lu-champ-name" }, h("span", { class: r.win ? "lu-win" : "lu-loss" }, r.win ? "Victory" : "Defeat"), h("small", null, ago(r.at))),
+          h("span", { class: "lu-champ-count" }, `${r.kda[0]}/${r.kda[1]}/${r.kda[2]}`)
+        )
+      )
+    )
+  );
+}
+function emptyState() {
+  const p = history.progress;
+  let msg;
+  if (history.syncing) msg = p.total ? `Reading your last games. ${p.done} of ${p.total} done.` : "Looking for your recent games.";
+  else if (history.lastError) msg = "Lumen could not read your match history right now. It tries again after your next game.";
+  else msg = "No Summoner's Rift games found yet. Play one and Lumen builds your Film Room from it.";
+  return h(
+    "div",
+    { class: "lu-body is-solo" },
+    h(
+      "div",
+      { class: "lu-main lu-main-solo" },
+      h("h2", { class: "lu-title" }, "Film Room"),
+      h("p", { class: "lu-empty" }, msg),
+      !history.syncing ? h("div", { class: "lu-actions" }, h("button", { class: "lu-btn", onclick: () => syncHistory({ reason: "button" }) }, "Read my games")) : null
+    )
+  );
+}
+function currentFilmRecord() {
+  return recordById(film.gameId) || history.records[0] || null;
+}
+function filmRoomView(onChange) {
+  rerender = onChange;
+  if (!history.records.length) return emptyState();
+  const rec = currentFilmRecord();
+  if (rec && film.gameId !== rec.id) film.gameId = rec.id;
+  const ghostRec = rec && rec.min.length >= 11 ? bestGame(history.records, rec.champ, rec.id) : null;
+  if (!ghostRec) film.ghost = false;
+  const ghostInfo = ghostRec ? ghostDiff(rec, ghostRec) : null;
+  const story = film.mode === "deaths" ? deathMapStory() : thisGameStory(rec, ghostRec, ghostInfo);
+  return h(
+    "div",
+    { class: "lu-body lu-film" },
+    gameRail(),
+    h(
+      "div",
+      { class: "lu-film-main" + (film.mode === "deaths" ? " is-deaths" : "") },
+      mapView(rec, film.ghost ? ghostRec : null),
+      h("div", { class: "lu-film-story" }, story),
+      strip(rec, film.ghost ? ghostRec : null)
+    )
+  );
 }
 
 // src/vault.js
@@ -1678,7 +2526,7 @@ function topBar() {
     "header",
     { class: "lu-top" },
     h("div", { class: "lu-brand" }, svg(icons.mark), h("span", null, "Lumen")),
-    h("nav", { class: "lu-tabs", role: "tablist" }, tab("collection", "Collection"), tab("wishlist", "Wishlist", wishCount), tab("sales", "Deals", saleCount)),
+    h("nav", { class: "lu-tabs", role: "tablist" }, tab("collection", "Collection"), tab("wishlist", "Wishlist", wishCount), tab("sales", "Deals", saleCount), tab("film", "Film Room")),
     h("div", { class: "lu-wallet" }, wallet.join("   ")),
     h(
       "button",
@@ -1690,7 +2538,7 @@ function topBar() {
 }
 function countOffers() {
   let n = 0;
-  for (const s of data.skinById.values()) if (s.offer && !s.sale) n++;
+  for (const s2 of data.skinById.values()) if (s2.offer && !s2.sale) n++;
   return n;
 }
 function rail() {
@@ -1744,13 +2592,13 @@ function collectionMain() {
   const c = data.championById.get(ui.championId);
   if (!c) return h("div", { class: "lu-main" }, h("p", { class: "lu-empty" }, "Pick a champion on the left."));
   const missing2 = c.totalCount - c.ownedCount;
-  const deals = c.skins.filter((s) => dealOf(s)).length;
+  const deals = c.skins.filter((s2) => dealOf(s2)).length;
   const sentence = [
     `${c.ownedCount} of ${c.totalCount} skins owned.`,
     missing2 && c.completeCost ? `${fmt(c.completeCost)} RP to complete${euro(c.completeCost) ? ` (${euro(c.completeCost)})` : ""}.` : missing2 ? "" : "Complete collection.",
     deals ? `${deals} on sale right now.` : ""
   ].filter(Boolean).join(" ");
-  const skins = c.skins.filter((s) => !ui.hideOwned || !s.owned);
+  const skins = c.skins.filter((s2) => !ui.hideOwned || !s2.owned);
   return h(
     "div",
     { class: "lu-main" },
@@ -1772,9 +2620,9 @@ function collectionMain() {
 function detail() {
   const skin = data.skinById.get(ui.skinId);
   if (!skin) return null;
-  const s = getSettings();
+  const s2 = getSettings();
   const deal = dealOf(skin);
-  const media = s.video && skin.video ? h("video", { class: "lu-hero-media", src: skin.video, poster: skin.splash, muted: true, loop: true, autoplay: true, playsinline: true }) : h("img", { class: "lu-hero-media", src: skin.splash, alt: "" });
+  const media = s2.video && skin.video ? h("video", { class: "lu-hero-media", src: skin.video, poster: skin.splash, muted: true, loop: true, autoplay: true, playsinline: true }) : h("img", { class: "lu-hero-media", src: skin.splash, alt: "" });
   if (media.tagName === "VIDEO") media.muted = true;
   const paths = [];
   if (skin.owned && !skin.isBase) paths.push(h("p", { class: "lu-path is-owned" }, svg(icons.check), "In your collection."));
@@ -1815,7 +2663,7 @@ function detail() {
           btn.disabled = true;
           const ok = await send("POST", "/lol-summoner/v1/current-summoner/summoner-profile", { key: "backgroundSkinId", value: skin.id });
           btn.disabled = false;
-          toast(ok ? `${skin.name} is now your profile background.` : "The client did not accept the profile background. Try again from your profile.", !ok);
+          toast2(ok ? `${skin.name} is now your profile background.` : "The client did not accept the profile background. Try again from your profile.", !ok);
         }
       },
       svg(icons.image),
@@ -1840,7 +2688,7 @@ function detail() {
   );
 }
 function wishlistMain() {
-  const items = wishIds().map((id) => data.skinById.get(id)).filter((s) => s && !s.owned);
+  const items = wishIds().map((id) => data.skinById.get(id)).filter((s2) => s2 && !s2.owned);
   if (!items.length) {
     return h(
       "div",
@@ -1850,9 +2698,9 @@ function wishlistMain() {
     );
   }
   items.sort((a, b) => Number(Boolean(dealOf(b))) - Number(Boolean(dealOf(a))) || Number(Boolean(b.shard)) - Number(Boolean(a.shard)) || a.champion.localeCompare(b.champion));
-  const full = items.reduce((n, s) => n + (s.price && s.price.currency === "RP" ? s.price.cost : 0), 0);
-  const now = items.reduce((n, s) => n + (s.bestCost || 0), 0);
-  const deals = items.filter((s) => dealOf(s)).length;
+  const full = items.reduce((n, s2) => n + (s2.price && s2.price.currency === "RP" ? s2.price.cost : 0), 0);
+  const now = items.reduce((n, s2) => n + (s2.bestCost || 0), 0);
+  const deals = items.filter((s2) => dealOf(s2)).length;
   const sentence = [
     `${items.length} ${items.length === 1 ? "skin" : "skins"}, ${fmt(full)} RP at full price${euro(full) ? ` (${euro(full)})` : ""}.`,
     deals ? `${fmt(now)} RP if you buy at today\u2019s prices.` : "Nothing on sale this week."
@@ -1864,24 +2712,24 @@ function wishlistMain() {
     h(
       "ol",
       { class: "lu-rows" },
-      items.map((s) => {
-        const deal = dealOf(s);
-        const why = deal ? `${deal.kind === "Your Shop" ? "In Your Shop" : "On sale"}${timeLeft(deal.endDate) ? `, ${timeLeft(deal.endDate)}` : ""}` : s.shard ? "Shard in your loot" : s.price ? "Full price" : "Not in the store right now";
+      items.map((s2) => {
+        const deal = dealOf(s2);
+        const why = deal ? `${deal.kind === "Your Shop" ? "In Your Shop" : "On sale"}${timeLeft(deal.endDate) ? `, ${timeLeft(deal.endDate)}` : ""}` : s2.shard ? "Shard in your loot" : s2.price ? "Full price" : "Not in the store right now";
         return h(
           "li",
           { class: "lu-row" + (deal ? " has-deal" : "") },
-          h("button", { class: "lu-row-hit", "aria-label": `Open ${s.name}`, onclick: () => (ui.championId = s.championId, setView("collection"), openDetail(s)) }),
-          h("img", { class: "lu-row-art", src: s.tile, alt: "", loading: "lazy" }),
-          h("div", { class: "lu-row-text" }, h("div", { class: "lu-row-name" }, s.name), h("div", { class: "lu-row-why" + (deal ? " is-deal" : s.shard ? " is-shard" : "") }, why)),
-          h("div", { class: "lu-row-price" }, stateLine(s)),
-          heartButton(s, "in-row")
+          h("button", { class: "lu-row-hit", "aria-label": `Open ${s2.name}`, onclick: () => (ui.championId = s2.championId, setView("collection"), openDetail(s2)) }),
+          h("img", { class: "lu-row-art", src: s2.tile, alt: "", loading: "lazy" }),
+          h("div", { class: "lu-row-text" }, h("div", { class: "lu-row-name" }, s2.name), h("div", { class: "lu-row-why" + (deal ? " is-deal" : s2.shard ? " is-shard" : "") }, why)),
+          h("div", { class: "lu-row-price" }, stateLine(s2)),
+          heartButton(s2, "in-row")
         );
       })
     )
   );
 }
 function salesMain() {
-  const all = [...data.skinById.values()].filter((s) => dealOf(s));
+  const all = [...data.skinById.values()].filter((s2) => dealOf(s2));
   if (!all.length) {
     return h(
       "div",
@@ -1890,13 +2738,13 @@ function salesMain() {
       h("p", { class: "lu-empty" }, "The client reports no skin sales for you right now. Weekly sales usually change on Mondays.")
     );
   }
-  const wished = all.filter((s) => isWished(s.id));
-  const mains = all.filter((s) => !isWished(s.id) && (data.championById.get(s.championId) || {}).mastery > 0);
-  const rest = all.filter((s) => !wished.includes(s) && !mains.includes(s));
+  const wished = all.filter((s2) => isWished(s2.id));
+  const mains = all.filter((s2) => !isWished(s2.id) && (data.championById.get(s2.championId) || {}).mastery > 0);
+  const rest = all.filter((s2) => !wished.includes(s2) && !mains.includes(s2));
   const byMastery = (a, b) => (data.championById.get(b.championId).mastery || 0) - (data.championById.get(a.championId).mastery || 0);
   mains.sort(byMastery);
   const group = (title, list) => list.length ? h("section", { class: "lu-group" }, h("h3", { class: "lu-group-title" }, title), h("div", { class: "lu-grid" }, list.map(skinCard))) : null;
-  const end = all.map((s) => dealOf(s).endDate).filter(Boolean).sort()[0];
+  const end = all.map((s2) => dealOf(s2).endDate).filter(Boolean).sort()[0];
   return h(
     "div",
     { class: "lu-main lu-main-solo" },
@@ -1908,11 +2756,11 @@ function salesMain() {
 }
 function settingsPanel() {
   if (!ui.settingsOpen) return null;
-  const s = getSettings();
+  const s2 = getSettings();
   const row = (key, label, note) => h(
     "label",
     { class: "lu-setting" },
-    h("input", { type: "checkbox", checked: s[key], onchange: (e) => setSetting(key, e.target.checked) }),
+    h("input", { type: "checkbox", checked: s2[key], onchange: (e) => setSetting(key, e.target.checked) }),
     h("span", { class: "lu-toggle-box" }),
     h("span", { class: "lu-setting-text" }, h("span", null, label), note ? h("small", null, note) : null)
   );
@@ -1933,7 +2781,7 @@ function settingsPanel() {
         type: "number",
         min: "0",
         step: "0.01",
-        value: String(s.euroPer1000Rp || 0),
+        value: String(s2.euroPer1000Rp || 0),
         onchange: (e) => setSetting("euroPer1000Rp", Math.max(0, parseFloat(e.target.value) || 0))
       })
     )
@@ -1943,6 +2791,7 @@ function body() {
   if (!data.ready) {
     return h("div", { class: "lu-body lu-loading" }, h("div", { class: "lu-rail" }, h("div", { class: "lu-skeleton lu-skeleton-rail" })), h("div", { class: "lu-main" }, h("div", { class: "lu-skeleton lu-skeleton-title" }), h("div", { class: "lu-grid" }, Array.from({ length: 8 }, () => h("div", { class: "lu-skeleton lu-skeleton-card" })))));
   }
+  if (ui.view === "film") return filmRoomView(render2);
   if (ui.view === "wishlist") return h("div", { class: "lu-body is-solo" }, wishlistMain());
   if (ui.view === "sales") return h("div", { class: "lu-body is-solo" }, salesMain());
   return h("div", { class: "lu-body" }, rail(), ui.skinId ? h("div", { class: "lu-main lu-main-detail" }, detail()) : collectionMain());
@@ -1965,7 +2814,9 @@ function renderRailOnly() {
   if (old) old.replaceWith(rail());
 }
 async function backdropFor() {
-  const skin = data.skinById.get(ui.skinId) || (data.championById.get(ui.championId) || { skins: [] }).skins.find((s) => s.owned && !s.isBase) || (data.championById.get(ui.championId) || { skins: [] }).skins[0];
+  const filmRec = ui.view === "film" ? currentFilmRecord() : null;
+  const filmChamp = filmRec ? data.championById.get(filmRec.champ) : null;
+  const skin = filmChamp ? filmChamp.skins.find((s2) => s2.isBase) || filmChamp.skins[0] : data.skinById.get(ui.skinId) || (data.championById.get(ui.championId) || { skins: [] }).skins.find((s2) => s2.owned && !s2.isBase) || (data.championById.get(ui.championId) || { skins: [] }).skins[0];
   const bd = ui.el && ui.el.querySelector(".lu-backdrop");
   if (!bd || !skin) return;
   bd.style.backgroundImage = `url("${skin.splash}")`;
@@ -2020,6 +2871,11 @@ function openVault2(opts = {}) {
   if (opts.view) ui.view = opts.view;
   ui.skinId = opts.skinId || 0;
   if (opts.championId) ui.view = "collection";
+  if (opts.gameId) {
+    film.gameId = opts.gameId;
+    film.mode = "game";
+    ui.view = "film";
+  }
   if (!data.ready) load().then(() => ensureChampion() && render2());
   ensureChampion();
   render2();
@@ -2042,13 +2898,19 @@ function closeVault() {
   if (ui.lastFocus && ui.lastFocus.focus) ui.lastFocus.focus();
 }
 var toggleVault = () => ui.open ? closeVault() : openVault2();
-function toast(msg, isError) {
+function toast2(msg, isError) {
   const T = window.Toast;
   if (T) return isError ? T.error(msg) : T.success(msg);
   console.log("[Lumen]", msg);
 }
+var historyFrame = 0;
 function initVault() {
   onData(render2);
+  onHistory(() => {
+    if (!ui.open || ui.view !== "film") return;
+    cancelAnimationFrame(historyFrame);
+    historyFrame = requestAnimationFrame(render2);
+  });
   subscribe(render2);
 }
 
@@ -2057,10 +2919,10 @@ var button = null;
 function dealKeys() {
   const keys = [];
   for (const id of wishIds()) {
-    const s = data.skinById.get(id);
-    if (!s || s.owned) continue;
-    if (s.sale) keys.push(`sale:${id}:${s.sale.endDate || ""}`);
-    if (s.offer) keys.push(`offer:${id}:${s.offer.endDate || ""}`);
+    const s2 = data.skinById.get(id);
+    if (!s2 || s2.owned) continue;
+    if (s2.sale) keys.push(`sale:${id}:${s2.sale.endDate || ""}`);
+    if (s2.offer) keys.push(`offer:${id}:${s2.offer.endDate || ""}`);
   }
   return keys;
 }
@@ -2113,221 +2975,59 @@ function initLauncher() {
   subscribe(renderButton);
 }
 
-// src/insights/rift.js
-var RIFT_MAX_X = 14870;
-var RIFT_MAX_Y = 14980;
-function zoneOf(x, y) {
-  const u = x / RIFT_MAX_X;
-  const w = y / RIFT_MAX_Y;
-  if (u < 0.24 && w < 0.24) return { area: "base", side: null, half: 100 };
-  if (u > 0.76 && w > 0.76) return { area: "base", side: null, half: 200 };
-  if (u < 0.14 && w > 0.26 || w > 0.86 && u < 0.74) return { area: "top", side: null, half: null };
-  if (w < 0.14 && u > 0.26 || u > 0.86 && w < 0.74) return { area: "bot", side: null, half: null };
-  if (Math.abs(u - w) < 0.075) return { area: "mid", side: null, half: null };
-  if (Math.abs(u + w - 1) < 0.075) return { area: "river", side: u < w ? "top" : "bot", half: null };
-  return { area: "jungle", side: w > u ? "top" : "bot", half: u + w < 1 ? 100 : 200 };
-}
-var dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-
-// src/insights/record.js
-var RIFT_QUEUES = /* @__PURE__ */ new Set([400, 420, 430, 440, 480, 490]);
-var isRiftQueue = (q) => RIFT_QUEUES.has(q);
-function findMe(game, puuid) {
-  const ids = game && game.participantIdentities;
-  if (!Array.isArray(ids)) return null;
-  const hit = ids.find((p) => p.player && p.player.puuid === puuid);
-  return hit ? hit.participantId : null;
-}
-function frameFor(frames, pid, i) {
-  const f = frames[i];
-  return f && f.participantFrames ? f.participantFrames[String(pid)] : null;
-}
-function deriveRole(frames, pid) {
-  const last = Math.min(10, frames.length - 1);
-  if (last < 3) return null;
-  const counts = { top: 0, mid: 0, bot: 0, jungle: 0 };
-  for (let m = 2; m <= last; m++) {
-    const pf = frameFor(frames, pid, m);
-    if (!pf || !pf.position) continue;
-    const z = zoneOf(pf.position.x, pf.position.y);
-    if (z.area in counts) counts[z.area]++;
-  }
-  const at = frameFor(frames, pid, last) || {};
-  if ((at.jungleMinionsKilled || 0) >= 20) return "jungle";
-  const lane = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  if (!lane || lane[1] === 0) return null;
-  if (lane[0] === "jungle") return "jungle";
-  if (lane[0] === "bot") return (at.minionsKilled || 0) < 30 ? "support" : "bot";
-  return lane[0];
-}
-var patchOf = (v) => typeof v === "string" ? v.split(".").slice(0, 2).join(".") : "";
-function buildRecord(game, timeline, myId) {
-  if (!game || !myId || !timeline || !Array.isArray(timeline.frames) || timeline.frames.length < 2) return null;
-  const parts = game.participants || [];
-  const me = parts.find((p) => p.participantId === myId);
-  if (!me) return null;
-  const frames = timeline.frames;
-  const side = me.teamId;
-  const s = me.stats || {};
-  const roles = new Map(parts.map((p) => [p.participantId, deriveRole(frames, p.participantId)]));
-  const role = roles.get(myId) || null;
-  const rivals = role ? parts.filter((p) => p.teamId !== side && roles.get(p.participantId) === role) : [];
-  const opp = rivals.length === 1 ? rivals[0] : null;
-  const min = frames.map((_, i) => {
-    const pf = frameFor(frames, myId, i) || {};
-    const pos = pf.position || { x: 0, y: 0 };
-    return { x: pos.x, y: pos.y, g: pf.totalGold || 0, cs: (pf.minionsKilled || 0) + (pf.jungleMinionsKilled || 0), lv: pf.level || 1 };
-  });
-  const oppMin = opp ? frames.map((_, i) => {
-    const pf = frameFor(frames, opp.participantId, i) || {};
-    return { g: pf.totalGold || 0, cs: (pf.minionsKilled || 0) + (pf.jungleMinionsKilled || 0), lv: pf.level || 1 };
-  }) : null;
-  const allyIds = parts.filter((p) => p.teamId === side && p.participantId !== myId).map((p) => p.participantId);
-  const champOf = new Map(parts.map((p) => [p.participantId, p.championId]));
-  const deaths = [];
-  const kills = [];
-  for (const f of frames) {
-    for (const e of f.events || []) {
-      if (e.type !== "CHAMPION_KILL" || !e.position) continue;
-      const tsec = Math.round((e.timestamp || 0) / 1e3);
-      if (e.victimId === myId) {
-        const near = Math.min(frames.length - 1, Math.round(tsec / 60));
-        const allyNear = allyIds.some((id) => {
-          const pf = frameFor(frames, id, near);
-          return pf && pf.position && dist(pf.position, e.position) < 2e3;
-        });
-        const assisting = (e.assistingParticipantIds || []).filter((id) => {
-          const p = parts.find((q) => q.participantId === id);
-          return p && p.teamId !== side;
-        });
-        deaths.push({ t: tsec, x: e.position.x, y: e.position.y, killer: champOf.get(e.killerId) || 0, attackers: 1 + assisting.length, allyNear });
-      } else if (e.killerId === myId) {
-        kills.push({ t: tsec, x: e.position.x, y: e.position.y });
-      }
-    }
-  }
-  return {
-    id: game.gameId,
-    at: game.gameCreation || 0,
-    dur: game.gameDuration || 0,
-    queue: game.queueId,
-    patch: patchOf(game.gameVersion),
-    win: Boolean(s.win),
-    side,
-    champ: me.championId,
-    role,
-    kda: [s.kills || 0, s.deaths || 0, s.assists || 0],
-    runes: {
-      primary: s.perkPrimaryStyle || 0,
-      sub: s.perkSubStyle || 0,
-      perks: [s.perk0, s.perk1, s.perk2, s.perk3, s.perk4, s.perk5].map((v) => v || 0),
-      shards: [s.statPerk0, s.statPerk1, s.statPerk2].map((v) => v || 0)
-    },
-    items: [s.item0, s.item1, s.item2, s.item3, s.item4, s.item5, s.item6].map((v) => v || 0),
-    opp: opp ? { champ: opp.championId } : null,
-    min,
-    oppMin,
-    deaths,
-    kills,
-    allies: allyIds.map((id) => champOf.get(id)),
-    enemies: parts.filter((p) => p.teamId !== side).map((p) => p.championId)
-  };
-}
-
-// src/insights/history.js
-var KEY = "lumen.history.v1";
-var NO_SYNC = /* @__PURE__ */ new Set(["ChampSelect", "GameStart", "InProgress", "Reconnect"]);
-var PAGE = 20;
-var pace = () => typeof window !== "undefined" && typeof window.__LUMEN_PACE === "number" ? window.__LUMEN_PACE : 300;
-var history = {
-  records: loadKey(KEY, []) || [],
-  syncing: false,
-  progress: { done: 0, total: 0 },
-  lastError: null
+// src/insights/postgame.js
+var openVault3 = () => {
 };
-var listeners3 = /* @__PURE__ */ new Set();
-var emit3 = () => listeners3.forEach((fn) => {
-  try {
-    fn(history);
-  } catch (e) {
-    warn("history listener", e);
+var setPostgameOpener = (fn) => openVault3 = fn;
+var el = null;
+var timer = 0;
+function hide() {
+  clearTimeout(timer);
+  if (el) el.remove();
+  el = null;
+}
+function show(rec) {
+  hide();
+  const open = () => {
+    film.gameId = rec.id;
+    film.mode = "game";
+    film.death = -1;
+    openVault3({ view: "film" });
+    hide();
+  };
+  if (getSettings().filmAuto) return open();
+  el = h(
+    "div",
+    { id: "lu-postgame", role: "status" },
+    h(
+      "button",
+      { class: "lu-postgame-open", onclick: open },
+      svg(icons.mark),
+      h("span", null, h("b", null, "Film Room"), h("small", null, rec.deaths.length ? `Your ${rec.deaths.length} deaths and your lane, on the map` : "This game on the map"))
+    ),
+    h("button", { class: "lu-iconbtn", "aria-label": "Dismiss", onclick: hide }, svg(icons.close))
+  );
+  document.body.append(el);
+  timer = setTimeout(hide, 9e4);
+}
+async function onEndOfGame() {
+  const eog = await get("/lol-end-of-game/v1/eog-stats-block", null);
+  const gameId = eog && eog.gameId;
+  const before = new Set(history.records.map((r) => r.id));
+  for (let i = 0; i < 6; i++) {
+    await syncHistory({ reason: "postgame" });
+    const rec = gameId ? recordById(gameId) : history.records.find((r) => !before.has(r.id));
+    if (rec) return show(rec);
+    await new Promise((r) => setTimeout(r, 8e3));
   }
-});
-var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-var missing = /* @__PURE__ */ new Set();
-var phase = "None";
-var running = null;
-function persist() {
-  const n = getSettings().historyWindow || 50;
-  history.records.sort((a, b) => b.at - a.at);
-  history.records = history.records.slice(0, n);
-  saveKey(KEY, history.records);
 }
-async function listRiftGames(want) {
-  const out = [];
-  for (let beg = 0; beg < want * 3 && out.length < want; beg += PAGE) {
-    const page = await get(`/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=${beg}&endIndex=${beg + PAGE - 1}`, null);
-    const games = page && page.games && Array.isArray(page.games.games) ? page.games.games : [];
-    if (!games.length) break;
-    for (const g of games) if (g.mapId === 11 && isRiftQueue(g.queueId)) out.push(g);
-    if (games.length < PAGE) break;
-  }
-  return out.slice(0, want);
-}
-function syncHistory({ reason = "manual" } = {}) {
-  if (running) return running;
-  if (NO_SYNC.has(phase)) return Promise.resolve(history);
-  running = (async () => {
-    history.syncing = true;
-    history.lastError = null;
-    emit3();
-    try {
-      const summoner = await get("/lol-summoner/v1/current-summoner", null);
-      const puuid = summoner && summoner.puuid;
-      if (!puuid) throw new Error("no summoner");
-      const want = getSettings().historyWindow || 50;
-      const listed = await listRiftGames(want);
-      const known = new Set(history.records.map((r) => r.id));
-      const todo = listed.filter((g) => !known.has(g.gameId) && !missing.has(g.gameId));
-      history.progress = { done: 0, total: todo.length };
-      emit3();
-      for (const g of todo) {
-        if (NO_SYNC.has(phase)) break;
-        const game = await get(`/lol-match-history/v1/games/${g.gameId}`, null);
-        await sleep(pace() / 2);
-        const timeline = game ? await get(`/lol-match-history/v1/game-timelines/${g.gameId}`, null) : null;
-        const rec = buildRecord(game, timeline, findMe(game, puuid));
-        if (rec) history.records.push(rec);
-        else missing.add(g.gameId);
-        history.progress.done++;
-        if (history.progress.done % 5 === 0) persist();
-        emit3();
-        await sleep(pace());
-      }
-      persist();
-      log(`history: ${history.records.length} games (${reason})`);
-    } catch (e) {
-      history.lastError = String(e && e.message ? e.message : e);
-      warn("history sync failed", e);
-    } finally {
-      history.syncing = false;
-      running = null;
-      emit3();
-    }
-    return history;
-  })();
-  return running;
-}
-function initHistory() {
-  get("/lol-gameflow/v1/gameflow-phase", "None").then((p) => phase = p || "None");
-  observe("/lol-gameflow/v1/gameflow-phase", (p) => {
-    const before = phase;
-    phase = p || "None";
-    if (before !== phase && (phase === "EndOfGame" || phase === "Lobby" || phase === "None")) setTimeout(() => syncHistory({ reason: phase }), 4e3);
-    emit3();
+function initPostgame() {
+  observe("/lol-gameflow/v1/gameflow-phase", (phase2) => {
+    if (phase2 === "EndOfGame") onEndOfGame();
+    else if (phase2 === "ChampSelect" || phase2 === "InProgress") hide();
   });
-  setTimeout(() => syncHistory({ reason: "start" }), 6e3);
 }
+var _postgame = { onEndOfGame, show };
 
 // src/index.js
 function injectStyles() {
@@ -2348,8 +3048,10 @@ function load_() {
   initLauncher();
   watch();
   initHistory();
+  setPostgameOpener(openVault2);
+  initPostgame();
   setTimeout(load, 2500);
-  window.Lumen = { open: openVault2, reload: load, history, syncHistory };
+  window.Lumen = { open: openVault2, reload: load, history, syncHistory, _postgame };
   log("ready");
 }
 export {

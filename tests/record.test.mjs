@@ -63,6 +63,14 @@ test("ambiguous opponent stays null (Review Focus 3)", () => {
   assert.equal(r.oppMin, null);
 });
 
+test("each death carries a champion-only snapshot of the other nine", () => {
+  const r = recFor(games[0]);
+  const d = r.deaths[0];
+  assert.equal(d.snap.length, 9);
+  assert.equal(d.snap.filter((p) => p.ally).length, 4);
+  for (const p of d.snap) assert.deepEqual(Object.keys(p).sort(), ["ally", "champ", "x", "y"]);
+});
+
 test("missing timeline gives null (Review Focus 2)", () => {
   assert.equal(buildRecord(games[0], null, 1), null);
   assert.equal(buildRecord(games[0], { frames: [] }, 1), null);
