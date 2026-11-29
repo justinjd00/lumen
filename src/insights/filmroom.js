@@ -105,15 +105,20 @@ function mapLayer(rec, ghostRec) {
     overlay.append(g);
   }
 
+  // Labels for nearby deaths would overlap: nudge each one to a free slot.
+  const placed = [];
+  const slots = [[24, -14], [24, 34], [-90, -14], [-90, 34], [24, 70], [-90, 70]];
   rec.deaths.forEach((d, i) => {
     const [x, y] = pt(d.x, d.y);
     const on = i === film.death;
+    const [lx, ly] = slots.find(([dx, dy]) => placed.every(([px, py]) => Math.abs(px - (x + dx)) > 80 || Math.abs(py - (y + dy)) > 30)) || slots[0];
+    placed.push([x + lx, y + ly]);
     const g = s(
       "g",
       { class: "lu-death" + (on ? " is-on" : ""), transform: `translate(${x} ${y})`, tabindex: "-1" },
       s("circle", { r: 20, class: "lu-death-hit" }),
       s("path", { d: "M-10 -10 L10 10 M10 -10 L-10 10", class: "lu-death-x" }),
-      s("text", { x: 24, y: -14, class: "lu-death-t" }, document.createTextNode(mmss(d.t)))
+      s("text", { x: lx, y: ly, class: "lu-death-t" }, document.createTextNode(mmss(d.t)))
     );
     g.addEventListener("click", () => {
       film.death = on ? -1 : i;
@@ -195,7 +200,8 @@ function laneSentence(rec) {
 
 function deathRow(d, i) {
   const others = d.attackers - 1;
-  const who = `${champName(d.killer)}${others ? ` and ${others === 1 ? "one other" : `${others} others`}` : ", alone"}`;
+  const count = ["", "one other", "two others", "three others", "four others"][others] || `${others} others`;
+  const who = `${champName(d.killer)}${others ? ` and ${count}` : ", alone"}`;
   const note = !d.allyNear ? "No teammate nearby." : "";
   return h(
     "button",
