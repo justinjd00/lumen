@@ -71,6 +71,9 @@ In champ select: your record on the champion you hover, your record against the 
 
 <img src="docs/media/smart-pick.jpg" width="860" alt="Real League client in the pick phase: the champion grid stays free and Lumen picks Sylas, Karthus and Graves sit under the enemy team" />
 
+### Mode selector, decluttered
+A Customize button in the mode selector puts an eye on every tab, game card and queue. Hide the ones you never play; the rest packs neatly. Purely visual, nothing is sent to the client.
+
 ### Tilt Guard
 Off until you turn it on. After a losing streak, your next solo queue waits a few minutes, with *Queue anyway* one click away. In a party it only tells you, so your friends never get pulled out of queue.
 
