@@ -21,6 +21,7 @@ const all = {
   "film-ghost": "?scene=film&ghost=1",
   "film-deaths": "?scene=film&mode=deaths",
   postgame: "?scene=postgame",
+  "cs-pick": "?scene=champselect&pick=1",
 };
 const pick = process.argv.slice(2);
 const scenes = pick.length ? pick : Object.keys(all);

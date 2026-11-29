@@ -1,0 +1,218 @@
+// Champ select cards. Matchup Memory: your record on the hovered champion and
+// against the visible enemy picks, plus your best game's runes on one click.
+// Smart Pick: during your pick turn, up to three champions from your own pool
+// that fit this draft; clicking one hovers it, Lumen never locks.
+// Everything renders from the local cache: no match-history calls here.
+
+import { get, send, observe, log } from "../lcu.js";
+import { h, fill } from "../dom.js";
+import { data, onData } from "../data.js";
+import { getSettings, subscribe } from "../store.js";
+import { csColumn, removeColumn } from "../csroot.js";
+import { history, onHistory, champFacts } from "./history.js";
+import { matchup, bestGame, smartPick, roleFromPosition } from "./analysis.js";
+import { fillChampNames } from "./filmroom.js";
+
+const cs = { session: null, mu: null, pick: null, muOpen: true, facts: new Map(), factsFor: "" };
+
+const champ = (id) => data.championById.get(id) || null;
+const name = (id) => (champ(id) ? champ(id).name : "this champion");
+const icon = (id) => (champ(id) ? champ(id).icon : `/lol-game-data/assets/v1/champion-icons/${id}.png`);
+
+function me(session) {
+  return (session.myTeam || []).find((p) => p.cellId === session.localPlayerCellId) || null;
+}
+
+function myPickAction(session) {
+  for (const turn of session.actions || []) {
+    for (const a of turn || []) {
+      if (a.actorCellId === session.localPlayerCellId && a.type === "pick" && a.isInProgress && !a.completed) return a;
+    }
+  }
+  return null;
+}
+
+function bannedOrTaken(session) {
+  const ids = [];
+  for (const turn of session.actions || []) for (const a of turn || []) if (a.completed && a.championId) ids.push(a.championId);
+  return ids;
+}
+
+// ---------------- runes ----------------
+
+export async function applyRunes(rec, champName) {
+  const r = rec.runes;
+  if (!r || !r.primary || r.perks.some((p) => !p) || r.shards.some((p) => !p)) return { ok: false, reason: "That game has no complete rune data." };
+  const pages = await get("/lol-perks/v1/pages", null);
+  if (!Array.isArray(pages)) return { ok: false, reason: "The client did not return your rune pages. Try again in a moment." };
+  const body = { name: `Lumen: ${champName}`, primaryStyleId: r.primary, subStyleId: r.sub, selectedPerkIds: [...r.perks, ...r.shards], current: true };
+  const mine = pages.find((p) => p.isDeletable && typeof p.name === "string" && p.name.startsWith("Lumen:"));
+  if (mine) {
+    const ok = await send("PUT", `/lol-perks/v1/pages/${mine.id}`, { ...mine, ...body });
+    if (ok) await send("PUT", "/lol-perks/v1/currentpage", mine.id);
+    return ok ? { ok: true } : { ok: false, reason: "The client did not accept the rune page." };
+  }
+  const inv = await get("/lol-perks/v1/inventory", null);
+  const editable = pages.filter((p) => p.isDeletable).length;
+  const owned = inv && typeof inv.ownedPageCount === "number" ? inv.ownedPageCount : null;
+  if (owned === null || editable >= owned) {
+    return { ok: false, reason: "All rune pages are in use. Delete one, or rename one so it starts with “Lumen:”, and Lumen will use it." };
+  }
+  const ok = await send("POST", "/lol-perks/v1/pages", body);
+  return ok ? { ok: true } : { ok: false, reason: "The client did not accept the rune page." };
+}
+
+function toast(msg, isError) {
+  const T = window.Toast;
+  if (T) return isError ? T.error(msg) : T.success(msg);
+  log(msg);
+}
+
+// ---------------- cards ----------------
+
+function renderMatchup(col, session) {
+  const self = me(session);
+  const champId = self ? self.championId || self.championPickIntent : 0;
+  if (!champId || !history.records.length) {
+    if (cs.mu) cs.mu.remove();
+    cs.mu = null;
+    return;
+  }
+  if (!cs.mu || !col.contains(cs.mu)) {
+    cs.mu = h("aside", { class: "lu-card lu-mu", "aria-live": "polite" });
+    const pickCard = col.querySelector(".lu-pick");
+    if (pickCard) col.insertBefore(cs.mu, pickCard);
+    else col.append(cs.mu);
+  }
+  const enemies = (session.theirTeam || []).map((p) => p.championId).filter(Boolean);
+  const m = matchup(history.records, champId, enemies);
+  const best = bestGame(history.records, champId);
+  const head = h(
+    "button",
+    { class: "lu-mu-head", "aria-expanded": cs.muOpen ? "true" : "false", onclick: () => ((cs.muOpen = !cs.muOpen), render()) },
+    h("span", { class: "lu-card-name" }, `Your ${name(champId)}`),
+    h("span", { class: "lu-mu-record" }, m.mine.games ? `${m.mine.wins} wins in ${m.mine.games}` : "No recent games")
+  );
+  if (!cs.muOpen) return fill(cs.mu, head);
+  const lines = m.vs.map((v) => {
+    const record = `${v.wins} ${v.wins === 1 ? "win" : "wins"} in ${v.games}`;
+    const who = v.scope === "any" ? `Against ${name(v.champ)} on any champion` : `Against ${name(v.champ)}`;
+    const killed = v.killedBy >= 3 ? ` Killed you ${v.killedBy} times${v.earlyShare >= 0.6 ? ", mostly before 10 minutes" : ""}.` : "";
+    return h("li", { class: "lu-mu-line" }, h("img", { src: icon(v.champ), alt: "" }), h("span", null, `${who}: ${record}.${killed}`));
+  });
+  fill(
+    cs.mu,
+    head,
+    lines.length
+      ? h("ul", { class: "lu-mu-lines" }, lines)
+      : enemies.length
+        ? h("p", { class: "lu-card-note" }, "Not enough games against these enemies yet.")
+        : h("p", { class: "lu-card-note" }, "Enemy picks show up here once they lock in."),
+    best
+      ? h(
+          "div",
+          { class: "lu-card-actions" },
+          h(
+            "button",
+            {
+              class: "lu-btn lu-btn-quiet",
+              onclick: async (e) => {
+                const btn = e.currentTarget;
+                btn.disabled = true;
+                const res = await applyRunes(best, name(champId));
+                btn.disabled = false;
+                toast(res.ok ? `Runes from your best ${name(champId)} game are set.` : res.reason, !res.ok);
+              },
+            },
+            `Runes from your best ${name(champId)} game`
+          )
+        )
+      : null
+  );
+}
+
+async function renderPick(col, session) {
+  const action = myPickAction(session);
+  if (!action || !history.records.length) {
+    if (cs.pick) cs.pick.remove();
+    cs.pick = null;
+    return;
+  }
+  const self = me(session);
+  const allies = (session.myTeam || []).filter((p) => p !== self).map((p) => p.championId || p.championPickIntent).filter(Boolean);
+  const enemies = (session.theirTeam || []).map((p) => p.championId).filter(Boolean);
+  const pool = [...new Set(history.records.map((r) => r.champ))];
+  const key = [...allies, ...enemies, ...pool].join(",");
+  if (cs.factsFor !== key) {
+    cs.factsFor = key;
+    cs.facts = await champFacts([...allies, ...enemies, ...pool]);
+  }
+  const picks = smartPick(history.records, { allies, enemies, role: roleFromPosition(self && self.assignedPosition), taken: bannedOrTaken(session) }, cs.facts);
+  if (!picks.length) {
+    if (cs.pick) cs.pick.remove();
+    cs.pick = null;
+    return;
+  }
+  if (!cs.pick || !col.contains(cs.pick)) {
+    cs.pick = h("aside", { class: "lu-card lu-pick", "aria-label": "Picks for this draft" });
+    col.append(cs.pick);
+  }
+  const hovered = self ? self.championId || self.championPickIntent : 0;
+  fill(
+    cs.pick,
+    h("div", { class: "lu-card-name" }, "Picks for this draft"),
+    h(
+      "ul",
+      { class: "lu-pick-list" },
+      picks.map((p) =>
+        h(
+          "li",
+          null,
+          h(
+            "button",
+            {
+              class: "lu-pick-row" + (hovered === p.champ ? " is-on" : ""),
+              "aria-pressed": hovered === p.champ ? "true" : "false",
+              title: `Hover ${name(p.champ)} (does not lock in)`,
+              onclick: () => send("PATCH", `/lol-champ-select/v1/session/actions/${action.id}`, { championId: p.champ }),
+            },
+            h("img", { src: icon(p.champ), alt: "" }),
+            h("span", { class: "lu-pick-text" }, h("b", null, name(p.champ)), h("small", null, p.reasons.slice(0, 2).map(fillChampNames).join(" ")))
+          )
+        )
+      )
+    ),
+    h("p", { class: "lu-card-note" }, "Click to hover. Locking in stays your call.")
+  );
+}
+
+function render() {
+  const session = cs.session;
+  if (!session || !getSettings().csCards) {
+    if (cs.mu) cs.mu.remove();
+    if (cs.pick) cs.pick.remove();
+    cs.mu = cs.pick = null;
+    return;
+  }
+  const col = csColumn();
+  if (!col) return;
+  renderMatchup(col, session);
+  renderPick(col, session);
+}
+
+export function initCsCards() {
+  observe("/lol-champ-select/v1/session", (session, event) => {
+    if (!session || (event && event.eventType === "Delete")) {
+      cs.session = null;
+      render();
+      removeColumn();
+      return;
+    }
+    cs.session = session;
+    render();
+  });
+  get("/lol-champ-select/v1/session", null).then((s) => s && ((cs.session = s), render()));
+  onHistory(() => cs.session && render());
+  onData(() => cs.session && render());
+  subscribe(() => cs.session && render());
+}

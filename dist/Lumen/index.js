@@ -101,12 +101,25 @@ html.lumen-stage-on .champion-select .champion-select-background {
     linear-gradient(180deg, rgba(1, 10, 19, 0.55) 0%, rgba(1, 10, 19, 0) 18%, rgba(1, 10, 19, 0) 58%, rgba(1, 10, 19, 0.88) 100%);
 }
 
-.lu-card {
+.lu-cs-col {
   position: absolute;
   top: 88px;
   right: 24px;
   z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   width: 272px;
+  max-height: calc(100% - 300px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+.lu-cs-col::-webkit-scrollbar { display: none; }
+
+.lu-card {
+  position: relative;
+  flex: none;
   padding: 16px 18px 14px;
   color: var(--lu-gold-1);
   font-family: var(--lu-body);
@@ -994,6 +1007,53 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-postgame-open:hover b { color: var(--lu-gold-1); }
 .lu-postgame-open:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: -2px; }
 #lu-postgame .lu-iconbtn { height: auto; border-left: 1px solid rgba(70, 55, 20, 0.8); }
+
+/* ---------------- champ select insight cards ---------------- */
+
+.lu-mu-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lu-mu-head .lu-card-name { font-size: 16px; }
+.lu-mu-head:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 3px; }
+.lu-mu-record { flex: none; font-size: 12px; font-weight: 600; color: var(--lu-gold-2); font-variant-numeric: tabular-nums; }
+.lu-mu-lines { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.lu-mu-line { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 9px; align-items: start; font-size: 12.5px; line-height: 1.4; color: var(--lu-gold-1); }
+.lu-mu-line img { width: 24px; height: 24px; border: 1px solid var(--lu-loss); }
+
+.lu-pick .lu-card-name { font-size: 16px; }
+.lu-pick-list { display: grid; gap: 2px; margin: 10px 0 0; padding: 0; list-style: none; }
+.lu-pick-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  width: 100%;
+  padding: 7px 6px;
+  color: var(--lu-gold-1);
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 160ms, border-color 160ms;
+}
+.lu-pick-row img { width: 34px; height: 34px; border: 1px solid var(--lu-gold-4); }
+.lu-pick-row:hover { background: rgba(200, 170, 110, 0.07); border-color: var(--lu-gold-5); }
+.lu-pick-row.is-on { border-color: var(--lu-accent); background: color-mix(in srgb, var(--lu-accent) 12%, transparent); }
+.lu-pick-row:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 1px; }
+.lu-pick-text { display: grid; gap: 2px; }
+.lu-pick-text b { font-size: 13px; }
+.lu-pick-text small { font-size: 12px; line-height: 1.35; color: var(--lu-grey-1); }
+.lu-card button, .lu-cs-col button { font-family: inherit; }
 `;
 
 // src/lcu.js
@@ -1169,8 +1229,8 @@ function build(stat, acc) {
   for (const raw of Object.values(stat.skins)) {
     if (!raw || raw.skinClassification !== "kChampion") continue;
     const championId = Math.floor(raw.id / 1e3);
-    const champ2 = champions.get(championId);
-    if (!champ2) continue;
+    const champ3 = champions.get(championId);
+    if (!champ3) continue;
     const item = catalogById.get(raw.id);
     const owned = raw.isBase ? true : acc.ownedFallback ? acc.ownedFallback.has(raw.id) : Boolean(item && item.owned);
     const lineId = raw.skinLines && raw.skinLines[0] ? raw.skinLines[0].id : null;
@@ -1180,7 +1240,7 @@ function build(stat, acc) {
     const skin = {
       id: raw.id,
       championId,
-      champion: champ2.name,
+      champion: champ3.name,
       name: raw.name,
       isBase: Boolean(raw.isBase),
       rarity: RARITY[raw.rarity] || null,
@@ -1202,7 +1262,7 @@ function build(stat, acc) {
       permanentInLoot: !owned && permanentById.has(raw.id)
     };
     skin.bestCost = bestCost(skin);
-    champ2.skins.push(skin);
+    champ3.skins.push(skin);
     skinById.set(skin.id, skin);
   }
   const list = [...champions.values()].filter((c) => c.skins.some((s2) => s2.isBase));
@@ -1497,8 +1557,30 @@ function markSalesSeen(keys) {
   backend.set(KEY_SEEN_SALES, merged);
 }
 
-// src/stage.js
+// src/csroot.js
 var ROOT_SELECTORS = [".champion-select", "#champion-select", ".champ-select-root"];
+function findRoot() {
+  for (const s2 of ROOT_SELECTORS) {
+    const el2 = document.querySelector(s2);
+    if (el2) return el2;
+  }
+  return null;
+}
+function csColumn(root = findRoot()) {
+  if (!root) return null;
+  let col = root.querySelector(":scope > .lu-cs-col");
+  if (!col) {
+    col = document.createElement("div");
+    col.className = "lu-cs-col";
+    root.append(col);
+  }
+  return col;
+}
+function removeColumn() {
+  document.querySelectorAll(".lu-cs-col").forEach((el2) => el2.remove());
+}
+
+// src/stage.js
 var NAME_SELECTORS = [".skin-name-text", ".skins-pane__skin-title"];
 var openVault = () => {
 };
@@ -1518,13 +1600,6 @@ var st = {
   domObserver: null,
   raf: 0
 };
-function findRoot() {
-  for (const s2 of ROOT_SELECTORS) {
-    const el2 = document.querySelector(s2);
-    if (el2) return el2;
-  }
-  return null;
-}
 function currentSkin() {
   const skins = skinsForChampion(st.championId);
   if (!skins.length) return null;
@@ -1538,7 +1613,7 @@ function currentSkin() {
 function mount() {
   const root = findRoot();
   if (!root) return false;
-  if (st.el && st.root === root && root.contains(st.el)) return true;
+  if (st.el && st.root === root && root.contains(st.el) && root.contains(st.card)) return true;
   unmount();
   st.root = root;
   if (getComputedStyle(root).position === "static") root.style.position = "relative";
@@ -1553,7 +1628,7 @@ function mount() {
     h("div", { class: "lu-stage-vignette" })
   );
   root.prepend(st.el);
-  root.append(st.card);
+  csColumn(root).prepend(st.card);
   document.documentElement.classList.add("lumen-stage-on");
   root.addEventListener("mousemove", onParallax, { passive: true });
   st.shownSrc = "";
@@ -1700,10 +1775,10 @@ function watchDom() {
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      const name = readCarouselName();
+      const name2 = readCarouselName();
       const rootGone = st.el && !document.contains(st.el);
-      if (name !== st.carouselName || rootGone || !st.el && findRoot()) {
-        st.carouselName = name;
+      if (name2 !== st.carouselName || rootGone || !st.el && findRoot()) {
+        st.carouselName = name2;
         render();
       }
     });
@@ -1724,14 +1799,14 @@ function onSession(session, event) {
     unmount();
     return;
   }
-  const me = (session.myTeam || []).find((p) => p.cellId === session.localPlayerCellId);
-  if (!me) return;
+  const me2 = (session.myTeam || []).find((p) => p.cellId === session.localPlayerCellId);
+  if (!me2) return;
   if (!st.inSession && !data.ready) load();
   st.inSession = true;
-  const champ2 = me.championId || me.championPickIntent || 0;
-  if (champ2 !== st.championId) st.carouselName = "";
-  st.championId = champ2;
-  st.sessionSkinId = me.selectedSkinId || 0;
+  const champ3 = me2.championId || me2.championPickIntent || 0;
+  if (champ3 !== st.championId) st.carouselName = "";
+  st.championId = champ3;
+  st.sessionSkinId = me2.selectedSkinId || 0;
   watchDom();
   render();
 }
@@ -1808,11 +1883,11 @@ var patchOf = (v) => typeof v === "string" ? v.split(".").slice(0, 2).join(".") 
 function buildRecord(game, timeline, myId) {
   if (!game || !myId || !timeline || !Array.isArray(timeline.frames) || timeline.frames.length < 2) return null;
   const parts = game.participants || [];
-  const me = parts.find((p) => p.participantId === myId);
-  if (!me) return null;
+  const me2 = parts.find((p) => p.participantId === myId);
+  if (!me2) return null;
   const frames = timeline.frames;
-  const side = me.teamId;
-  const s2 = me.stats || {};
+  const side = me2.teamId;
+  const s2 = me2.stats || {};
   const roles = new Map(parts.map((p) => [p.participantId, deriveRole(frames, p.participantId)]));
   const role = roles.get(myId) || null;
   const rivals = role ? parts.filter((p) => p.teamId !== side && roles.get(p.participantId) === role) : [];
@@ -1862,7 +1937,7 @@ function buildRecord(game, timeline, myId) {
     patch: patchOf(game.gameVersion),
     win: Boolean(s2.win),
     side,
-    champ: me.championId,
+    champ: me2.championId,
     role,
     kda: [s2.kills || 0, s2.deaths || 0, s2.assists || 0],
     runes: {
@@ -1968,6 +2043,17 @@ function syncHistory({ reason = "manual" } = {}) {
   })();
   return running;
 }
+var facts = /* @__PURE__ */ new Map();
+async function champFacts(ids) {
+  const need = [...new Set(ids)].filter((id) => id > 0 && !facts.has(id));
+  await Promise.all(
+    need.map(async (id) => {
+      const c = await get(`/lol-game-data/assets/v1/champions/${id}.json`, null);
+      if (c && c.tacticalInfo) facts.set(id, { damage: c.tacticalInfo.damageType, durability: c.playstyleInfo && c.playstyleInfo.durability || 1 });
+    })
+  );
+  return facts;
+}
 function initHistory() {
   get("/lol-gameflow/v1/gameflow-phase", "None").then((p) => phase = p || "None");
   observe("/lol-gameflow/v1/gameflow-phase", (p) => {
@@ -1981,6 +2067,8 @@ function initHistory() {
 
 // src/insights/analysis.js
 var MIN_DEATHS = 15;
+var MIN_MATCHUP = 3;
+var MIN_POOL = 3;
 var SESSION_GAP_MS = 45 * 6e4;
 function phaseOf(t) {
   if (t < 840) return "laning";
@@ -2007,8 +2095,8 @@ function minuteSpan(times) {
   const b = Math.ceil(quantile(m, 0.9));
   return a === b ? `around minute ${a}` : `between ${a} and ${b} minutes`;
 }
-function deathPatterns(records, { champ: champ2 } = {}) {
-  const recs = champ2 ? records.filter((r) => r.champ === champ2) : records;
+function deathPatterns(records, { champ: champ3 } = {}) {
+  const recs = champ3 ? records.filter((r) => r.champ === champ3) : records;
   const deaths = recs.flatMap((r) => r.deaths.map((d) => ({ ...d, side: r.side })));
   const points = deaths.map((d) => ({ ...toMap(d.x, d.y), w: 1 }));
   const total = deaths.length;
@@ -2046,8 +2134,8 @@ function deathPatterns(records, { champ: champ2 } = {}) {
 }
 var kdaScore = (r) => (r.kda[0] + r.kda[2]) / Math.max(1, r.kda[1]);
 var goldAt = (r, m) => r.min[m] ? r.min[m].g : -Infinity;
-function bestGame(records, champ2, excludeId) {
-  const wins = records.filter((r) => r.champ === champ2 && r.win && r.id !== excludeId);
+function bestGame(records, champ3, excludeId) {
+  const wins = records.filter((r) => r.champ === champ3 && r.win && r.id !== excludeId);
   if (!wins.length) return null;
   return wins.sort((a, b) => goldAt(b, 15) - goldAt(a, 15) || kdaScore(b) - kdaScore(a))[0];
 }
@@ -2066,6 +2154,86 @@ function ghostDiff(rec, ghost) {
   else headline = `At ${clock(worst.m)} you were ${worst.cs} CS ahead of your best game.`;
   return { perMin, headline };
 }
+function matchup(records, champ3, enemyChamps) {
+  const mineRecs = records.filter((r) => r.champ === champ3);
+  const mine = { games: mineRecs.length, wins: mineRecs.filter((r) => r.win).length };
+  const vs = [];
+  for (const e of enemyChamps || []) {
+    if (!e) continue;
+    let scope = "champ";
+    let games = mineRecs.filter((r) => r.enemies.includes(e));
+    if (games.length < MIN_MATCHUP) {
+      scope = "any";
+      games = records.filter((r) => r.enemies.includes(e));
+    }
+    if (games.length < MIN_MATCHUP) continue;
+    const killedByDeaths = games.flatMap((r) => r.deaths.filter((d) => d.killer === e));
+    vs.push({
+      champ: e,
+      scope,
+      games: games.length,
+      wins: games.filter((r) => r.win).length,
+      killedBy: killedByDeaths.length,
+      earlyShare: killedByDeaths.length ? killedByDeaths.filter((d) => d.t < 600).length / killedByDeaths.length : 0
+    });
+  }
+  return { mine, vs };
+}
+var POSITION = { top: "top", jungle: "jungle", middle: "mid", bottom: "bot", utility: "support" };
+var roleFromPosition = (p) => POSITION[(p || "").toLowerCase()] || null;
+function smartPick(records, ctx, facts2) {
+  const taken = /* @__PURE__ */ new Set([...ctx.allies || [], ...ctx.enemies || [], ...ctx.taken || []]);
+  const pool = /* @__PURE__ */ new Map();
+  for (const r of records) {
+    if (!pool.has(r.champ)) pool.set(r.champ, { games: 0, wins: 0, roles: {} });
+    const p = pool.get(r.champ);
+    p.games++;
+    if (r.win) p.wins++;
+    if (r.role) p.roles[r.role] = (p.roles[r.role] || 0) + 1;
+  }
+  const allyFacts = (ctx.allies || []).map((c) => facts2.get(c)).filter(Boolean);
+  const teamKnown = allyFacts.length >= 2;
+  const hasMagic = allyFacts.some((f) => f.damage === "kMagic" || f.damage === "kMixed");
+  const hasPhys = allyFacts.some((f) => f.damage === "kPhysical" || f.damage === "kMixed");
+  const hasFront = allyFacts.some((f) => f.durability >= 3);
+  let cands = [...pool.entries()].filter(([c, p]) => p.games >= MIN_POOL && !taken.has(c));
+  if (ctx.role) {
+    const inRole = cands.filter(([, p]) => {
+      const main = Object.entries(p.roles).sort((a, b) => b[1] - a[1])[0];
+      return main && main[0] === ctx.role;
+    });
+    if (inRole.length) cands = inRole;
+  }
+  const out = cands.map(([champ3, p]) => {
+    let score = (p.wins + 2) / (p.games + 4);
+    const reasons = [`${p.wins} wins in ${p.games} games.`];
+    let vsDelta = 0;
+    for (const e of ctx.enemies || []) {
+      const g = records.filter((r) => r.champ === champ3 && r.enemies.includes(e));
+      if (g.length < MIN_MATCHUP) continue;
+      const w = g.filter((r) => r.win).length;
+      vsDelta += w - (g.length - w);
+      if (w / g.length >= 0.6) reasons.push(`You won ${w} of ${g.length} against {champ:${e}}.`);
+    }
+    score += Math.max(-0.15, Math.min(0.15, 0.05 * vsDelta));
+    const f = facts2.get(champ3);
+    if (f && teamKnown) {
+      if (f.damage === "kMagic" && !hasMagic) {
+        score += 0.08;
+        reasons.push("Your team has no magic damage yet.");
+      } else if (f.damage === "kPhysical" && !hasPhys) {
+        score += 0.08;
+        reasons.push("Your team has no physical damage yet.");
+      }
+      if (f.durability >= 3 && !hasFront) {
+        score += 0.05;
+        reasons.push("Your team has no frontline yet.");
+      }
+    }
+    return { champ: champ3, score, reasons };
+  });
+  return out.sort((a, b) => b.score - a.score).slice(0, 3);
+}
 
 // src/insights/filmroom.js
 var film = { gameId: 0, mode: "game", death: -1, ghost: false, champ: 0, phase: "all" };
@@ -2075,6 +2243,7 @@ var SVG_NS = "http://www.w3.org/2000/svg";
 var champ = (id) => data.championById.get(id) || null;
 var champName = (id) => champ(id) ? champ(id).name : "Unknown";
 var champIcon = (id) => champ(id) ? champ(id).icon : `/lol-game-data/assets/v1/champion-icons/${id}.png`;
+var fillChampNames = (text) => text.replace(/\{champ:(\d+)\}/g, (_, id) => champName(Number(id)));
 var mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function ago(ms) {
   const days = Math.floor((Date.now() - ms) / 864e5);
@@ -2209,12 +2378,12 @@ function strip(rec, ghostRec) {
 function laneSentence(rec) {
   if (!rec.oppMin) return null;
   const diff = rec.min.map((m, i) => m.g - (rec.oppMin[i] ? rec.oppMin[i].g : m.g));
-  const name = champName(rec.opp.champ);
+  const name2 = champName(rec.opp.champ);
   const parts = [];
   if (diff.length > 10) {
     const d = Math.round(diff[10] / 10) * 10;
-    if (Math.abs(d) < 150) parts.push(`At 10:00 you were even with ${name}.`);
-    else parts.push(`At 10:00 you were ${Math.abs(d).toLocaleString("en-US")} gold ${d > 0 ? "ahead of" : "behind"} ${name}.`);
+    if (Math.abs(d) < 150) parts.push(`At 10:00 you were even with ${name2}.`);
+    else parts.push(`At 10:00 you were ${Math.abs(d).toLocaleString("en-US")} gold ${d > 0 ? "ahead of" : "behind"} ${name2}.`);
   }
   let flip = -1;
   for (let i = diff.length - 1; i > 10; i--) {
@@ -2223,7 +2392,7 @@ function laneSentence(rec) {
       break;
     }
   }
-  if (flip > 0) parts.push(diff[flip] > 0 ? `You took the lead at ${flip}:00 and kept it.` : `${name} took the lead at ${flip}:00.`);
+  if (flip > 0) parts.push(diff[flip] > 0 ? `You took the lead at ${flip}:00 and kept it.` : `${name2} took the lead at ${flip}:00.`);
   return parts.join(" ");
 }
 function deathRow(d, i) {
@@ -3029,6 +3198,191 @@ function initPostgame() {
 }
 var _postgame = { onEndOfGame, show };
 
+// src/insights/cscards.js
+var cs = { session: null, mu: null, pick: null, muOpen: true, facts: /* @__PURE__ */ new Map(), factsFor: "" };
+var champ2 = (id) => data.championById.get(id) || null;
+var name = (id) => champ2(id) ? champ2(id).name : "this champion";
+var icon = (id) => champ2(id) ? champ2(id).icon : `/lol-game-data/assets/v1/champion-icons/${id}.png`;
+function me(session) {
+  return (session.myTeam || []).find((p) => p.cellId === session.localPlayerCellId) || null;
+}
+function myPickAction(session) {
+  for (const turn of session.actions || []) {
+    for (const a of turn || []) {
+      if (a.actorCellId === session.localPlayerCellId && a.type === "pick" && a.isInProgress && !a.completed) return a;
+    }
+  }
+  return null;
+}
+function bannedOrTaken(session) {
+  const ids = [];
+  for (const turn of session.actions || []) for (const a of turn || []) if (a.completed && a.championId) ids.push(a.championId);
+  return ids;
+}
+async function applyRunes(rec, champName2) {
+  const r = rec.runes;
+  if (!r || !r.primary || r.perks.some((p) => !p) || r.shards.some((p) => !p)) return { ok: false, reason: "That game has no complete rune data." };
+  const pages = await get("/lol-perks/v1/pages", null);
+  if (!Array.isArray(pages)) return { ok: false, reason: "The client did not return your rune pages. Try again in a moment." };
+  const body2 = { name: `Lumen: ${champName2}`, primaryStyleId: r.primary, subStyleId: r.sub, selectedPerkIds: [...r.perks, ...r.shards], current: true };
+  const mine = pages.find((p) => p.isDeletable && typeof p.name === "string" && p.name.startsWith("Lumen:"));
+  if (mine) {
+    const ok2 = await send("PUT", `/lol-perks/v1/pages/${mine.id}`, { ...mine, ...body2 });
+    if (ok2) await send("PUT", "/lol-perks/v1/currentpage", mine.id);
+    return ok2 ? { ok: true } : { ok: false, reason: "The client did not accept the rune page." };
+  }
+  const inv = await get("/lol-perks/v1/inventory", null);
+  const editable = pages.filter((p) => p.isDeletable).length;
+  const owned = inv && typeof inv.ownedPageCount === "number" ? inv.ownedPageCount : null;
+  if (owned === null || editable >= owned) {
+    return { ok: false, reason: "All rune pages are in use. Delete one, or rename one so it starts with \u201CLumen:\u201D, and Lumen will use it." };
+  }
+  const ok = await send("POST", "/lol-perks/v1/pages", body2);
+  return ok ? { ok: true } : { ok: false, reason: "The client did not accept the rune page." };
+}
+function toast3(msg, isError) {
+  const T = window.Toast;
+  if (T) return isError ? T.error(msg) : T.success(msg);
+  log(msg);
+}
+function renderMatchup(col, session) {
+  const self = me(session);
+  const champId = self ? self.championId || self.championPickIntent : 0;
+  if (!champId || !history.records.length) {
+    if (cs.mu) cs.mu.remove();
+    cs.mu = null;
+    return;
+  }
+  if (!cs.mu || !col.contains(cs.mu)) {
+    cs.mu = h("aside", { class: "lu-card lu-mu", "aria-live": "polite" });
+    const pickCard = col.querySelector(".lu-pick");
+    if (pickCard) col.insertBefore(cs.mu, pickCard);
+    else col.append(cs.mu);
+  }
+  const enemies = (session.theirTeam || []).map((p) => p.championId).filter(Boolean);
+  const m = matchup(history.records, champId, enemies);
+  const best = bestGame(history.records, champId);
+  const head = h(
+    "button",
+    { class: "lu-mu-head", "aria-expanded": cs.muOpen ? "true" : "false", onclick: () => (cs.muOpen = !cs.muOpen, render3()) },
+    h("span", { class: "lu-card-name" }, `Your ${name(champId)}`),
+    h("span", { class: "lu-mu-record" }, m.mine.games ? `${m.mine.wins} wins in ${m.mine.games}` : "No recent games")
+  );
+  if (!cs.muOpen) return fill(cs.mu, head);
+  const lines = m.vs.map((v) => {
+    const record = `${v.wins} ${v.wins === 1 ? "win" : "wins"} in ${v.games}`;
+    const who = v.scope === "any" ? `Against ${name(v.champ)} on any champion` : `Against ${name(v.champ)}`;
+    const killed = v.killedBy >= 3 ? ` Killed you ${v.killedBy} times${v.earlyShare >= 0.6 ? ", mostly before 10 minutes" : ""}.` : "";
+    return h("li", { class: "lu-mu-line" }, h("img", { src: icon(v.champ), alt: "" }), h("span", null, `${who}: ${record}.${killed}`));
+  });
+  fill(
+    cs.mu,
+    head,
+    lines.length ? h("ul", { class: "lu-mu-lines" }, lines) : enemies.length ? h("p", { class: "lu-card-note" }, "Not enough games against these enemies yet.") : h("p", { class: "lu-card-note" }, "Enemy picks show up here once they lock in."),
+    best ? h(
+      "div",
+      { class: "lu-card-actions" },
+      h(
+        "button",
+        {
+          class: "lu-btn lu-btn-quiet",
+          onclick: async (e) => {
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            const res = await applyRunes(best, name(champId));
+            btn.disabled = false;
+            toast3(res.ok ? `Runes from your best ${name(champId)} game are set.` : res.reason, !res.ok);
+          }
+        },
+        `Runes from your best ${name(champId)} game`
+      )
+    ) : null
+  );
+}
+async function renderPick(col, session) {
+  const action = myPickAction(session);
+  if (!action || !history.records.length) {
+    if (cs.pick) cs.pick.remove();
+    cs.pick = null;
+    return;
+  }
+  const self = me(session);
+  const allies = (session.myTeam || []).filter((p) => p !== self).map((p) => p.championId || p.championPickIntent).filter(Boolean);
+  const enemies = (session.theirTeam || []).map((p) => p.championId).filter(Boolean);
+  const pool = [...new Set(history.records.map((r) => r.champ))];
+  const key = [...allies, ...enemies, ...pool].join(",");
+  if (cs.factsFor !== key) {
+    cs.factsFor = key;
+    cs.facts = await champFacts([...allies, ...enemies, ...pool]);
+  }
+  const picks = smartPick(history.records, { allies, enemies, role: roleFromPosition(self && self.assignedPosition), taken: bannedOrTaken(session) }, cs.facts);
+  if (!picks.length) {
+    if (cs.pick) cs.pick.remove();
+    cs.pick = null;
+    return;
+  }
+  if (!cs.pick || !col.contains(cs.pick)) {
+    cs.pick = h("aside", { class: "lu-card lu-pick", "aria-label": "Picks for this draft" });
+    col.append(cs.pick);
+  }
+  const hovered = self ? self.championId || self.championPickIntent : 0;
+  fill(
+    cs.pick,
+    h("div", { class: "lu-card-name" }, "Picks for this draft"),
+    h(
+      "ul",
+      { class: "lu-pick-list" },
+      picks.map(
+        (p) => h(
+          "li",
+          null,
+          h(
+            "button",
+            {
+              class: "lu-pick-row" + (hovered === p.champ ? " is-on" : ""),
+              "aria-pressed": hovered === p.champ ? "true" : "false",
+              title: `Hover ${name(p.champ)} (does not lock in)`,
+              onclick: () => send("PATCH", `/lol-champ-select/v1/session/actions/${action.id}`, { championId: p.champ })
+            },
+            h("img", { src: icon(p.champ), alt: "" }),
+            h("span", { class: "lu-pick-text" }, h("b", null, name(p.champ)), h("small", null, p.reasons.slice(0, 2).map(fillChampNames).join(" ")))
+          )
+        )
+      )
+    ),
+    h("p", { class: "lu-card-note" }, "Click to hover. Locking in stays your call.")
+  );
+}
+function render3() {
+  const session = cs.session;
+  if (!session || !getSettings().csCards) {
+    if (cs.mu) cs.mu.remove();
+    if (cs.pick) cs.pick.remove();
+    cs.mu = cs.pick = null;
+    return;
+  }
+  const col = csColumn();
+  if (!col) return;
+  renderMatchup(col, session);
+  renderPick(col, session);
+}
+function initCsCards() {
+  observe("/lol-champ-select/v1/session", (session, event) => {
+    if (!session || event && event.eventType === "Delete") {
+      cs.session = null;
+      render3();
+      removeColumn();
+      return;
+    }
+    cs.session = session;
+    render3();
+  });
+  get("/lol-champ-select/v1/session", null).then((s2) => s2 && (cs.session = s2, render3()));
+  onHistory(() => cs.session && render3());
+  onData(() => cs.session && render3());
+  subscribe(() => cs.session && render3());
+}
+
 // src/index.js
 function injectStyles() {
   if (document.getElementById("lumen-styles")) return;
@@ -3050,6 +3404,7 @@ function load_() {
   initHistory();
   setPostgameOpener(openVault2);
   initPostgame();
+  initCsCards();
   setTimeout(load, 2500);
   window.Lumen = { open: openVault2, reload: load, history, syncHistory, _postgame };
   log("ready");

@@ -9,8 +9,8 @@ import { h, svg, fmt, timeLeft, fill } from "./dom.js";
 import { icons } from "./icons.js";
 import { paletteFor } from "./palette.js";
 import { getSettings, isWished, toggleWish, subscribe } from "./store.js";
+import { findRoot, csColumn } from "./csroot.js";
 
-const ROOT_SELECTORS = [".champion-select", "#champion-select", ".champ-select-root"];
 const NAME_SELECTORS = [".skin-name-text", ".skins-pane__skin-title"];
 
 let openVault = () => {};
@@ -32,13 +32,6 @@ const st = {
   raf: 0,
 };
 
-function findRoot() {
-  for (const s of ROOT_SELECTORS) {
-    const el = document.querySelector(s);
-    if (el) return el;
-  }
-  return null;
-}
 
 function currentSkin() {
   const skins = skinsForChampion(st.championId);
@@ -57,7 +50,7 @@ function currentSkin() {
 function mount() {
   const root = findRoot();
   if (!root) return false;
-  if (st.el && st.root === root && root.contains(st.el)) return true;
+  if (st.el && st.root === root && root.contains(st.el) && root.contains(st.card)) return true;
   unmount();
   st.root = root;
   if (getComputedStyle(root).position === "static") root.style.position = "relative";
@@ -75,7 +68,7 @@ function mount() {
     h("div", { class: "lu-stage-vignette" })
   );
   root.prepend(st.el);
-  root.append(st.card);
+  csColumn(root).prepend(st.card);
   document.documentElement.classList.add("lumen-stage-on");
   root.addEventListener("mousemove", onParallax, { passive: true });
   st.shownSrc = "";

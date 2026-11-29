@@ -82,9 +82,18 @@ const loot = [
 ];
 const mastery = Object.entries(MASTERY).map(([id, pts]) => ({ championId: +id, championPoints: pts }));
 
-const session = (skinId) => ({ localPlayerCellId: 2, myTeam: [
-  { cellId: 0, championId: 157, selectedSkinId: 157000 }, { cellId: 1, championId: 99, selectedSkinId: 99000 },
-  { cellId: 2, championId: 222, selectedSkinId: skinId }, { cellId: 3, championId: 81, selectedSkinId: 81000 }, { cellId: 4, championId: 0, championPickIntent: 103 } ] });
+const picking = params.get("pick") === "1";
+const session = (skinId) => ({
+  localPlayerCellId: 2,
+  myTeam: [
+    { cellId: 0, championId: 266, assignedPosition: "top" }, { cellId: 1, championId: 64, assignedPosition: "jungle" },
+    { cellId: 2, championId: picking ? 0 : 222, selectedSkinId: skinId, assignedPosition: "bottom", championPickIntent: 0 },
+    { cellId: 3, championId: picking ? 0 : 157, assignedPosition: "middle" }, { cellId: 4, championId: picking ? 0 : 412, championPickIntent: 0, assignedPosition: "utility" } ],
+  theirTeam: [{ cellId: 5, championId: 22 }, { cellId: 6, championId: 51 }, { cellId: 7, championId: picking ? 0 : 238 }, { cellId: 8, championId: 0 }, { cellId: 9, championId: 0 }],
+  actions: [[{ id: 1, actorCellId: 0, type: "pick", completed: true, isInProgress: false, championId: 266 }, { id: 2, actorCellId: 5, type: "pick", completed: true, isInProgress: false, championId: 22 }],
+            [{ id: 3, actorCellId: 2, type: "pick", completed: !picking, isInProgress: picking, championId: picking ? 0 : 222 }]],
+});
+window.__session = session;
 
 const routes = {
   "/lol-catalog/v1/items/CHAMPION_SKIN": catalog,
@@ -94,13 +103,15 @@ const routes = {
   "/lol-champion-mastery/v1/local-player/champion-mastery": mastery,
   "/lol-inventory/v1/wallet/RP": { RP: 1135 },
   "/lol-champ-select/v1/session": scene === "champselect" ? session(222004) : null,
+  "/lol-perks/v1/pages": [{ id: 1, name: "Default", isDeletable: false }, { id: 10, name: "My page", isDeletable: true }],
+  "/lol-perks/v1/inventory": { ownedPageCount: params.get("runes") === "full" ? 1 : 4 },
 };
 const { makeFixtures } = await import("/mock/fixtures.mjs");
 const fx = makeFixtures(7);
 window.__fx = fx;
 const phase = params.get("phase") || (scene === "champselect" ? "ChampSelect" : "Lobby");
 routes["/lol-summoner/v1/current-summoner"] = { puuid: fx.me.puuid, gameName: "You", summonerId: 1 };
-routes["/lol-gameflow/v1/gameflow-phase"] = phase;
+routes["/lol-gameflow/v1/gameflow-phase"] = "Lobby"; // history syncs in the lobby, like real use
 const historyRoute = (path, url) => {
   if (path === "/lol-match-history/v1/products/lol/current-summoner/matches") {
     const q = new URL(url, location.origin).searchParams;
@@ -172,6 +183,8 @@ plugin.load();
 // Lumen waits for the client to settle; the harness can skip that.
 await window.Lumen.reload();
 if (params.get("history") !== "0") await window.Lumen.syncHistory({ reason: "harness" });
+routes["/lol-gameflow/v1/gameflow-phase"] = phase;
+socket.emit("/lol-gameflow/v1/gameflow-phase", phase);
 if (scene === "champselect") {
   socket.emit("/lol-champ-select/v1/session", session(222004));
 } else if (scene === "film") {

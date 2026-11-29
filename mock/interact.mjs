@@ -28,3 +28,63 @@ await p.evaluate(() => window.__mockSocket.emit("/lol-champ-select/v1/session", 
 ok(!(await p.$("#lu-stage")) && !(await p.$(".lu-card")), "stage removed when champ select ends");
 ok(errs.length === 0, "no page errors " + errs.join(" | "));
 await b.close();
+
+// ---------- Insights ----------
+{
+  const b2 = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+  const ok2 = (c, m) => console.log(c ? "PASS" : "FAIL", m);
+  const open = async (q) => {
+    const p = await b2.newPage({ viewport: { width: 1280, height: 720 } });
+    const errs = [];
+    p.on("pageerror", (e) => errs.push(String(e)));
+    await p.goto("http://127.0.0.1:8787/" + q);
+    await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
+    await p.waitForTimeout(600);
+    p.__errs = errs;
+    return p;
+  };
+  const reqs = (p) => p.evaluate(() => window.__requests);
+
+  let p = await open("?scene=champselect");
+  await p.click(".lu-mu .lu-btn");
+  await p.waitForTimeout(300);
+  let r = (await reqs(p)).find((x) => x.path === "/lol-perks/v1/pages" && x.method === "POST");
+  ok2(r && r.body.name === "Lumen: Jinx" && r.body.selectedPerkIds.length === 9 && r.body.current === true, "rune page created from best game");
+  await p.click(".lu-mu-head");
+  ok2(!(await p.$(".lu-mu-lines")), "matchup card collapses");
+  await p.close();
+
+  p = await open("?scene=champselect&runes=full");
+  await p.click(".lu-mu .lu-btn");
+  await p.waitForTimeout(300);
+  r = (await reqs(p)).filter((x) => x.path.startsWith("/lol-perks"));
+  ok2(r.length === 0, "full rune pages: nothing written (Review Focus 4)");
+  ok2((await p.textContent("#mock-toasts")).includes("All rune pages are in use"), "full rune pages: user is told why");
+  await p.close();
+
+  p = await open("?scene=champselect&pick=1");
+  await p.click(".lu-pick-row");
+  await p.waitForTimeout(200);
+  r = (await reqs(p)).find((x) => x.method === "PATCH");
+  ok2(r && r.path === "/lol-champ-select/v1/session/actions/3" && typeof r.body.championId === "number" && !("completed" in r.body), "smart pick hovers, never locks");
+  await p.close();
+
+  p = await open("?scene=film");
+  const rows = await p.$$(".lu-drow");
+  if (rows.length) {
+    await rows[0].click();
+    ok2((await p.$$(".lu-drow.is-on")).length === 1 && (await p.$$(".lu-snap rect")).length === 9, "death row shows the nine-player snapshot");
+  }
+  await p.click(".lu-film-tabs .lu-seg-btn:nth-child(2)");
+  ok2((await p.$$(".lu-film-insights p")).length >= 1, "death map sentences");
+  await p.click(".lu-seg-btn >> text=Late");
+  ok2(!!(await p.$(".lu-film-insights p, .lu-empty")), "phase filter renders a result or an honest empty state");
+  ok2(p.__errs.length === 0, "film room: no page errors " + p.__errs.join(" | "));
+  await p.close();
+
+  p = await open("?scene=home&history=0&fresh=1");
+  await p.evaluate(() => { localStorage.removeItem("lumen.history.v1"); window.Lumen.history.records.length = 0; window.Lumen.open({ view: "film" }); });
+  ok2(!!(await p.$(".lu-empty")) && !(await p.$(".lu-map")), "film room with no games shows an empty state (Review Focus 1)");
+  await p.close();
+  await b2.close();
+}

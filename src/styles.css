@@ -93,12 +93,25 @@ html.lumen-stage-on .champion-select .champion-select-background {
     linear-gradient(180deg, rgba(1, 10, 19, 0.55) 0%, rgba(1, 10, 19, 0) 18%, rgba(1, 10, 19, 0) 58%, rgba(1, 10, 19, 0.88) 100%);
 }
 
-.lu-card {
+.lu-cs-col {
   position: absolute;
   top: 88px;
   right: 24px;
   z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   width: 272px;
+  max-height: calc(100% - 300px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+.lu-cs-col::-webkit-scrollbar { display: none; }
+
+.lu-card {
+  position: relative;
+  flex: none;
   padding: 16px 18px 14px;
   color: var(--lu-gold-1);
   font-family: var(--lu-body);
@@ -986,3 +999,50 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-postgame-open:hover b { color: var(--lu-gold-1); }
 .lu-postgame-open:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: -2px; }
 #lu-postgame .lu-iconbtn { height: auto; border-left: 1px solid rgba(70, 55, 20, 0.8); }
+
+/* ---------------- champ select insight cards ---------------- */
+
+.lu-mu-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lu-mu-head .lu-card-name { font-size: 16px; }
+.lu-mu-head:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 3px; }
+.lu-mu-record { flex: none; font-size: 12px; font-weight: 600; color: var(--lu-gold-2); font-variant-numeric: tabular-nums; }
+.lu-mu-lines { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.lu-mu-line { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 9px; align-items: start; font-size: 12.5px; line-height: 1.4; color: var(--lu-gold-1); }
+.lu-mu-line img { width: 24px; height: 24px; border: 1px solid var(--lu-loss); }
+
+.lu-pick .lu-card-name { font-size: 16px; }
+.lu-pick-list { display: grid; gap: 2px; margin: 10px 0 0; padding: 0; list-style: none; }
+.lu-pick-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  width: 100%;
+  padding: 7px 6px;
+  color: var(--lu-gold-1);
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 160ms, border-color 160ms;
+}
+.lu-pick-row img { width: 34px; height: 34px; border: 1px solid var(--lu-gold-4); }
+.lu-pick-row:hover { background: rgba(200, 170, 110, 0.07); border-color: var(--lu-gold-5); }
+.lu-pick-row.is-on { border-color: var(--lu-accent); background: color-mix(in srgb, var(--lu-accent) 12%, transparent); }
+.lu-pick-row:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 1px; }
+.lu-pick-text { display: grid; gap: 2px; }
+.lu-pick-text b { font-size: 13px; }
+.lu-pick-text small { font-size: 12px; line-height: 1.35; color: var(--lu-grey-1); }
+.lu-card button, .lu-cs-col button { font-family: inherit; }
