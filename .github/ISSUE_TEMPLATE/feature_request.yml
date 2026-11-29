@@ -1,0 +1,24 @@
+name: Feature idea
+description: Something Lumen could do for you
+labels: [idea]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: When would you use it?
+      description: Describe the moment in the client where this would help you.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should Lumen do?
+    validations:
+      required: true
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Principles
+      options:
+        - label: It works client-side only and does not look up other players.
+          required: true

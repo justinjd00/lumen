@@ -1,0 +1,25 @@
+name: Bug report
+description: Something in Lumen looks or works wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead? A screenshot helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console output
+      description: Press F12 in the client, open Console and copy the lines that start with [Lumen].
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Lumen version, Pengu Loader version, and your region.
+      placeholder: Lumen 0.2.0, Pengu Loader 1.1.6, EUW
+    validations:
+      required: true

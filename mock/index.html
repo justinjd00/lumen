@@ -52,7 +52,7 @@ const champSkinParam = params.get("skin");
 
 // ---------- mock Pengu globals ----------
 window.Toast = {
-  success(msg) { const t = document.createElement("div"); t.className = "mock-toast"; t.textContent = msg; document.getElementById("mock-toasts").append(t); },
+  success(msg) { if (params.get("toasts") === "0") return; const t = document.createElement("div"); t.className = "mock-toast"; t.textContent = msg; document.getElementById("mock-toasts").append(t); },
   error(msg) { this.success("Error: " + msg); },
 };
 const listeners = new Map();

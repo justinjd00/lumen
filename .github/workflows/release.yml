@@ -1,0 +1,28 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build -- --min
+      - name: Zip the plugin folder
+        run: cd dist && zip -r ../Lumen.zip Lumen
+      - name: Release notes from the changelog
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## "v {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notes.md
+          printf '\n**Install:** unzip `Lumen.zip` into Pengu Loader'"'"'s `plugins` folder and restart the client.\n' >> notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: Lumen.zip
+          body_path: notes.md

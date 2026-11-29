@@ -1,71 +1,158 @@
+<div align="center">
+
+<img src="docs/media/logo.svg" width="72" alt="" />
+
 # Lumen
 
-A [Pengu Loader](https://pengu.lol) plugin that makes the League Client a better place to look at and collect skins.
+**See your skins in their best light, and learn from your own games.**<br>
+A [Pengu Loader](https://pengu.lol) plugin for the League of Legends client.
 
-- **Reactive champ select.** The background follows the skin you are on: full splash art, the client's animated splash where a skin has one, a slow drift, and a wash in the skin's own colours. A small card says whether you own the skin and what it costs right now.
-- **Vault.** Every skin for every champion, sorted by your mastery. Owned skins in full colour, the rest muted. Cost to complete, weekly sales, Your Shop offers, and skin shards in your loot with a check for whether you have enough orange essence.
-- **Wishlist.** Heart a skin in the Vault or in champ select. Lumen tells you when it goes on sale or shows up in Your Shop.
+[![CI](https://github.com/justinjd00/lumen/actions/workflows/ci.yml/badge.svg)](https://github.com/justinjd00/lumen/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/justinjd00/lumen?color=c8aa6e&label=release)](https://github.com/justinjd00/lumen/releases/latest)
+[![Pengu Loader](https://img.shields.io/badge/Pengu%20Loader-1.1%2B-0ac8b9)](https://pengu.lol)
+[![License: MIT](https://img.shields.io/badge/license-MIT-785a28)](LICENSE)
 
-- **Film Room.** After every game, your match on the Rift: your route minute by minute, every death with who killed you and how many were there, where all ten champions stood, and your gold against your lane opponent. Turn on the ghost to compare with your best game on the same champion.
-- **Death Map.** Every death from your last games as heat on the map, with two or three plain sentences about the pattern ("Almost half of your deaths happen in the bot-side river between 8 and 14 minutes, usually against two or more").
-- **Matchup Memory.** In champ select: your record on the champion you hover, your record against the enemy picks, and one click to use the runes from your best game on that champion.
-- **Smart Pick.** During your pick turn: up to three champions from your own pool that fit this draft, each with its reason. Clicking hovers; locking in stays your call.
-- **Tilt Guard** (off until you turn it on). After a losing streak, a short break before the next solo queue, with "Queue anyway" one click away. In a party it only tells you.
+<img src="docs/media/champ-select.webp" width="860" alt="Champ select with Lumen: the background follows the skin you are on and a card shows whether you own it and what it costs" />
 
-Lumen is client-side only. It never pretends you own a skin, and it never touches game files, game memory or network traffic. In the match you see exactly what you own. All data comes from the client you already run (LCU endpoints and `/lol-game-data` assets). Insights only ever knows champions, never other players: no names, no ranks, no lookups. Your game summaries stay on your PC (about 5 KB per game).
+</div>
+
+Lumen does two things the client never did. It makes **skins** look and feel the way they should: champ select becomes a stage for the skin you are on, and a Vault shows every skin with a wishlist that tells you when it gets cheaper. And it turns your **match history** into insight: a Film Room after every game, a map of where you keep dying, and honest help in champ select, all from your own games.
+
+Everything runs inside your client. No account, no server, no API key, nothing leaves your PC.
 
 ## Install
 
-1. Install [Pengu Loader](https://pengu.lol) and activate it.
-2. Copy the `Lumen` folder from a release (or `dist/Lumen` after a build) into Pengu's `plugins` folder.
-3. Restart the client.
+1. Install [Pengu Loader](https://pengu.lol) and switch **Active Status** on.
+2. Download **`Lumen.zip`** from the [latest release](https://github.com/justinjd00/lumen/releases/latest) and unzip it into Pengu's `plugins` folder (Pengu Loader → Plugins → Open folder). You should end up with `plugins/Lumen/index.js`.
+3. Restart the League client.
 
-Open the Vault with the corner button, `Ctrl+Shift+L`, or the Pengu command bar ("Lumen").
+Open Lumen with the button in the bottom left corner, with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd>, or from Pengu's command bar.
 
-## Settings
+## Skins
 
-The gear in the Vault turns off the champ select stage, motion, animated splashes, deal alerts and the corner button. You can also enter your own euro price per 1,000 RP to see estimates; it stays hidden at 0.
+### Reactive champ select
+The background becomes the full splash art of the skin you are on, with a slow drift and a wash in the skin's own colours. Skins with an animated splash play it. A small card says whether you own the skin and what it costs right now, and puts it on your wishlist with one click.
+
+<img src="docs/media/champ-select-deal.jpg" width="860" alt="Champ select showing Battle Cat Jinx on sale with the wishlist button" />
+
+### Vault, wishlist and deals
+Every skin for every champion, sorted by your mastery. Owned skins in full colour, the rest muted, with a filter for all, owned or not owned. Each champion shows what it would cost to complete. The wishlist is matched against the weekly sale, your Your Shop offers and the skin shards in your loot ("You have a shard. Upgrade for 1,050 orange essence, you have enough."). You get a notice once when a wishlisted skin gets cheaper.
+
+<table>
+<tr>
+<td><img src="docs/media/vault.jpg" alt="Vault with the Jinx collection" /></td>
+<td><img src="docs/media/skin-detail.jpg" alt="Skin detail with shard upgrade hint" /></td>
+</tr>
+<tr>
+<td><img src="docs/media/wishlist.jpg" alt="Wishlist with sale and Your Shop matches" /></td>
+<td><img src="docs/media/deals.jpg" alt="Deals grouped by wishlist and champions you play" /></td>
+</tr>
+</table>
+
+## Insights
+
+### Film Room
+After every game, Lumen offers a debrief on the Rift: your route minute by minute, every death with who killed you and how many they were, where all ten champions stood at that moment, and your gold against your lane opponent. *Watch replay* opens the official replay.
+
+<img src="docs/media/film-room.jpg" width="860" alt="Film Room with a selected death and all champions' positions" />
+
+### Death Map
+Every death from your last games as heat on the map, filterable by champion and phase, with a few plain sentences about the pattern.
+
+<img src="docs/media/death-map.jpg" width="860" alt="Death Map with a hot zone in the bot-side river" />
+
+### Ghost Run
+Compare any game with your best game on the same champion: the ghost's route on the map and your CS against it, minute by minute.
+
+<img src="docs/media/ghost-run.jpg" width="860" alt="Ghost Run: dashed route of your best game and a CS comparison line" />
+
+### Matchup Memory and Smart Pick
+In champ select: your record on the champion you hover, your record against the enemy picks, and one click to use the runes from your best game on it. During your pick turn, up to three champions from your own pool that fit this draft, each with its reason. Clicking hovers. Locking in stays your call.
+
+<img src="docs/media/smart-pick.jpg" width="860" alt="Smart Pick card with suggestions from your own pool" />
+
+### Tilt Guard
+Off until you turn it on. After a losing streak, your next solo queue waits a few minutes, with *Queue anyway* one click away. In a party it only tells you, so your friends never get pulled out of queue.
+
+<img src="docs/media/tilt-guard.jpg" width="860" alt="Tilt Guard notice with a break timer" />
+
+## Principles
+
+- **Client-side only.** Lumen never touches game files, game memory or network traffic. In the match you see exactly the skins you own.
+- **Champions, never people.** Insights knows which champions were in a game, never who played them. No names, ranks or lookups of other players.
+- **Your data stays local.** About 5 KB per game, stored in Pengu's DataStore on your PC. *Clear Lumen history* in the settings deletes it.
+- **No fake certainty.** Every statement comes with its sample in words, and below a minimum sample Lumen says nothing.
+- **It decides nothing for you.** Nothing auto-locks, auto-accepts or auto-buys. Runes and hovers happen only when you click.
+
+## FAQ
+
+<details>
+<summary><b>Will other players or I see skins I don't own in the game?</b></summary>
+<br>No. Lumen only changes what the client shows. Unowned skins are marked as such everywhere.
+</details>
+
+<details>
+<summary><b>Can I get banned for this?</b></summary>
+<br>Client mods are a grey area under Riot's terms. Pengu Loader is widely used and tolerated today, but there is no guarantee. Lumen does nothing in the game itself. Use it at your own risk.
+</details>
+
+<details>
+<summary><b>Which language does Lumen use?</b></summary>
+<br>Champion and skin names come from your client, so they appear in your client's language. Lumen's own interface is English for now.
+</details>
+
+<details>
+<summary><b>The Film Room says it is reading my games. How long does that take?</b></summary>
+<br>About a minute the first time (50 games by default). After that, each new game is added within seconds of the end-of-game screen.
+</details>
+
+<details>
+<summary><b>Something looks wrong after a client update.</b></summary>
+<br>Every feature checks that the client still answers before it shows anything, so an update hides a feature instead of breaking the client. Press F12 in the client, copy the lines starting with <code>[Lumen]</code> and <a href="https://github.com/justinjd00/lumen/issues/new?template=bug_report.yml">open an issue</a>.
+</details>
 
 ## Develop
 
 ```sh
 npm install
 npm run build        # dist/Lumen/index.js
-npm run preview      # mock client at http://127.0.0.1:8787
-npm run shots        # screenshots of every scene into shots/
-npm run test:ui      # interaction checks against the mock client
 npm test             # unit tests for the Insights engine
+npm run preview      # mock League client at http://127.0.0.1:8787 (Python 3)
+npm run test:ui      # interaction checks against the mock client
+npm run media        # regenerate the README screenshots and clip
 ```
 
-The preview server stands in for the League Client: it serves real game data and art from CommunityDragon and mocks the account endpoints, so the plugin can be built and checked without launching League. Match history in the preview is synthetic (`mock/fixtures.mjs`): invented games with a planted habit, so the Death Map has something to find.
+The preview server stands in for the League client: it serves real game data and art from [CommunityDragon](https://communitydragon.org) and mocks the account endpoints, so Lumen can be built and checked without launching League. Match history in the preview is synthetic (`mock/fixtures.mjs`), and so are the games in the screenshots above.
 
-### Endpoints used
+Plain ES modules, bundled into one file by esbuild. No framework.
+
+<details>
+<summary><b>Client endpoints Lumen uses</b></summary>
+<br>
 
 | Purpose | Endpoint |
 |---|---|
-| Skins, champions, skin lines | `/lol-game-data/assets/v1/skins.json`, `champion-summary.json`, `skinlines.json` |
+| Skins, champions, skin lines | `/lol-game-data/assets/v1/skins.json`, `champion-summary.json`, `skinlines.json`, `champions/{id}.json` |
 | Ownership and prices | `/lol-catalog/v1/items/CHAMPION_SKIN` (falls back to `/lol-inventory/v2/inventory/CHAMPION_SKIN`) |
-| Weekly sales | `/lol-store/v1/catalog/sales` |
-| Your Shop | `/lol-yourshop/v1/offers` (revealed offers only) |
-| Shards and essence | `/lol-loot/v1/player-loot` |
+| Weekly sales, Your Shop | `/lol-store/v1/catalog/sales`, `/lol-yourshop/v1/offers` |
+| Shards and essence, RP | `/lol-loot/v1/player-loot`, `/lol-inventory/v1/wallet/RP` |
 | Mains | `/lol-champion-mastery/v1/local-player/champion-mastery` |
-| RP | `/lol-inventory/v1/wallet/RP` |
-| Champ select | `/lol-champ-select/v1/session` (socket) |
-| Profile background (owned skins, on click) | `POST /lol-summoner/v1/current-summoner/summoner-profile` |
+| Champ select | `/lol-champ-select/v1/session` (socket), `PATCH /lol-champ-select/v1/session/actions/{id}` (hover on click) |
 | Match history | `/lol-match-history/v1/products/lol/current-summoner/matches`, `/games/{id}`, `/game-timelines/{id}` |
 | Post-game | `/lol-gameflow/v1/gameflow-phase`, `/lol-end-of-game/v1/eog-stats-block` |
 | Runes (on click) | `/lol-perks/v1/pages`, `/lol-perks/v1/inventory`, `/lol-perks/v1/currentpage` |
-| Smart Pick hover (on click) | `PATCH /lol-champ-select/v1/session/actions/{id}` |
 | Tilt Guard | `/lol-lobby/v2/lobby/matchmaking/search-state`, `/lol-lobby/v2/lobby`, `DELETE /lol-lobby/v2/lobby/matchmaking/search` |
 | Replays | `/lol-replays/v1/rofls/{id}/download/graceful`, `/watch`, `/lol-replays/v1/metadata/{id}` |
+| Profile background (owned skins, on click) | `POST /lol-summoner/v1/current-summoner/summoner-profile` |
 | Map art | `/fe/lol-match-history/map11.png` (drawn fallback if missing) |
+</details>
 
-Every call fails soft: if a client update removes an endpoint, the matching feature hides instead of breaking the client.
+## Contributing
 
-## Disclaimer
+Ideas, bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
 
-Lumen is not endorsed by or affiliated with Riot Games. Client mods are a grey area under Riot's terms; Pengu Loader is tolerated today with no guarantee. Use at your own risk.
+## License and legal
 
-## License
+[MIT](LICENSE) © Justin Dewitz
 
-MIT
+Lumen isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc. Skin art in the screenshots belongs to Riot Games.
