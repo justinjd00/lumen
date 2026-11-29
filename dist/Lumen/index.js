@@ -1489,7 +1489,8 @@ var DE = {
   "Break after": "Pause nach",
   "Losses in a row, and how long the break lasts.": "Niederlagen in Folge und wie lange die Pause dauert.",
   "{n} losses": "{n} Niederlagen",
-  "Games to read": "Gelesene Spiele",
+  "Games to keep": "Gespeicherte Spiele",
+  "{n} saved on this PC. The client only shows your last 20 games, so Lumen keeps more as you play.": "{n} auf diesem PC gespeichert. Der Client zeigt nur deine letzten 20 Spiele, darum sammelt Lumen beim Spielen weiter.",
   "{n} saved on this PC.": "{n} auf diesem PC gespeichert.",
   "Lumen history": "Lumen-Verlauf",
   "Deletes Lumen\u2019s saved game summaries. Your match history in the client stays.": "L\xF6scht Lumens gespeicherte Spielzusammenfassungen. Dein Spielverlauf im Client bleibt.",
@@ -3692,7 +3693,7 @@ function settingsPanel() {
     h(
       "div",
       { class: "lu-setting lu-setting-field" },
-      h("span", { class: "lu-setting-text" }, h("span", null, t("Games to read")), h("small", null, t("{n} saved on this PC.", { n: history.records.length }))),
+      h("span", { class: "lu-setting-text" }, h("span", null, t("Games to keep")), h("small", null, t("{n} saved on this PC. The client only shows your last 20 games, so Lumen keeps more as you play.", { n: history.records.length }))),
       select("historyWindow", [[25, "25"], [50, "50"], [100, "100"]], () => syncHistory({ reason: "window" }))
     ),
     h(

@@ -467,7 +467,7 @@ function settingsPanel() {
     h(
       "div",
       { class: "lu-setting lu-setting-field" },
-      h("span", { class: "lu-setting-text" }, h("span", null, t("Games to read")), h("small", null, t("{n} saved on this PC.", { n: history.records.length }))),
+      h("span", { class: "lu-setting-text" }, h("span", null, t("Games to keep")), h("small", null, t("{n} saved on this PC. The client only shows your last 20 games, so Lumen keeps more as you play.", { n: history.records.length }))),
       select("historyWindow", [[25, "25"], [50, "50"], [100, "100"]], () => syncHistory({ reason: "window" }))
     ),
     h(

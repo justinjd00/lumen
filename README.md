@@ -40,7 +40,7 @@ Every skin for every champion, sorted by your mastery. Owned skins in full colou
 
 <table>
 <tr>
-<td><img src="docs/media/vault.jpg" alt="Vault with the Jinx collection" /></td>
+<td><img src="docs/media/vault.jpg" alt="Vault in a real client with the Twisted Fate collection, 7 of 16 owned" /></td>
 <td><img src="docs/media/skin-detail.jpg" alt="Skin detail with shard upgrade hint" /></td>
 </tr>
 <tr>
@@ -54,12 +54,12 @@ Every skin for every champion, sorted by your mastery. Owned skins in full colou
 ### Film Room
 After every game, Lumen offers a debrief on the Rift: your route minute by minute, every death with who killed you and how many they were, where all ten champions stood at that moment, and your gold against your lane opponent. *Watch replay* opens the official replay.
 
-<img src="docs/media/film-room.jpg" width="860" alt="Film Room with a selected death and all champions' positions" />
+<img src="docs/media/film-room.jpg" width="860" alt="Film Room in a real client: a Wukong loss with the route, seven deaths and who was involved, and the gold line against Graves" />
 
 ### Death Map
 Every death from your last games as heat on the map, filterable by champion and phase, with a few plain sentences about the pattern.
 
-<img src="docs/media/death-map.jpg" width="860" alt="Death Map with a hot zone in the bot-side river" />
+<img src="docs/media/death-map.jpg" width="860" alt="Death Map in a real client: 70 deaths over 14 games with champion and phase filters" />
 
 ### Ghost Run
 Compare any game with your best game on the same champion: the ghost's route on the map and your CS against it, minute by minute.

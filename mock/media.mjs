@@ -1,5 +1,5 @@
-// Renders README media from the preview client. Champ select images come from
-// the real client (docs/media/champ-select.jpg, smart-pick.jpg) and are not
+// Renders README media from the preview client. Images captured from the real
+// client (champ-select, smart-pick, vault, film-room, death-map) are not
 // rendered here. Run with the preview server up:
 //   npm run preview & node mock/media.mjs
 import { chromium } from "playwright-core";
@@ -11,12 +11,9 @@ const OUT = "docs/media";
 mkdirSync(OUT, { recursive: true });
 
 const shots = {
-  vault: "scene=vault",
   "skin-detail": "scene=detail&skin=222051",
   wishlist: "scene=wishlist&eur=8",
   deals: "scene=sales",
-  "film-room": "scene=film&death=1",
-  "death-map": "scene=film&mode=deaths",
   "ghost-run": "scene=film&ghost=1",
   "tilt-guard": "scene=tilt",
 };

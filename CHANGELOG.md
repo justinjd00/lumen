@@ -8,7 +8,12 @@
 - The skin row appears only for skins you don't own. For owned skins the selected skin from the session is used, so the card can no longer show the wrong skin.
 - Matchups from four games or fewer are drawn quieter. Runes are offered only from a game with complete rune data.
 - The panel can be dragged or folded; a plain click no longer moves it. No loose launcher next to the champ select chat.
-- README screenshots come from a real client.
+- Runes from your best game work again: match history no longer carries stat shards, so Lumen takes the six runes and both trees from that game and the shards from your current page. Live tested: the client gets a valid "Lumen: <champion>" page.
+- New panel look: one pip per game in the client's victory and defeat colours, a marker for enemies who often killed you, and a runes button with keystone, secondary tree and the KDA of that game.
+- The Vault and the Film Room speak German too, Death Map sentences included.
+- Film Room: the story column no longer hides behind the map in the real client.
+- History: each game is stored once. The client only hands out your last 20 games, so Lumen keeps collecting as you play.
+- README screenshots of champ select, Vault, Film Room and Death Map come from a real client.
 
 ## 0.2.1, 2026-11-29
 
