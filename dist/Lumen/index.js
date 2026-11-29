@@ -966,7 +966,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 
 .lu-film-main {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: var(--lu-map, auto) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) 108px;
   gap: 18px 30px;
   height: 100%;
@@ -978,6 +978,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-map {
   position: relative;
   height: 100%;
+  width: var(--lu-map, auto);
   aspect-ratio: 1;
   overflow: hidden;
   background: var(--lu-ground);
@@ -2611,7 +2612,7 @@ var NO_SYNC = /* @__PURE__ */ new Set(["ChampSelect", "GameStart", "InProgress",
 var PAGE = 20;
 var pace = () => typeof window !== "undefined" && typeof window.__LUMEN_PACE === "number" ? window.__LUMEN_PACE : 300;
 var history = {
-  records: loadKey(KEY, []) || [],
+  records: dedupe(loadKey(KEY, []) || []),
   syncing: false,
   progress: { done: 0, total: 0 },
   lastError: null
@@ -2635,22 +2636,32 @@ function clearHistory() {
   saveKey(KEY, []);
   emit3();
 }
+function dedupe(list) {
+  const seen = /* @__PURE__ */ new Set();
+  return list.filter((r) => r && !seen.has(r.id) && seen.add(r.id));
+}
 function persist() {
   const n = getSettings().historyWindow || 50;
+  history.records = dedupe(history.records);
   history.records.sort((a, b) => b.at - a.at);
   history.records = history.records.slice(0, n);
   saveKey(KEY, history.records);
 }
 async function listRiftGames(want) {
-  const out = [];
-  for (let beg = 0; beg < want * 3 && out.length < want; beg += PAGE) {
+  const out = /* @__PURE__ */ new Map();
+  for (let beg = 0; beg < want * 3 && out.size < want; beg += PAGE) {
     const page = await get(`/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=${beg}&endIndex=${beg + PAGE - 1}`, null);
     const games = page && page.games && Array.isArray(page.games.games) ? page.games.games : [];
     if (!games.length) break;
-    for (const g of games) if (g.mapId === 11 && isRiftQueue(g.queueId)) out.push(g);
-    if (games.length < PAGE) break;
+    let fresh = 0;
+    for (const g of games) {
+      if (out.has(g.gameId)) continue;
+      fresh++;
+      if (g.mapId === 11 && isRiftQueue(g.queueId)) out.set(g.gameId, g);
+    }
+    if (!fresh || games.length < PAGE) break;
   }
-  return out.slice(0, want);
+  return [...out.values()].slice(0, want);
 }
 function syncHistory({ reason = "manual" } = {}) {
   if (running) return running;
@@ -2675,7 +2686,7 @@ function syncHistory({ reason = "manual" } = {}) {
         await sleep(pace() / 2);
         const timeline = game ? await get(`/lol-match-history/v1/game-timelines/${g.gameId}`, null) : null;
         const rec = buildRecord(game, timeline, findMe(game, puuid));
-        if (rec) history.records.push(rec);
+        if (rec && !history.records.some((r) => r.id === rec.id)) history.records.push(rec);
         else missing.add(g.gameId);
         history.progress.done++;
         if (history.progress.done % 5 === 0) persist();
@@ -3249,18 +3260,31 @@ function filmRoomView(onChange) {
   if (!ghostRec) film.ghost = false;
   const ghostInfo = ghostRec ? ghostDiff(rec, ghostRec) : null;
   const story = film.mode === "deaths" ? deathMapStory() : thisGameStory(rec, ghostRec, ghostInfo);
-  return h(
+  const main = h(
     "div",
-    { class: "lu-body lu-film" },
-    gameRail(),
-    h(
-      "div",
-      { class: "lu-film-main" + (film.mode === "deaths" ? " is-deaths" : "") },
-      mapView(rec, film.ghost ? ghostRec : null),
-      h("div", { class: "lu-film-story" }, story),
-      strip(rec, film.ghost ? ghostRec : null)
-    )
+    { class: "lu-film-main" + (film.mode === "deaths" ? " is-deaths" : "") },
+    mapView(rec, film.ghost ? ghostRec : null),
+    h("div", { class: "lu-film-story" }, story),
+    strip(rec, film.ghost ? ghostRec : null)
   );
+  sizeMap(main);
+  return h("div", { class: "lu-body lu-film" }, gameRail(), main);
+}
+function sizeMap(main) {
+  const apply = () => {
+    if (!main.isConnected) return;
+    const map = main.querySelector(".lu-map");
+    const hgt = map ? Math.round(map.getBoundingClientRect().height) : 0;
+    if (hgt > 0) main.style.setProperty("--lu-map", `${hgt}px`);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(apply));
+  if (!sizeMap.bound) {
+    sizeMap.bound = true;
+    window.addEventListener("resize", () => document.querySelectorAll(".lu-film-main").forEach((m) => {
+      const map = m.querySelector(".lu-map");
+      if (map) m.style.setProperty("--lu-map", `${Math.round(map.getBoundingClientRect().height)}px`);
+    }));
+  }
 }
 
 // src/vault.js

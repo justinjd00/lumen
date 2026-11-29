@@ -14,7 +14,7 @@ const PAGE = 20;
 const pace = () => (typeof window !== "undefined" && typeof window.__LUMEN_PACE === "number" ? window.__LUMEN_PACE : 300);
 
 export const history = {
-  records: loadKey(KEY, []) || [],
+  records: dedupe(loadKey(KEY, []) || []),
   syncing: false,
   progress: { done: 0, total: 0 },
   lastError: null,
@@ -37,23 +37,37 @@ export function clearHistory() {
   emit();
 }
 
+// One record per game id (older versions could store a game more than once).
+function dedupe(list) {
+  const seen = new Set();
+  return list.filter((r) => r && !seen.has(r.id) && seen.add(r.id));
+}
+
 function persist() {
   const n = getSettings().historyWindow || 50;
+  history.records = dedupe(history.records);
   history.records.sort((a, b) => b.at - a.at);
   history.records = history.records.slice(0, n);
   saveKey(KEY, history.records);
 }
 
+// The client can answer a later page with the same games again, so games are
+// keyed by id and paging stops once a page brings nothing new.
 async function listRiftGames(want) {
-  const out = [];
-  for (let beg = 0; beg < want * 3 && out.length < want; beg += PAGE) {
+  const out = new Map();
+  for (let beg = 0; beg < want * 3 && out.size < want; beg += PAGE) {
     const page = await get(`/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=${beg}&endIndex=${beg + PAGE - 1}`, null);
     const games = page && page.games && Array.isArray(page.games.games) ? page.games.games : [];
     if (!games.length) break;
-    for (const g of games) if (g.mapId === 11 && isRiftQueue(g.queueId)) out.push(g);
-    if (games.length < PAGE) break;
+    let fresh = 0;
+    for (const g of games) {
+      if (out.has(g.gameId)) continue;
+      fresh++;
+      if (g.mapId === 11 && isRiftQueue(g.queueId)) out.set(g.gameId, g);
+    }
+    if (!fresh || games.length < PAGE) break;
   }
-  return out.slice(0, want);
+  return [...out.values()].slice(0, want);
 }
 
 export function syncHistory({ reason = "manual" } = {}) {
@@ -79,7 +93,7 @@ export function syncHistory({ reason = "manual" } = {}) {
         await sleep(pace() / 2);
         const timeline = game ? await get(`/lol-match-history/v1/game-timelines/${g.gameId}`, null) : null;
         const rec = buildRecord(game, timeline, findMe(game, puuid));
-        if (rec) history.records.push(rec);
+        if (rec && !history.records.some((r) => r.id === rec.id)) history.records.push(rec);
         else missing.add(g.gameId);
         history.progress.done++;
         if (history.progress.done % 5 === 0) persist();

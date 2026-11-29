@@ -385,16 +385,33 @@ export function filmRoomView(onChange) {
   if (!ghostRec) film.ghost = false;
   const ghostInfo = ghostRec ? ghostDiff(rec, ghostRec) : null;
   const story = film.mode === "deaths" ? deathMapStory() : thisGameStory(rec, ghostRec, ghostInfo);
-  return h(
+  const main = h(
     "div",
-    { class: "lu-body lu-film" },
-    gameRail(),
-    h(
-      "div",
-      { class: "lu-film-main" + (film.mode === "deaths" ? " is-deaths" : "") },
-      mapView(rec, film.ghost ? ghostRec : null),
-      h("div", { class: "lu-film-story" }, story),
-      strip(rec, film.ghost ? ghostRec : null)
-    )
+    { class: "lu-film-main" + (film.mode === "deaths" ? " is-deaths" : "") },
+    mapView(rec, film.ghost ? ghostRec : null),
+    h("div", { class: "lu-film-story" }, story),
+    strip(rec, film.ghost ? ghostRec : null)
   );
+  sizeMap(main);
+  return h("div", { class: "lu-body lu-film" }, gameRail(), main);
+}
+
+// The map is square and as tall as its row. The client's Chromium does not
+// size a grid column from aspect-ratio, so the column width is set from the
+// measured height once the view is in the page (and again on resize).
+function sizeMap(main) {
+  const apply = () => {
+    if (!main.isConnected) return;
+    const map = main.querySelector(".lu-map");
+    const hgt = map ? Math.round(map.getBoundingClientRect().height) : 0;
+    if (hgt > 0) main.style.setProperty("--lu-map", `${hgt}px`);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(apply));
+  if (!sizeMap.bound) {
+    sizeMap.bound = true;
+    window.addEventListener("resize", () => document.querySelectorAll(".lu-film-main").forEach((m) => {
+      const map = m.querySelector(".lu-map");
+      if (map) m.style.setProperty("--lu-map", `${Math.round(map.getBoundingClientRect().height)}px`);
+    }));
+  }
 }

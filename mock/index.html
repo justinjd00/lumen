@@ -144,7 +144,8 @@ routes["/lol-gameflow/v1/gameflow-phase"] = "Lobby"; // history syncs in the lob
 const historyRoute = (path, url) => {
   if (path === "/lol-match-history/v1/products/lol/current-summoner/matches") {
     const q = new URL(url, location.origin).searchParams;
-    const b = +q.get("begIndex"), e = +q.get("endIndex");
+    // samepage=1 reproduces the real client answering every page with page one.
+    const b = params.get("samepage") ? 0 : +q.get("begIndex"), e = params.get("samepage") ? 19 : +q.get("endIndex");
     const games = fx.list.games.games.slice(b, e + 1);
     return { ...fx.list, games: { ...fx.list.games, gameIndexBegin: b, gameIndexEnd: e, games } };
   }

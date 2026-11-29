@@ -958,7 +958,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 
 .lu-film-main {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: var(--lu-map, auto) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) 108px;
   gap: 18px 30px;
   height: 100%;
@@ -970,6 +970,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-map {
   position: relative;
   height: 100%;
+  width: var(--lu-map, auto);
   aspect-ratio: 1;
   overflow: hidden;
   background: var(--lu-ground);

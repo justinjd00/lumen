@@ -135,6 +135,11 @@ await b.close();
   ok2(r && r.path === "/lol-champ-select/v1/session/actions/3" && typeof r.body.championId === "number" && !("completed" in r.body), "smart pick hovers, never locks");
   await p.close();
 
+  // Real client: later pages repeat page one. Each game must appear once.
+  p = await open("?scene=film&samepage=1");
+  ok2(await p.evaluate(() => { const ids = window.Lumen.history.records.map((r) => r.id); return ids.length > 0 && new Set(ids).size === ids.length; }), "history: no duplicate games when the client repeats a page");
+  await p.close();
+
   p = await open("?scene=film");
   const rows = await p.$$(".lu-drow");
   if (rows.length) {
