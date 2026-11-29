@@ -16,6 +16,7 @@ import { initHistory, history, syncHistory } from "./insights/history.js";
 import { initPostgame, setPostgameOpener, _postgame } from "./insights/postgame.js";
 import { initCsCards } from "./insights/cscards.js";
 import { initTiltGuard, _tilt } from "./insights/tiltguard.js";
+import { initModeSelect, _modeSelect } from "./modeselect.js";
 
 function injectStyles() {
   if (document.getElementById("lumen-styles")) return;
@@ -43,9 +44,10 @@ async function load_() {
   initPostgame();
   initCsCards();
   initTiltGuard();
+  initModeSelect();
   // The client needs a moment after start before store and loot answer.
   setTimeout(load, 2500);
-  window.Lumen = { open: openVault, reload: load, history, syncHistory, _postgame, _tilt };
+  window.Lumen = { open: openVault, reload: load, history, syncHistory, _postgame, _tilt, _modeSelect };
   log("ready");
 }
 

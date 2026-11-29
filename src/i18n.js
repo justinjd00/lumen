@@ -260,6 +260,17 @@ const DE = {
   "Looking for your recent games.": "Suche deine letzten Spiele.",
   "Lumen could not read your match history right now. It tries again after your next game.": "Lumen konnte deinen Spielverlauf gerade nicht lesen. Nach deinem nächsten Spiel versucht es Lumen erneut.",
   "No Summoner's Rift games found yet. Play one and Lumen builds your Film Room from it.": "Noch keine Spiele auf der Kluft gefunden. Spiel eins, dann baut Lumen daraus deinen Film Room.",
+  // mode selector
+  "Customize": "Anpassen",
+  "Done": "Fertig",
+  "Hide": "Ausblenden",
+  "Show again": "Wieder einblenden",
+  "Finish customizing the mode selector": "Anpassen der Modusauswahl beenden",
+  "Hide modes and queues you never play": "Modi und Warteschlangen ausblenden, die du nie spielst",
+  "Mode selector": "Modusauswahl",
+  "{n} items hidden. Customize them in the mode selector.": "{n} Einträge ausgeblendet. Anpassen direkt in der Modusauswahl.",
+  "Nothing hidden. Use “Customize” in the mode selector.": "Nichts ausgeblendet. Nutze „Anpassen“ in der Modusauswahl.",
+  "Show all": "Alles zeigen",
 };
 
 const WORDS_DE = { two: "zwei", three: "drei", four: "vier", five: "fünf" };

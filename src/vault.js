@@ -2,6 +2,7 @@
 // wishlist that is matched against weekly sales, Your Shop and your loot.
 
 import { t } from "./i18n.js";
+import { hiddenCount, resetModeSelect } from "./modeselect.js";
 import { data, load, onData } from "./data.js";
 import { send } from "./lcu.js";
 import { h, svg, fmt, timeLeft, fill } from "./dom.js";
@@ -451,6 +452,12 @@ function settingsPanel() {
     row("video", t("Animated splashes"), t("Plays the client’s video where a skin has one.")),
     row("saleAlerts", t("Deal alerts"), t("A notice when a wishlisted skin gets cheaper.")),
     row("launcher", t("Lumen button"), t("Ctrl+Shift+L always opens Lumen.")),
+    h(
+      "div",
+      { class: "lu-setting lu-setting-field" },
+      h("span", { class: "lu-setting-text" }, h("span", null, t("Mode selector")), h("small", null, hiddenCount() ? t("{n} items hidden. Customize them in the mode selector.", { n: hiddenCount() }) : t("Nothing hidden. Use “Customize” in the mode selector."))),
+      hiddenCount() ? h("button", { class: "lu-btn lu-btn-quiet", onclick: () => (resetModeSelect(), render()) }, t("Show all")) : null
+    ),
     h("h3", { class: "lu-settings-title" }, t("Insights")),
     row("csCards", t("Champ select cards"), t("Your matchup record and picks for the draft.")),
     row("filmAuto", t("Open Film Room after games"), t("Otherwise Lumen offers it with a button.")),

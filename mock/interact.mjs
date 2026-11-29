@@ -135,6 +135,32 @@ await b.close();
   ok2(r && r.path === "/lol-champ-select/v1/session/actions/3" && typeof r.body.championId === "number" && !("completed" in r.body), "smart pick hovers, never locks");
   await p.close();
 
+  // Mode selector tweaks (DOM copied from the real client).
+  p = await open("?scene=modes&lang=de");
+  ok2((await p.textContent(".lu-ms-edit")).includes("Anpassen"), "mode selector: Lumen button in the tab bar");
+  await p.click(".lu-ms-edit");
+  ok2((await p.$$(".lu-ms-chip")).length === 5 + 5 + 5, "mode selector: an eye on every tab, card and queue");
+  await p.click('.game-type-card[data-game-mode="ARAM"] > .lu-ms-chip');
+  await p.click('.parties-game-navs-item[data-category="kTraining"] > .lu-ms-chip');
+  const flex = await p.$$(".parties-game-type-card-category-div");
+  await (await flex[3].$(".lu-ms-chip")).click();
+  await p.click('.game-type-card[data-game-mode="CLASSIC"] > .lu-ms-chip');
+  ok2(await p.evaluate(() => window.__cardClicks) === 0, "mode selector: eye clicks never reach the client");
+  ok2(await p.evaluate(() => JSON.stringify(window.Lumen._modeSelect.hidden)) === JSON.stringify({ navs: ["kTraining"], modes: ["ARAM", "CLASSIC"], queues: ["q440"] }), "mode selector: hidden items keyed by category, game mode and queue id");
+  await p.click(".lu-ms-edit");
+  const vis = (sel) => p.isVisible(sel);
+  ok2(!(await vis('.game-type-card[data-game-mode="ARAM"]')) && !(await vis('.parties-game-navs-item[data-category="kTraining"]')) && !(await flex[3].isVisible()), "mode selector: hidden after Done");
+  ok2(await vis('.game-type-card[data-game-mode="CLASSIC"]'), "mode selector: the selected card stays visible");
+  await p.reload(); await p.waitForFunction(() => window.__ready); await p.waitForTimeout(800);
+  ok2(!(await vis('.game-type-card[data-game-mode="ARAM"]')), "mode selector: survives a reload");
+  await p.evaluate(() => window.Lumen.open()); await p.waitForTimeout(300);
+  await p.click('#lu-vault [aria-label="Einstellungen"]');
+  await p.click('.lu-settings button:has-text("Alles zeigen")');
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  ok2(await vis('.game-type-card[data-game-mode="ARAM"]'), "mode selector: Show all in settings brings everything back");
+  ok2(p.__errs.length === 0, "mode selector: no page errors " + p.__errs.join(" "));
+  await p.close();
+
   // Real client: later pages repeat page one. Each game must appear once.
   p = await open("?scene=film&samepage=1");
   ok2(await p.evaluate(() => { const ids = window.Lumen.history.records.map((r) => r.id); return ids.length > 0 && new Set(ids).size === ids.length; }), "history: no duplicate games when the client repeats a page");

@@ -15,6 +15,8 @@ export const icons = {
   tag: wrap('<path d="M3 3h7l7 7-7 7-7-7Z"/><circle cx="7" cy="7" r="1.2"/>'),
   arrow: wrap('<path d="M4 10h12M11 5l5 5-5 5"/>'),
   chevron: wrap('<path d="m5 8 5 5 5-5"/>'),
+  eye: wrap('<path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10Z"/><circle cx="10" cy="10" r="2.5"/>'),
+  eyeOff: wrap('<path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10Z" opacity="0.45"/><path d="m3.5 3.5 13 13"/>'),
   play: wrap('<path d="M7 5v10l8-5Z"/>'),
   image: wrap('<path d="M3 4h14v12H3Z"/><path d="m3 13 4-4 4 4 2-2 4 4"/>'),
   // The Lumen mark: a lens flare inside the client's diamond.

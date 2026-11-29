@@ -1272,3 +1272,65 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-tilt-foot { margin: 18px 0 0; font-size: 12px; color: var(--lu-grey-2); }
 #lu-tilt .lu-btn:focus-visible { outline: 2px solid var(--lu-gold-3); outline-offset: 2px; }
 #lu-launcher[hidden] { display: none !important; }
+
+/* ---------------- mode selector tweaks ---------------- */
+
+.lu-ms-hidden { display: none !important; }
+
+.lu-ms-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  height: 26px;
+  margin-left: auto;
+  margin-right: 12px;
+  padding: 0 10px;
+  font-family: var(--lu-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lu-gold-2);
+  background: rgba(1, 10, 19, 0.6);
+  border: 1px solid var(--lu-gold-5);
+  cursor: pointer;
+  user-select: none;
+  transition: color 160ms, border-color 160ms;
+}
+.lu-ms-edit .lu-mark { width: 12px; height: 12px; color: var(--lu-accent); }
+.lu-ms-edit small { min-width: 16px; padding: 1px 4px; font-size: 10px; text-align: center; color: var(--lu-ground); background: var(--lu-gold-3); }
+.lu-ms-edit:hover { color: var(--lu-gold-1); border-color: var(--lu-gold-3); }
+.lu-ms-edit.is-on { color: var(--lu-ground); background: var(--lu-deal); border-color: var(--lu-deal); }
+.lu-ms-edit.is-on .lu-mark { color: var(--lu-ground); }
+.lu-ms-edit:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 2px; }
+
+.lu-ms-editing .parties-game-navs-item,
+.lu-ms-editing .game-type-card,
+.lu-ms-editing .parties-game-type-card-category-div { position: relative; }
+/* Hidden while customizing: the content fades, the eye stays bright. */
+.lu-ms-off > :not(.lu-ms-chip) { opacity: 0.3; filter: grayscale(1); }
+.parties-game-navs-item.lu-ms-off { color: var(--lu-grey-2) !important; text-decoration: line-through; }
+
+.lu-ms-chip {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--lu-gold-1);
+  background: rgba(1, 10, 19, 0.9);
+  border: 1px solid var(--lu-gold-4);
+  box-shadow: 0 0 0 1px rgba(1, 10, 19, 0.6);
+  cursor: pointer;
+  animation: lu-chip-in 220ms var(--lu-ease) both;
+}
+.lu-ms-chip .lu-icon { width: 15px; height: 15px; }
+.lu-ms-chip:hover { border-color: var(--lu-gold-2); }
+.lu-ms-chip.is-off { color: var(--lu-lose); border-color: var(--lu-lose); }
+.parties-game-navs-item .lu-ms-chip { top: -6px; right: -10px; width: 20px; height: 20px; }
+.parties-game-type-card-category-div .lu-ms-chip { top: 50%; right: 6px; margin-top: -12px; }
+@keyframes lu-chip-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }

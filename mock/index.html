@@ -23,6 +23,23 @@
   .cs-timer { margin-top: 4px; font-size: 34px; font-weight: 700; color: #f0e6d2; font-variant-numeric: tabular-nums; }
   .cs-team { position: absolute; top: 96px; display: grid; gap: 0; grid-auto-rows: 80px; align-items: center; }
   .cs-team.ally { left: 24px; }
+  .parties-game-select-screen { position: absolute; z-index: 2; inset: 80px 226px 32px 0; background: radial-gradient(ellipse at 40% 0%, #0d2131, #010a13 70%); font-family: "Spiegel", sans-serif; color: #f0e6d2; }
+  .parties-game-navs { display: flex; align-items: center; height: 54px; border-bottom: 1px solid #1e2328; padding-left: 28px; }
+  .parties-game-navs-list { display: flex; gap: 26px; }
+  .parties-game-navs-item { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #a09b8c; padding: 18px 0; cursor: pointer; }
+  .parties-game-navs-item[active] { color: #f0e6d2; border-bottom: 2px solid #c8aa6e; }
+  .parties-game-type-select-wrapper { display: flex; gap: 2px; padding: 28px; }
+  .game-type-card { width: 190px; min-height: 420px; padding: 18px 14px; border-right: 1px solid #1e2328; cursor: pointer; }
+  .game-type-card.selected { background: linear-gradient(180deg, rgba(200,170,110,.08), transparent); }
+  .parties-game-type-icon { text-align: center; }
+  .ms-glyph { display: block; width: 54px; height: 54px; margin: 0 auto 10px; border: 2px solid #785a28; transform: rotate(45deg) scale(.7); }
+  .parties-game-type-card-name { font: 700 16px "Beaufort for LOL", serif; text-transform: uppercase; letter-spacing: .04em; }
+  .parties-game-type-card-categories { display: grid; gap: 6px; margin-top: 30px; }
+  .parties-game-type-card-category-div { padding: 8px 10px; border: 1px solid #1e2328; font-size: 13px; }
+  .parties-game-type-card-category-div.selected { border-color: #c8aa6e; }
+  .parties-game-type-card-category-div small { display: block; color: #a09b8c; font-size: 11px; }
+  .game-select-footer-container { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; }
+  .game-select-footer-container .confirm { padding: 10px 40px; background: #1e2328; color: #cdbe91; border: 1px solid #c8aa6e; }
   .cs-team.enemy { right: 24px; }
   .cs-team.enemy .cs-player { flex-direction: row-reverse; text-align: right; }
   .cs-team.enemy .cs-player img { border-color: #5c2a2a; }
@@ -130,6 +147,7 @@ const routes = {
   "/lol-loot/v1/player-loot": loot,
   "/lol-champion-mastery/v1/local-player/champion-mastery": mastery,
   "/lol-inventory/v1/wallet/RP": { RP: 1135 },
+  "/lol-game-queues/v1/queues": [{ id: 480, description: "Swiftplay" }, { id: 400, description: "Abwechselnde Wahl" }, { id: 420, description: "Solo/Duo (Rangliste)" }, { id: 440, description: "Flexi (Rangliste)" }, { id: 4310, description: "5v5 (Klassisch)" }, { id: 2400, description: "ARAM: Chaos" }, { id: 450, description: "ARAM" }, { id: 1750, description: "Arena 3x6" }, { id: 6110, description: "Set 17 (Normal)" }],
   "/riotclient/region-locale": { locale: params.get("lang") === "de" ? "de_DE" : "en_US" },
   "/lol-champ-select/v1/session": scene === "champselect" ? session(222004) : null,
   "/lol-perks/v1/pages": [{ id: 1, name: "Default", isDeletable: false }, { id: 10, name: "My page", isDeletable: true }],
@@ -181,6 +199,31 @@ if (params.get("fresh") !== "0") {
 }
 
 // ---------- scenes ----------
+// Mode selector, same element structure and attributes as the real client.
+function modesDom() {
+  const navs = [["kPvP", "PvP", true], ["kVersusAI", "Kooperatives Spiel"], ["kTraining", "Übung"], ["CreateCustom", "Freies Spiel erstellen"], ["JoinCustom", "Freiem Spiel beitreten"]];
+  const cards = [
+    ["CLASSIC", 11, "Kluft der Beschwörer", [["Swiftplay", "Neue Regeln für schnellere Spiele"], ["Abwechselnde Wahl"], ["Solo/Duo (Rangliste)"], ["Flexi (Rangliste)", "Vierergruppen deaktiviert"], ["5er-Rangliste", "Fünfergruppen erforderlich"]]],
+    ["JADE", 453, "Kluft (Klassisch)", [["5v5 (Klassisch)"]]],
+    ["ARAM", 12, "ARAM", [["ARAM: Chaos"], ["ARAM"]]],
+    ["CHERRY", 30, "Arena", [["Arena 3x6"]]],
+    ["TFT", 22, "Teamfight Tactics", [["Set 17 (Normal)"]]],
+  ];
+  document.body.insertAdjacentHTML("beforeend", `
+  <div class="parties-view"><div class="parties-content"><div class="parties-game-select-screen game-select-show compact ember-view">
+    <div class="parties-game-select-wrapper">
+      <div class="parties-game-navs ember-view"><lol-uikit-navigation-bar class="parties-game-navs-list">${navs.map(([c, n, a]) => `<lol-uikit-navigation-item class="parties-game-navs-item ember-view" data-category="${c}" ${a ? 'active="true"' : ""}>${n}</lol-uikit-navigation-item>`).join("")}</lol-uikit-navigation-bar></div>
+      <div class="parties-game-type-select-wrapper ember-view">${cards.map(([gm, map, name, qs], i) => `
+        <div class="game-type-card compact ember-view ${i === 0 ? "selected" : ""}" data-game-mode="${gm}" data-map-id="${map}">
+          <div class="parties-game-type-upper-half"><div class="parties-game-type-icon map-${map} compact ember-view"><i class="ms-glyph"></i><div class="parties-game-type-card-name">${name}</div></div></div>
+          <div class="parties-game-type-lower-half"><lol-uikit-scrollable class="parties-game-type-card-categories">${i === 0 ? qs.map(([q, sub], j) => `<div class="parties-game-type-card-category-div ember-view ${j === 0 ? "selected" : ""}"><div class="parties-game-type-card-category-btn ${j === 0 ? "current" : ""}"><div class="queue-id">${q}</div>${sub ? `<small>${sub}</small>` : ""}</div></div>`).join("") : ""}</lol-uikit-scrollable></div>
+        </div>`).join("")}
+      </div>
+    </div>
+    <div class="game-select-footer-container ember-view"><button class="confirm">Bestätigen</button></div>
+  </div></div></div>`);
+}
+
 function attachShadowTitle(name) {
   const host = document.querySelector(".x-shadow-host");
   if (!host) return;
@@ -219,6 +262,7 @@ function champSelectDom() {
   </div>`);
 }
 
+if (scene === "modes") { modesDom(); window.__cardClicks = 0; document.querySelectorAll(".game-type-card, .parties-game-navs-item, .parties-game-type-card-category-div").forEach((e) => e.addEventListener("click", () => window.__cardClicks++)); }
 if (scene === "champselect") { champSelectDom(); if (params.get("shadow")) attachShadowTitle(Object.values(skins).find((k) => k.id === Number(champSkinParam || 222004)).name); }
 else document.body.insertAdjacentHTML("beforeend", `<div class="client-nav"><span class="client-play">Play</span><span>Home</span><span>TFT</span><span>Collection</span><span>Store</span></div><div class="client-home"></div>
   <section class="mock-sidebar"><div class="alpha-version-panel">
@@ -258,7 +302,7 @@ if (scene === "champselect") {
   const latest = window.Lumen.history.records[0];
   routes["/lol-end-of-game/v1/eog-stats-block"] = { gameId: latest.id };
   await window.Lumen._postgame.onEndOfGame();
-} else if (scene !== "home") {
+} else if (scene !== "home" && scene !== "modes") {
   const opts = { vault: {}, wishlist: { view: "wishlist" }, sales: { view: "sales" }, detail: { championId: 222, skinId: Number(params.get("skin") || 222060) }, ahri: { championId: 103 } }[scene] || {};
   window.Lumen.open(opts);
   if (params.get("settings") === "1") document.querySelector(".lu-top .lu-iconbtn").click();

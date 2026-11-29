@@ -1280,6 +1280,68 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-tilt-foot { margin: 18px 0 0; font-size: 12px; color: var(--lu-grey-2); }
 #lu-tilt .lu-btn:focus-visible { outline: 2px solid var(--lu-gold-3); outline-offset: 2px; }
 #lu-launcher[hidden] { display: none !important; }
+
+/* ---------------- mode selector tweaks ---------------- */
+
+.lu-ms-hidden { display: none !important; }
+
+.lu-ms-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  height: 26px;
+  margin-left: auto;
+  margin-right: 12px;
+  padding: 0 10px;
+  font-family: var(--lu-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lu-gold-2);
+  background: rgba(1, 10, 19, 0.6);
+  border: 1px solid var(--lu-gold-5);
+  cursor: pointer;
+  user-select: none;
+  transition: color 160ms, border-color 160ms;
+}
+.lu-ms-edit .lu-mark { width: 12px; height: 12px; color: var(--lu-accent); }
+.lu-ms-edit small { min-width: 16px; padding: 1px 4px; font-size: 10px; text-align: center; color: var(--lu-ground); background: var(--lu-gold-3); }
+.lu-ms-edit:hover { color: var(--lu-gold-1); border-color: var(--lu-gold-3); }
+.lu-ms-edit.is-on { color: var(--lu-ground); background: var(--lu-deal); border-color: var(--lu-deal); }
+.lu-ms-edit.is-on .lu-mark { color: var(--lu-ground); }
+.lu-ms-edit:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 2px; }
+
+.lu-ms-editing .parties-game-navs-item,
+.lu-ms-editing .game-type-card,
+.lu-ms-editing .parties-game-type-card-category-div { position: relative; }
+/* Hidden while customizing: the content fades, the eye stays bright. */
+.lu-ms-off > :not(.lu-ms-chip) { opacity: 0.3; filter: grayscale(1); }
+.parties-game-navs-item.lu-ms-off { color: var(--lu-grey-2) !important; text-decoration: line-through; }
+
+.lu-ms-chip {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--lu-gold-1);
+  background: rgba(1, 10, 19, 0.9);
+  border: 1px solid var(--lu-gold-4);
+  box-shadow: 0 0 0 1px rgba(1, 10, 19, 0.6);
+  cursor: pointer;
+  animation: lu-chip-in 220ms var(--lu-ease) both;
+}
+.lu-ms-chip .lu-icon { width: 15px; height: 15px; }
+.lu-ms-chip:hover { border-color: var(--lu-gold-2); }
+.lu-ms-chip.is-off { color: var(--lu-lose); border-color: var(--lu-lose); }
+.parties-game-navs-item .lu-ms-chip { top: -6px; right: -10px; width: 20px; height: 20px; }
+.parties-game-type-card-category-div .lu-ms-chip { top: 50%; right: 6px; margin-top: -12px; }
+@keyframes lu-chip-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
 `;
 
 // src/lcu.js
@@ -1584,7 +1646,18 @@ var DE = {
   "Reading your last games. {done} of {total} done.": "Lese deine letzten Spiele. {done} von {total} fertig.",
   "Looking for your recent games.": "Suche deine letzten Spiele.",
   "Lumen could not read your match history right now. It tries again after your next game.": "Lumen konnte deinen Spielverlauf gerade nicht lesen. Nach deinem n\xE4chsten Spiel versucht es Lumen erneut.",
-  "No Summoner's Rift games found yet. Play one and Lumen builds your Film Room from it.": "Noch keine Spiele auf der Kluft gefunden. Spiel eins, dann baut Lumen daraus deinen Film Room."
+  "No Summoner's Rift games found yet. Play one and Lumen builds your Film Room from it.": "Noch keine Spiele auf der Kluft gefunden. Spiel eins, dann baut Lumen daraus deinen Film Room.",
+  // mode selector
+  "Customize": "Anpassen",
+  "Done": "Fertig",
+  "Hide": "Ausblenden",
+  "Show again": "Wieder einblenden",
+  "Finish customizing the mode selector": "Anpassen der Modusauswahl beenden",
+  "Hide modes and queues you never play": "Modi und Warteschlangen ausblenden, die du nie spielst",
+  "Mode selector": "Modusauswahl",
+  "{n} items hidden. Customize them in the mode selector.": "{n} Eintr\xE4ge ausgeblendet. Anpassen direkt in der Modusauswahl.",
+  "Nothing hidden. Use \u201CCustomize\u201D in the mode selector.": "Nichts ausgeblendet. Nutze \u201EAnpassen\u201C in der Modusauswahl.",
+  "Show all": "Alles zeigen"
 };
 var WORDS_DE = { two: "zwei", three: "drei", four: "vier", five: "f\xFCnf" };
 function setLang(l) {
@@ -1870,9 +1943,9 @@ function svg(markup) {
 var fmt = (n) => typeof n === "number" ? n.toLocaleString(getLang() === "de" ? "de-DE" : "en-US") : "";
 function timeLeft(iso) {
   if (!iso) return "";
-  const ms = new Date(iso).getTime() - Date.now();
-  if (!(ms > 0)) return "";
-  const hours = Math.floor(ms / 36e5);
+  const ms2 = new Date(iso).getTime() - Date.now();
+  if (!(ms2 > 0)) return "";
+  const hours = Math.floor(ms2 / 36e5);
   if (hours < 1) return t("ends within the hour");
   if (hours < 48) return t("{n} h left", { n: hours });
   return t("{n} days left", { n: Math.round(hours / 24) });
@@ -1924,6 +1997,8 @@ var icons = {
   tag: wrap('<path d="M3 3h7l7 7-7 7-7-7Z"/><circle cx="7" cy="7" r="1.2"/>'),
   arrow: wrap('<path d="M4 10h12M11 5l5 5-5 5"/>'),
   chevron: wrap('<path d="m5 8 5 5 5-5"/>'),
+  eye: wrap('<path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10Z"/><circle cx="10" cy="10" r="2.5"/>'),
+  eyeOff: wrap('<path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10Z" opacity="0.45"/><path d="m3.5 3.5 13 13"/>'),
   play: wrap('<path d="M7 5v10l8-5Z"/>'),
   image: wrap('<path d="M3 4h14v12H3Z"/><path d="m3 13 4-4 4 4 2-2 4 4"/>'),
   // The Lumen mark: a lens flare inside the client's diamond.
@@ -2455,6 +2530,167 @@ function initStage() {
   subscribe(render);
 }
 
+// src/modeselect.js
+var KEY = "lumen.modeSelect.v1";
+var SCREEN = ".parties-game-select-screen";
+var ms = {
+  hidden: normalize(loadKey(KEY, null)),
+  editing: false,
+  queues: /* @__PURE__ */ new Map(),
+  // lowercased description -> queue id
+  queuesLoaded: false,
+  queued: false,
+  listeners: /* @__PURE__ */ new Set()
+};
+function normalize(v) {
+  const o = v && typeof v === "object" ? v : {};
+  return { navs: arr(o.navs), modes: arr(o.modes), queues: arr(o.queues) };
+}
+function arr(a) {
+  return Array.isArray(a) ? a.filter((x) => typeof x === "string") : [];
+}
+var hiddenCount = () => ms.hidden.navs.length + ms.hidden.modes.length + ms.hidden.queues.length;
+function resetModeSelect() {
+  ms.hidden = normalize(null);
+  saveKey(KEY, ms.hidden);
+  apply();
+  ms.listeners.forEach((fn) => fn());
+}
+function queueName(div) {
+  const n = div.querySelector(".queue-id");
+  return (n ? n.textContent : div.textContent).trim();
+}
+function keyOf(kind, el2) {
+  if (kind === "navs") return el2.getAttribute("data-category") || "";
+  if (kind === "modes") return el2.getAttribute("data-game-mode") || "";
+  const name2 = queueName(el2);
+  const id = ms.queues.get(name2.toLowerCase());
+  return id ? `q${id}` : `name:${name2.toLowerCase()}`;
+}
+function items(screen) {
+  return [
+    ...[...screen.querySelectorAll(".parties-game-navs-item[data-category]")].map((el2) => ["navs", el2]),
+    ...[...screen.querySelectorAll(".game-type-card[data-game-mode]")].map((el2) => ["modes", el2]),
+    ...[...screen.querySelectorAll(".parties-game-type-card-category-div")].map((el2) => ["queues", el2])
+  ];
+}
+async function loadQueues() {
+  if (ms.queuesLoaded) return;
+  ms.queuesLoaded = true;
+  const list = await get("/lol-game-queues/v1/queues", []);
+  for (const q of Array.isArray(list) ? list : []) {
+    if (q && q.description) ms.queues.set(String(q.description).trim().toLowerCase(), q.id);
+    if (q && q.shortName) ms.queues.set(String(q.shortName).trim().toLowerCase(), q.id);
+  }
+  schedule();
+}
+function isHidden(kind, key) {
+  return ms.hidden[kind].includes(key);
+}
+function toggle(kind, key) {
+  const list = ms.hidden[kind];
+  const i = list.indexOf(key);
+  if (i >= 0) list.splice(i, 1);
+  else list.push(key);
+  saveKey(KEY, ms.hidden);
+  apply();
+  ms.listeners.forEach((fn) => fn());
+}
+function chipFor(kind, el2, key) {
+  let chip = el2.querySelector(":scope > .lu-ms-chip");
+  if (!chip) {
+    chip = h("span", { class: "lu-ms-chip", role: "button", tabindex: "0" });
+    el2.append(chip);
+  }
+  const off = isHidden(kind, key);
+  chip.dataset.kind = kind;
+  chip.dataset.key = key;
+  chip.classList.toggle("is-off", off);
+  chip.title = off ? t("Show again") : t("Hide");
+  chip.setAttribute("aria-label", chip.title);
+  if (chip.dataset.state !== String(off)) {
+    chip.dataset.state = String(off);
+    chip.innerHTML = off ? icons.eyeOff : icons.eye;
+  }
+  return chip;
+}
+function apply() {
+  const screen = document.querySelector(SCREEN);
+  if (!screen) return;
+  screen.classList.toggle("lu-ms-editing", ms.editing);
+  for (const [kind, el2] of items(screen)) {
+    const key = keyOf(kind, el2);
+    if (!key) continue;
+    const selected = el2.classList.contains("selected") || el2.getAttribute("active") === "true";
+    el2.classList.toggle("lu-ms-hidden", isHidden(kind, key) && !selected && !ms.editing);
+    el2.classList.toggle("lu-ms-off", isHidden(kind, key) && ms.editing);
+    if (ms.editing) chipFor(kind, el2, key);
+    else {
+      const chip = el2.querySelector(":scope > .lu-ms-chip");
+      if (chip) chip.remove();
+    }
+  }
+  placeButton(screen);
+}
+function placeButton(screen) {
+  const navs = screen.querySelector(".parties-game-navs");
+  if (!navs) return;
+  let btn = navs.querySelector(":scope > .lu-ms-edit");
+  if (!btn) {
+    btn = h("span", { class: "lu-ms-edit", role: "button", tabindex: "0" });
+    navs.append(btn);
+  }
+  const label = ms.editing ? t("Done") : t("Customize");
+  if (btn.dataset.label !== label) {
+    btn.dataset.label = label;
+    btn.replaceChildren();
+    btn.append(svg(icons.mark), h("span", null, label));
+    if (!ms.editing && hiddenCount()) btn.append(h("small", null, String(hiddenCount())));
+  }
+  btn.classList.toggle("is-on", ms.editing);
+  btn.title = ms.editing ? t("Finish customizing the mode selector") : t("Hide modes and queues you never play");
+}
+function schedule() {
+  if (ms.queued) return;
+  ms.queued = true;
+  requestAnimationFrame(() => {
+    ms.queued = false;
+    apply();
+  });
+}
+function onPointer(e) {
+  const target = e.target instanceof Element ? e.target : null;
+  if (!target) return;
+  const chip = target.closest(".lu-ms-chip");
+  const btn = !chip && target.closest(".lu-ms-edit");
+  if (!chip && !btn) return;
+  if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+  e.stopPropagation();
+  e.preventDefault();
+  if (e.type !== "click" && e.type !== "keydown") return;
+  if (chip) toggle(chip.dataset.kind, chip.dataset.key);
+  else {
+    ms.editing = !ms.editing;
+    apply();
+  }
+}
+function initModeSelect() {
+  for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click", "keydown"]) {
+    window.addEventListener(type, onPointer, true);
+  }
+  let seen = false;
+  const check = () => {
+    const screen = document.querySelector(SCREEN);
+    if (screen && !seen) loadQueues();
+    if (!screen && ms.editing) ms.editing = false;
+    seen = Boolean(screen);
+    if (screen) schedule();
+  };
+  new MutationObserver(check).observe(document.body, { childList: true, subtree: true });
+  check();
+}
+var _modeSelect = ms;
+
 // src/insights/rift.js
 var RIFT_MAX_X = 14870;
 var RIFT_MAX_Y = 14980;
@@ -2608,12 +2844,12 @@ function buildRecord(game, timeline, myId) {
 }
 
 // src/insights/history.js
-var KEY = "lumen.history.v1";
+var KEY2 = "lumen.history.v1";
 var NO_SYNC = /* @__PURE__ */ new Set(["ChampSelect", "GameStart", "InProgress", "Reconnect"]);
 var PAGE = 20;
 var pace = () => typeof window !== "undefined" && typeof window.__LUMEN_PACE === "number" ? window.__LUMEN_PACE : 300;
 var history = {
-  records: dedupe(loadKey(KEY, []) || []),
+  records: dedupe(loadKey(KEY2, []) || []),
   syncing: false,
   progress: { done: 0, total: 0 },
   lastError: null
@@ -2627,14 +2863,14 @@ var emit3 = () => listeners3.forEach((fn) => {
     warn("history listener", e);
   }
 });
-var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var sleep = (ms2) => new Promise((r) => setTimeout(r, ms2));
 var missing = /* @__PURE__ */ new Set();
 var phase = "None";
 var running = null;
 var recordById = (id) => history.records.find((r) => r.id === id) || null;
 function clearHistory() {
   history.records = [];
-  saveKey(KEY, []);
+  saveKey(KEY2, []);
   emit3();
 }
 function dedupe(list) {
@@ -2646,7 +2882,7 @@ function persist() {
   history.records = dedupe(history.records);
   history.records.sort((a, b) => b.at - a.at);
   history.records = history.records.slice(0, n);
-  saveKey(KEY, history.records);
+  saveKey(KEY2, history.records);
 }
 async function listRiftGames(want) {
   const out = /* @__PURE__ */ new Map();
@@ -2943,8 +3179,8 @@ var champName = (id) => champ(id) ? champ(id).name : t("Unknown");
 var champIcon = (id) => champ(id) ? champ(id).icon : `/lol-game-data/assets/v1/champion-icons/${id}.png`;
 var fillChampNames = (text) => text.replace(/\{champ:(\d+)\}/g, (_, id) => champName(Number(id)));
 var mmss = (t2) => `${Math.floor(t2 / 60)}:${String(Math.floor(t2 % 60)).padStart(2, "0")}`;
-function ago(ms) {
-  const days = Math.floor((Date.now() - ms) / 864e5);
+function ago(ms2) {
+  const days = Math.floor((Date.now() - ms2) / 864e5);
   if (days <= 0) return t("today");
   if (days === 1) return t("yesterday");
   return t("{n} days ago", { n: days });
@@ -3272,13 +3508,13 @@ function filmRoomView(onChange) {
   return h("div", { class: "lu-body lu-film" }, gameRail(), main);
 }
 function sizeMap(main) {
-  const apply = () => {
+  const apply2 = () => {
     if (!main.isConnected) return;
     const map = main.querySelector(".lu-map");
     const hgt = map ? Math.round(map.getBoundingClientRect().height) : 0;
     if (hgt > 0) main.style.setProperty("--lu-map", `${hgt}px`);
   };
-  requestAnimationFrame(() => requestAnimationFrame(apply));
+  requestAnimationFrame(() => requestAnimationFrame(apply2));
   if (!sizeMap.bound) {
     sizeMap.bound = true;
     window.addEventListener("resize", () => document.querySelectorAll(".lu-film-main").forEach((m) => {
@@ -3583,8 +3819,8 @@ function detail() {
   );
 }
 function wishlistMain() {
-  const items = wishIds().map((id) => data.skinById.get(id)).filter((s2) => s2 && !s2.owned);
-  if (!items.length) {
+  const items2 = wishIds().map((id) => data.skinById.get(id)).filter((s2) => s2 && !s2.owned);
+  if (!items2.length) {
     return h(
       "div",
       { class: "lu-main lu-main-solo" },
@@ -3592,12 +3828,12 @@ function wishlistMain() {
       h("p", { class: "lu-empty" }, t("Nothing here yet. Tap the heart on any skin, in the Vault or in champ select, and Lumen tells you when it gets cheaper."))
     );
   }
-  items.sort((a, b) => Number(Boolean(dealOf(b))) - Number(Boolean(dealOf(a))) || Number(Boolean(b.shard)) - Number(Boolean(a.shard)) || a.champion.localeCompare(b.champion));
-  const full = items.reduce((n, s2) => n + (s2.price && s2.price.currency === "RP" ? s2.price.cost : 0), 0);
-  const now = items.reduce((n, s2) => n + (s2.bestCost || 0), 0);
-  const deals = items.filter((s2) => dealOf(s2)).length;
+  items2.sort((a, b) => Number(Boolean(dealOf(b))) - Number(Boolean(dealOf(a))) || Number(Boolean(b.shard)) - Number(Boolean(a.shard)) || a.champion.localeCompare(b.champion));
+  const full = items2.reduce((n, s2) => n + (s2.price && s2.price.currency === "RP" ? s2.price.cost : 0), 0);
+  const now = items2.reduce((n, s2) => n + (s2.bestCost || 0), 0);
+  const deals = items2.filter((s2) => dealOf(s2)).length;
   const sentence = [
-    t(items.length === 1 ? "1 skin, {rp} RP at full price" : "{n} skins, {rp} RP at full price", { n: items.length, rp: fmt(full) }) + (euro(full) ? ` (${euro(full)})` : "") + ".",
+    t(items2.length === 1 ? "1 skin, {rp} RP at full price" : "{n} skins, {rp} RP at full price", { n: items2.length, rp: fmt(full) }) + (euro(full) ? ` (${euro(full)})` : "") + ".",
     deals ? t("{rp} RP if you buy at today\u2019s prices.", { rp: fmt(now) }) : t("Nothing on sale this week.")
   ].join(" ");
   return h(
@@ -3607,7 +3843,7 @@ function wishlistMain() {
     h(
       "ol",
       { class: "lu-rows" },
-      items.map((s2) => {
+      items2.map((s2) => {
         const deal = dealOf(s2);
         const why = deal ? `${deal.kind === "Your Shop" ? t("In Your Shop") : t("On sale")}${timeLeft(deal.endDate) ? `, ${timeLeft(deal.endDate)}` : ""}` : s2.shard ? t("Shard in your loot") : s2.price ? t("Full price") : t("Not in the store right now");
         return h(
@@ -3679,6 +3915,12 @@ function settingsPanel() {
     row("video", t("Animated splashes"), t("Plays the client\u2019s video where a skin has one.")),
     row("saleAlerts", t("Deal alerts"), t("A notice when a wishlisted skin gets cheaper.")),
     row("launcher", t("Lumen button"), t("Ctrl+Shift+L always opens Lumen.")),
+    h(
+      "div",
+      { class: "lu-setting lu-setting-field" },
+      h("span", { class: "lu-setting-text" }, h("span", null, t("Mode selector")), h("small", null, hiddenCount() ? t("{n} items hidden. Customize them in the mode selector.", { n: hiddenCount() }) : t("Nothing hidden. Use \u201CCustomize\u201D in the mode selector."))),
+      hiddenCount() ? h("button", { class: "lu-btn lu-btn-quiet", onclick: () => (resetModeSelect(), render2()) }, t("Show all")) : null
+    ),
     h("h3", { class: "lu-settings-title" }, t("Insights")),
     row("csCards", t("Champ select cards"), t("Your matchup record and picks for the draft.")),
     row("filmAuto", t("Open Film Room after games"), t("Otherwise Lumen offers it with a button.")),
@@ -3862,7 +4104,7 @@ var findButton = () => document.getElementById(ID);
 function createButton() {
   return h("button", { id: ID, type: "button", "aria-label": t("Open Lumen Vault (Ctrl+Shift+L)"), title: t("Lumen  \xB7  Ctrl+Shift+L") }, svg(icons.mark));
 }
-function placeButton() {
+function placeButton2() {
   if (!getSettings().launcher) {
     const old = findButton();
     if (old) old.remove();
@@ -3899,12 +4141,12 @@ function watchBar() {
       queued = false;
       const b = findButton();
       const bar = document.querySelector(BAR);
-      if (!b || bar && b.parentElement !== bar || !bar && b.parentElement !== document.body) placeButton();
+      if (!b || bar && b.parentElement !== bar || !bar && b.parentElement !== document.body) placeButton2();
     }, 250);
   });
   mo.observe(document.body, { childList: true, subtree: true });
 }
-var renderButton = placeButton;
+var renderButton = placeButton2;
 function alertDeals() {
   if (!data.ready || !getSettings().saleAlerts) return;
   const fresh = unseenSaleKeys(dealKeys());
@@ -4267,8 +4509,8 @@ function tiltState(now = Date.now()) {
   if (losses < n) return { cooldownUntil: 0, losses };
   return { cooldownUntil: lastEnd + (s2.tiltMinutes || 5) * 6e4, losses };
 }
-var left = (ms) => {
-  const t2 = Math.max(0, Math.ceil(ms / 1e3));
+var left = (ms2) => {
+  const t2 = Math.max(0, Math.ceil(ms2 / 1e3));
   return `${Math.floor(t2 / 60)}:${String(t2 % 60).padStart(2, "0")}`;
 };
 function close() {
@@ -4309,9 +4551,9 @@ function notice(state2) {
   tg.el.querySelector(".lu-btn").focus();
   tg.el.addEventListener("keydown", (e) => e.key === "Escape" && close());
   tg.tick = setInterval(() => {
-    const ms = state2.cooldownUntil - Date.now();
-    timer2.textContent = left(ms);
-    if (ms <= 0) close();
+    const ms2 = state2.cooldownUntil - Date.now();
+    timer2.textContent = left(ms2);
+    if (ms2 <= 0) close();
   }, 1e3);
 }
 async function onSearch(state2) {
@@ -4364,8 +4606,9 @@ async function load_() {
   initPostgame();
   initCsCards();
   initTiltGuard();
+  initModeSelect();
   setTimeout(load, 2500);
-  window.Lumen = { open: openVault2, reload: load, history, syncHistory, _postgame, _tilt };
+  window.Lumen = { open: openVault2, reload: load, history, syncHistory, _postgame, _tilt, _modeSelect };
   log("ready");
 }
 export {
