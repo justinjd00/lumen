@@ -6,7 +6,12 @@ import { icons } from "./icons.js";
 import { getSettings, subscribe, wishIds, unseenSaleKeys, markSalesSeen } from "./store.js";
 import { openVault, toggleVault } from "./vault.js";
 
-let button = null;
+// The Lumen button lives in the client's bottom right bar, right after the
+// microphone, and looks like the buttons around it. If a client version has
+// no such bar, it falls back to a fixed corner button.
+const BAR = ".alpha-version-panel";
+const ID = "lu-launcher";
+let clicksBound = false;
 
 function dealKeys() {
   const keys = [];
@@ -19,25 +24,59 @@ function dealKeys() {
   return keys;
 }
 
-function renderButton() {
-  const want = getSettings().launcher;
-  if (!want) {
-    if (button) button.remove();
-    button = null;
+const findButton = () => document.getElementById(ID);
+
+function createButton() {
+  return h("button", { id: ID, type: "button", "aria-label": "Open Lumen Vault (Ctrl+Shift+L)", title: "Lumen  ·  Ctrl+Shift+L" }, svg(icons.mark));
+}
+
+function placeButton() {
+  if (!getSettings().launcher) {
+    const old = findButton();
+    if (old) old.remove();
     return;
   }
-  if (!button) {
-    button = h(
-      "button",
-      { id: "lu-launcher", type: "button", "aria-label": "Open Lumen Vault (Ctrl+Shift+L)", title: "Lumen Vault  ·  Ctrl+Shift+L" },
-      svg(icons.mark)
-    );
-    document.body.append(button);
-    // One handler for mouse and keyboard; also works under client layers.
-    rescueClicks(button, () => toggleVault());
+  const button = findButton() || createButton();
+  const bar = document.querySelector(BAR);
+  if (bar) {
+    const micIcon = bar.querySelector("lol-parties-comm-button");
+    const mic = micIcon ? micIcon.closest(".social-button") : null;
+    button.classList.add("is-docked");
+    if (mic && mic.parentElement === bar) {
+      if (mic.nextElementSibling !== button) mic.after(button);
+    } else if (button.parentElement !== bar) {
+      bar.append(button);
+    }
+  } else {
+    button.classList.remove("is-docked");
+    if (button.parentElement !== document.body) document.body.append(button);
   }
   button.classList.toggle("has-deal", data.ready && dealKeys().length > 0);
+  if (!clicksBound) {
+    clicksBound = true;
+    // One handler for mouse and keyboard, found by id on every click.
+    rescueClicks(findButton, () => toggleVault());
+  }
 }
+
+// The client builds and rebuilds its bar after Lumen loads. Re-check, at most
+// a few times a second, that the button is still where it belongs.
+let queued = false;
+function watchBar() {
+  const mo = new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    setTimeout(() => {
+      queued = false;
+      const b = findButton();
+      const bar = document.querySelector(BAR);
+      if (!b || (bar && b.parentElement !== bar) || (!bar && b.parentElement !== document.body)) placeButton();
+    }, 250);
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+}
+
+const renderButton = placeButton;
 
 function alertDeals() {
   if (!data.ready || !getSettings().saleAlerts) return;
@@ -73,6 +112,7 @@ export function initLauncher() {
     }
   }
   renderButton();
+  watchBar();
   onData(() => (renderButton(), alertDeals()));
   subscribe(renderButton);
 }

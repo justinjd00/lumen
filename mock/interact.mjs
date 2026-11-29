@@ -2,6 +2,8 @@ import { chromium } from "playwright-core";
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
+  // Lumen catches its own errors and logs them as warnings; those are failures too.
+  p.on("console", (m) => /\[Lumen\].*(fail|error)|ReferenceError|TypeError/i.test(m.text()) && errs.push(m.text()));
 const ok = (c, m) => console.log(c ? "PASS" : "FAIL", m);
 await p.goto("http://127.0.0.1:8787/?scene=vault"); await p.waitForFunction(() => window.__ready);
 const wishCount = () => p.$eval(".lu-tabs .lu-tab:nth-child(2) .lu-tab-count", (e) => +e.textContent).catch(() => 0);
@@ -42,6 +44,8 @@ await b.close();
     const p = await b2.newPage({ viewport: { width: 1280, height: 720 } });
     const errs = [];
     p.on("pageerror", (e) => errs.push(String(e)));
+  // Lumen catches its own errors and logs them as warnings; those are failures too.
+  p.on("console", (m) => /\[Lumen\].*(fail|error)|ReferenceError|TypeError/i.test(m.text()) && errs.push(m.text()));
     await p.goto("http://127.0.0.1:8787/" + q);
     await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
     await p.waitForTimeout(600);

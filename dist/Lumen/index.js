@@ -277,6 +277,24 @@ html.lumen-stage-on .champion-select .champion-select-background {
   transition: color 160ms, border-color 160ms;
 }
 #lu-launcher:hover { color: var(--lu-gold-1); border-color: var(--lu-gold-3); }
+/* Docked in the client's bottom right bar, after the microphone. */
+#lu-launcher.is-docked {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  z-index: auto;
+  flex: none;
+  width: 30px;
+  height: 32px;
+  margin: 0 0 0 2px;
+  color: var(--lu-grey-1);
+  background: transparent;
+  border: 1px solid transparent;
+}
+#lu-launcher.is-docked .lu-mark { width: 18px; height: 18px; }
+#lu-launcher.is-docked:hover { color: var(--lu-gold-1); border-color: transparent; background: rgba(200, 170, 110, 0.08); }
+#lu-launcher.is-docked.has-deal::after { top: 4px; right: 3px; width: 6px; height: 6px; box-shadow: 0 0 0 1.5px #010a13; }
+
 #lu-launcher.has-deal::after {
   content: "";
   position: absolute;
@@ -982,7 +1000,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 
 #lu-postgame {
   position: fixed;
-  left: 60px;
+  left: 14px;
   bottom: 14px;
   z-index: 2147483000;
   display: flex;
@@ -1426,8 +1444,9 @@ function timeLeft(iso) {
   return `${Math.round(hours / 24)} days left`;
 }
 var LUMEN_SURFACES = "#lu-vault, #lu-tilt, .lu-settings";
-function rescueClicks(el2, onActivate) {
-  const inside = (e) => {
+function rescueClicks(target, onActivate) {
+  const get2 = typeof target === "function" ? target : () => target;
+  const inside = (e, el2) => {
     if (!el2.isConnected || !e.isTrusted) return false;
     const r = el2.getBoundingClientRect();
     if (!(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return false;
@@ -1435,7 +1454,9 @@ function rescueClicks(el2, onActivate) {
     return !(top && top !== el2 && !el2.contains(top) && top.closest(LUMEN_SURFACES));
   };
   const swallow = (e) => {
-    if (e.target === el2 || el2.contains(e.target) || inside(e)) {
+    const el2 = get2();
+    if (!el2) return false;
+    if (e.target === el2 || el2.contains(e.target) || inside(e, el2)) {
       e.stopPropagation();
       return true;
     }
@@ -1848,12 +1869,12 @@ function readCarouselName() {
 }
 function watchDom() {
   if (st.domObserver) return;
-  let queued = false;
+  let queued2 = false;
   st.domObserver = new MutationObserver(() => {
-    if (queued) return;
-    queued = true;
+    if (queued2) return;
+    queued2 = true;
     requestAnimationFrame(() => {
-      queued = false;
+      queued2 = false;
       const name2 = readCarouselName();
       const rootGone = st.el && !document.contains(st.el);
       if (name2 !== st.carouselName || rootGone || !st.el && findRoot()) {
@@ -3247,7 +3268,9 @@ function initVault() {
 }
 
 // src/launcher.js
-var button = null;
+var BAR = ".alpha-version-panel";
+var ID = "lu-launcher";
+var clicksBound = false;
 function dealKeys() {
   const keys = [];
   for (const id of wishIds()) {
@@ -3258,24 +3281,52 @@ function dealKeys() {
   }
   return keys;
 }
-function renderButton() {
-  const want = getSettings().launcher;
-  if (!want) {
-    if (button) button.remove();
-    button = null;
+var findButton = () => document.getElementById(ID);
+function createButton() {
+  return h("button", { id: ID, type: "button", "aria-label": "Open Lumen Vault (Ctrl+Shift+L)", title: "Lumen  \xB7  Ctrl+Shift+L" }, svg(icons.mark));
+}
+function placeButton() {
+  if (!getSettings().launcher) {
+    const old = findButton();
+    if (old) old.remove();
     return;
   }
-  if (!button) {
-    button = h(
-      "button",
-      { id: "lu-launcher", type: "button", "aria-label": "Open Lumen Vault (Ctrl+Shift+L)", title: "Lumen Vault  \xB7  Ctrl+Shift+L" },
-      svg(icons.mark)
-    );
-    document.body.append(button);
-    rescueClicks(button, () => toggleVault());
+  const button = findButton() || createButton();
+  const bar = document.querySelector(BAR);
+  if (bar) {
+    const micIcon = bar.querySelector("lol-parties-comm-button");
+    const mic = micIcon ? micIcon.closest(".social-button") : null;
+    button.classList.add("is-docked");
+    if (mic && mic.parentElement === bar) {
+      if (mic.nextElementSibling !== button) mic.after(button);
+    } else if (button.parentElement !== bar) {
+      bar.append(button);
+    }
+  } else {
+    button.classList.remove("is-docked");
+    if (button.parentElement !== document.body) document.body.append(button);
   }
   button.classList.toggle("has-deal", data.ready && dealKeys().length > 0);
+  if (!clicksBound) {
+    clicksBound = true;
+    rescueClicks(findButton, () => toggleVault());
+  }
 }
+var queued = false;
+function watchBar() {
+  const mo = new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    setTimeout(() => {
+      queued = false;
+      const b = findButton();
+      const bar = document.querySelector(BAR);
+      if (!b || bar && b.parentElement !== bar || !bar && b.parentElement !== document.body) placeButton();
+    }, 250);
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+}
+var renderButton = placeButton;
 function alertDeals() {
   if (!data.ready || !getSettings().saleAlerts) return;
   const fresh = unseenSaleKeys(dealKeys());
@@ -3304,6 +3355,7 @@ function initLauncher() {
     }
   }
   renderButton();
+  watchBar();
   onData(() => (renderButton(), alertDeals()));
   subscribe(renderButton);
 }
@@ -3341,7 +3393,10 @@ function show(rec) {
   const closeBtn = h("button", { class: "lu-iconbtn", type: "button", "aria-label": "Dismiss" }, svg(icons.close));
   el = h("div", { id: "lu-postgame", role: "status" }, openBtn, closeBtn);
   document.body.append(el);
-  release = [rescueClicks(openBtn, open), rescueClicks(closeBtn, hide)];
+  release = [
+    rescueClicks(() => document.querySelector("#lu-postgame .lu-postgame-open"), open),
+    rescueClicks(() => document.querySelector("#lu-postgame .lu-iconbtn"), hide)
+  ];
   timer = setTimeout(hide, 9e4);
 }
 async function onEndOfGame() {

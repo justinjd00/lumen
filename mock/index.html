@@ -39,6 +39,14 @@
   .cs-loadout { position: absolute; right: 24px; bottom: 16px; display: flex; gap: 8px; }
   .cs-loadout div { width: 40px; height: 40px; border: 1px solid #785a28; background: #1e2328; }
 
+  /* The client's bottom right social bar (structure copied from the live client). */
+  .mock-sidebar { position: fixed; top: 80px; right: 0; bottom: 0; width: 226px; background: #010a13; border-left: 1px solid #1e2328; }
+  .alpha-version-panel { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; display: flex; flex-direction: row; align-items: center; padding-left: 0; border-top: 1px solid #1e2328; background: #010a13; }
+  .alpha-version-panel > div, .alpha-version-panel > button { width: 38px; height: 32px; color: #a09b8c; display: grid; place-items: center; font-size: 11px; }
+  .alpha-version-panel .social-button { margin-left: 4px; }
+  .alpha-version-panel .lol-social-version-bar { display: contents; }
+  .alpha-version-panel .version-text { width: auto; padding: 0 8px; color: #5c5b57; }
+  .alpha-version-panel .bug-report-button { margin-left: auto; background: none; border: 0; }
   #mock-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 99999; display: grid; gap: 8px; font: 13px var(--font-body); }
   .mock-toast { max-width: 360px; padding: 10px 14px; background: #1e2328; border: 1px solid #0596aa; color: #f0e6d2; }
 </style>
@@ -174,7 +182,14 @@ function champSelectDom() {
 }
 
 if (scene === "champselect") champSelectDom();
-else document.body.insertAdjacentHTML("beforeend", `<div class="client-nav"><span class="client-play">Play</span><span>Home</span><span>TFT</span><span>Collection</span><span>Store</span></div><div class="client-home"></div>`);
+else document.body.insertAdjacentHTML("beforeend", `<div class="client-nav"><span class="client-play">Play</span><span>Home</span><span>TFT</span><span>Collection</span><span>Store</span></div><div class="client-home"></div>
+  <section class="mock-sidebar"><div class="alpha-version-panel">
+    <div class="chat-toggle-button lol-social-chat-toggle-button"><div class="chat-button">&#9993;</div></div>
+    <div class="social-button mission-button-component"><div class="mission-button">&#9873;</div></div>
+    <div class="social-button"><lol-parties-comm-button>&#127908;</lol-parties-comm-button></div>
+    <div class="lol-social-version-bar"><div class="version-text">26.23</div></div>
+    <button class="bug-report-button">&#9881;</button>
+  </div></section>`);
 
 const plugin = await import("/dist/Lumen/index.js");
 plugin.init({ socket });
@@ -209,6 +224,13 @@ if (scene === "champselect") {
   const opts = { vault: {}, wishlist: { view: "wishlist" }, sales: { view: "sales" }, detail: { championId: 222, skinId: Number(params.get("skin") || 222060) }, ahri: { championId: 103 } }[scene] || {};
   window.Lumen.open(opts);
   if (params.get("settings") === "1") document.querySelector(".lu-top .lu-iconbtn").click();
+}
+// The live client replaced Lumen's early nodes with copies once after load,
+// which silently dropped their listeners. Simulate that.
+if (params.get("clone") === "1") {
+  await new Promise((r) => setTimeout(r, 300));
+  const b = document.getElementById("lu-launcher");
+  if (b) b.replaceWith(b.cloneNode(true));
 }
 // The real client stacks transparent full-window layers (modals, toasts,
 // tooltips) above everything plugins add early. Simulate one.

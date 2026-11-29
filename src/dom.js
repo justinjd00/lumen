@@ -72,8 +72,13 @@ export function waitFor(selector, root = document, timeout = 0) {
 // on `el`'s area in the capture phase, before any client layer sees them.
 // It only steps in when no other Lumen surface lies on top of that spot.
 const LUMEN_SURFACES = "#lu-vault, #lu-tilt, .lu-settings";
-export function rescueClicks(el, onActivate) {
-  const inside = (e) => {
+//
+// `target` is an element or a function that finds it. Pass a function for
+// anything that lives in the client's own DOM: the client can replace nodes,
+// so the element is looked up again on every event instead of being held.
+export function rescueClicks(target, onActivate) {
+  const get = typeof target === "function" ? target : () => target;
+  const inside = (e, el) => {
     if (!el.isConnected || !e.isTrusted) return false;
     const r = el.getBoundingClientRect();
     if (!(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return false;
@@ -81,7 +86,9 @@ export function rescueClicks(el, onActivate) {
     return !(top && top !== el && !el.contains(top) && top.closest(LUMEN_SURFACES));
   };
   const swallow = (e) => {
-    if (e.target === el || el.contains(e.target) || inside(e)) {
+    const el = get();
+    if (!el) return false;
+    if (e.target === el || el.contains(e.target) || inside(e, el)) {
       e.stopPropagation();
       return true;
     }

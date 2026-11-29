@@ -269,6 +269,24 @@ html.lumen-stage-on .champion-select .champion-select-background {
   transition: color 160ms, border-color 160ms;
 }
 #lu-launcher:hover { color: var(--lu-gold-1); border-color: var(--lu-gold-3); }
+/* Docked in the client's bottom right bar, after the microphone. */
+#lu-launcher.is-docked {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  z-index: auto;
+  flex: none;
+  width: 30px;
+  height: 32px;
+  margin: 0 0 0 2px;
+  color: var(--lu-grey-1);
+  background: transparent;
+  border: 1px solid transparent;
+}
+#lu-launcher.is-docked .lu-mark { width: 18px; height: 18px; }
+#lu-launcher.is-docked:hover { color: var(--lu-gold-1); border-color: transparent; background: rgba(200, 170, 110, 0.08); }
+#lu-launcher.is-docked.has-deal::after { top: 4px; right: 3px; width: 6px; height: 6px; box-shadow: 0 0 0 1.5px #010a13; }
+
 #lu-launcher.has-deal::after {
   content: "";
   position: absolute;
@@ -974,7 +992,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 
 #lu-postgame {
   position: fixed;
-  left: 60px;
+  left: 14px;
   bottom: 14px;
   z-index: 2147483000;
   display: flex;

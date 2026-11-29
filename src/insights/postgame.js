@@ -42,7 +42,10 @@ function show(rec) {
   const closeBtn = h("button", { class: "lu-iconbtn", type: "button", "aria-label": "Dismiss" }, svg(icons.close));
   el = h("div", { id: "lu-postgame", role: "status" }, openBtn, closeBtn);
   document.body.append(el);
-  release = [rescueClicks(openBtn, open), rescueClicks(closeBtn, hide)];
+  release = [
+    rescueClicks(() => document.querySelector("#lu-postgame .lu-postgame-open"), open),
+    rescueClicks(() => document.querySelector("#lu-postgame .lu-iconbtn"), hide),
+  ];
   timer = setTimeout(hide, 90000);
 }
 
