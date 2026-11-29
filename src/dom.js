@@ -1,6 +1,6 @@
 // Tiny DOM helpers. No framework: the client already runs plenty of code and
 // Lumen should add as little as possible to it.
-import { t } from "./i18n.js";
+import { t, getLang } from "./i18n.js";
 
 export function h(tag, props, ...children) {
   const el = document.createElement(tag);
@@ -40,7 +40,7 @@ export function svg(markup) {
   return t.content.firstChild;
 }
 
-export const fmt = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : "");
+export const fmt = (n) => (typeof n === "number" ? n.toLocaleString(getLang() === "de" ? "de-DE" : "en-US") : "");
 
 export function timeLeft(iso) {
   if (!iso) return "";

@@ -2,7 +2,8 @@
 // lane opponent, your best game as a ghost) and the Death Map across all
 // games. Lives as a view inside the Vault.
 
-import { h, svg } from "../dom.js";
+import { t } from "../i18n.js";
+import { h, svg, fmt } from "../dom.js";
 import { data } from "../data.js";
 import { send, get } from "../lcu.js";
 import { icons } from "../icons.js";
@@ -17,16 +18,16 @@ const QUEUE = { 400: "Normal Draft", 420: "Ranked Solo/Duo", 430: "Normal Blind"
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const champ = (id) => data.championById.get(id) || null;
-const champName = (id) => (champ(id) ? champ(id).name : "Unknown");
+const champName = (id) => (champ(id) ? champ(id).name : t("Unknown"));
 const champIcon = (id) => (champ(id) ? champ(id).icon : `/lol-game-data/assets/v1/champion-icons/${id}.png`);
 export const fillChampNames = (text) => text.replace(/\{champ:(\d+)\}/g, (_, id) => champName(Number(id)));
 
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function ago(ms) {
   const days = Math.floor((Date.now() - ms) / 864e5);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  return `${days} days ago`;
+  if (days <= 0) return t("today");
+  if (days === 1) return t("yesterday");
+  return t("{n} days ago", { n: days });
 }
 
 function s(tag, attrs = {}, ...kids) {
@@ -99,7 +100,7 @@ function mapLayer(rec, ghostRec) {
       const [x, y] = pt(p.x, p.y);
       g.append(
         s("rect", { x: x - 26, y: y - 26, width: 52, height: 52, class: p.ally ? "lu-snap-ally" : "lu-snap-enemy" }),
-        s("image", { href: champIcon(p.champ), x: x - 24, y: y - 24, width: 48, height: 48 }, s("title", {}, document.createTextNode(`${champName(p.champ)}${p.ally ? ", ally" : ", enemy"}`)))
+        s("image", { href: champIcon(p.champ), x: x - 24, y: y - 24, width: 48, height: 48 }, s("title", {}, document.createTextNode(`${champName(p.champ)}, ${p.ally ? t("ally") : t("enemy")}`)))
       );
     }
     overlay.append(g);
@@ -166,11 +167,11 @@ function strip(rec, ghostRec) {
   );
   const ticks = [];
   for (let m = 5; m < series.length; m += 5) ticks.push(h("span", { style: { left: `${(m / n) * 100}%` } }, `${m}`));
-  const label = useGhost ? "CS against your best game" : `Gold against ${champName(rec.opp.champ)}`;
+  const label = useGhost ? t("CS against your best game") : t("Gold against {champ}", { champ: champName(rec.opp.champ) });
   return h(
     "div",
     { class: "lu-strip" },
-    h("div", { class: "lu-strip-head" }, h("span", { class: "lu-strip-label" }, label), h("span", { class: "lu-strip-legend" }, h("i", { class: "is-up" }), "ahead", h("i", { class: "is-down" }), "behind")),
+    h("div", { class: "lu-strip-head" }, h("span", { class: "lu-strip-label" }, label), h("span", { class: "lu-strip-legend" }, h("i", { class: "is-up" }), t("ahead"), h("i", { class: "is-down" }), t("behind"))),
     h("div", { class: "lu-strip-chart" }, chart, h("div", { class: "lu-strip-ticks" }, ticks))
   );
 }
@@ -182,8 +183,8 @@ function laneSentence(rec) {
   const parts = [];
   if (diff.length > 10) {
     const d = Math.round(diff[10] / 10) * 10;
-    if (Math.abs(d) < 150) parts.push(`At 10:00 you were even with ${name}.`);
-    else parts.push(`At 10:00 you were ${Math.abs(d).toLocaleString("en-US")} gold ${d > 0 ? "ahead of" : "behind"} ${name}.`);
+    if (Math.abs(d) < 150) parts.push(t("At 10:00 you were even with {name}.", { name }));
+    else parts.push(t(d > 0 ? "At 10:00 you were {n} gold ahead of {name}." : "At 10:00 you were {n} gold behind {name}.", { n: fmt(Math.abs(d)), name }));
   }
   let flip = -1;
   for (let i = diff.length - 1; i > 10; i--) {
@@ -192,7 +193,7 @@ function laneSentence(rec) {
       break;
     }
   }
-  if (flip > 0) parts.push(diff[flip] > 0 ? `You took the lead at ${flip}:00 and kept it.` : `${name} took the lead at ${flip}:00.`);
+  if (flip > 0) parts.push(diff[flip] > 0 ? t("You took the lead at {m}:00 and kept it.", { m: flip }) : t("{name} took the lead at {m}:00.", { name, m: flip }));
   return parts.join(" ");
 }
 
@@ -200,9 +201,9 @@ function laneSentence(rec) {
 
 function deathRow(d, i) {
   const others = d.attackers - 1;
-  const count = ["", "one other", "two others", "three others", "four others"][others] || `${others} others`;
-  const who = `${champName(d.killer)}${others ? ` and ${count}` : ", alone"}`;
-  const note = !d.allyNear ? "No teammate nearby." : "";
+  const count = t(["", "one other", "two others", "three others", "four others"][others] || "{n} others", { n: others });
+  const who = others ? t("{killer} and {count}", { killer: champName(d.killer), count }) : `${champName(d.killer)}, ${t("alone")}`;
+  const note = !d.allyNear ? t("No teammate nearby.") : "";
   return h(
     "button",
     {
@@ -226,8 +227,8 @@ function thisGameStory(rec, ghostRec, ghostInfo) {
     h(
       "div",
       { class: "lu-film-head" },
-      h("h2", { class: "lu-film-result" + (rec.win ? " is-win" : "") }, rec.win ? "Victory" : "Defeat"),
-      h("p", { class: "lu-film-meta" }, [champName(rec.champ), mmss(rec.dur), QUEUE[rec.queue] || "Summoner's Rift", ago(rec.at)].join("  ·  ")),
+      h("h2", { class: "lu-film-result" + (rec.win ? " is-win" : "") }, rec.win ? t("Victory") : t("Defeat")),
+      h("p", { class: "lu-film-meta" }, [champName(rec.champ), mmss(rec.dur), t(QUEUE[rec.queue] || "Summoner's Rift"), ago(rec.at)].join("  ·  ")),
       h("p", { class: "lu-film-kda" }, `${rec.kda[0]} / ${rec.kda[1]} / ${rec.kda[2]}`)
     ),
     lane ? h("p", { class: "lu-film-lane" }, lane) : null,
@@ -237,16 +238,16 @@ function thisGameStory(rec, ghostRec, ghostInfo) {
           { class: "lu-toggle lu-ghost-toggle" },
           h("input", { type: "checkbox", checked: film.ghost, onchange: (e) => ((film.ghost = e.target.checked), rerender()) }),
           h("span", { class: "lu-toggle-box" }),
-          `Compare with your best ${champName(rec.champ)} game`
+          t("Compare with your best {champ} game", { champ: champName(rec.champ) })
         )
       : null,
     film.ghost && ghostInfo && ghostInfo.headline ? h("p", { class: "lu-film-ghost" }, ghostInfo.headline) : null,
-    h("h3", { class: "lu-group-title" }, rec.deaths.length ? `Deaths (${rec.deaths.length})` : "Deaths"),
-    rec.deaths.length ? h("div", { class: "lu-drows" }, rec.deaths.map(deathRow)) : h("p", { class: "lu-empty-small" }, "You did not die this game."),
+    h("h3", { class: "lu-group-title" }, rec.deaths.length ? `${t("Deaths")} (${rec.deaths.length})` : t("Deaths")),
+    rec.deaths.length ? h("div", { class: "lu-drows" }, rec.deaths.map(deathRow)) : h("p", { class: "lu-empty-small" }, t("You did not die this game.")),
     h(
       "div",
       { class: "lu-actions" },
-      h("button", { class: "lu-btn lu-btn-quiet", onclick: (e) => watchReplay(rec, e.currentTarget) }, svg(icons.play), "Watch replay")
+      h("button", { class: "lu-btn lu-btn-quiet", onclick: (e) => watchReplay(rec, e.currentTarget) }, svg(icons.play), t("Watch replay"))
     ),
   ];
 }
@@ -278,11 +279,11 @@ function deathMapStory() {
   const sel = scopedRecords();
   const pat = deathPatterns(sel);
   return [
-    h("div", { class: "lu-film-head" }, h("h2", { class: "lu-film-result" }, "Death Map"), h("p", { class: "lu-film-meta" }, `${pat.total} deaths in ${sel.length} games`)),
-    h("div", { class: "lu-film-filters" }, seg([[0, "All champions"], ...top], film.champ, (v) => ((film.champ = v), rerender()), "Champion"), seg([["all", "Whole game"], ["laning", "Laning"], ["mid", "Mid game"], ["late", "Late"]], film.phase, (v) => ((film.phase = v), rerender()), "Phase")),
+    h("div", { class: "lu-film-head" }, h("h2", { class: "lu-film-result" }, t("Death Map")), h("p", { class: "lu-film-meta" }, t("{n} deaths in {g} games", { n: pat.total, g: sel.length }))),
+    h("div", { class: "lu-film-filters" }, seg([[0, t("All champions")], ...top], film.champ, (v) => ((film.champ = v), rerender()), "Champion"), seg([["all", t("Whole game")], ["laning", t("Laning")], ["mid", t("Mid game")], ["late", t("Late")]], film.phase, (v) => ((film.phase = v), rerender()), "Phase")),
     pat.sentences.length
       ? h("div", { class: "lu-film-insights" }, pat.sentences.map((t) => h("p", null, t)))
-      : h("p", { class: "lu-empty" }, `Lumen needs at least 15 deaths to see a pattern. This selection has ${pat.total}.`),
+      : h("p", { class: "lu-empty" }, t("Lumen needs at least 15 deaths to see a pattern. This selection has {n}.", { n: pat.total })),
   ];
 }
 
@@ -292,20 +293,20 @@ async function watchReplay(rec, btn) {
   btn.disabled = true;
   const body = { componentType: "replay-button_match-history" };
   const first = rec.deaths[film.death] || rec.deaths[0];
-  toast(`Getting the replay ready.${first ? ` Jump to ${mmss(first.t)} for ${film.death >= 0 ? "this" : "your first"} death.` : ""}`);
+  toast(t("Getting the replay ready.") + (first ? " " + t(film.death >= 0 ? "Jump to {t} for this death." : "Jump to {t} for your first death.", { t: mmss(first.t) }) : ""));
   await send("POST", `/lol-replays/v1/rofls/${rec.id}/download/graceful`, body);
   for (let i = 0; i < 30; i++) {
     const meta = await get(`/lol-replays/v1/metadata/${rec.id}`, null);
     if (meta && meta.state === "watch") break;
     if (meta && /lost|incompatible|error|unsupported/i.test(meta.state || "")) {
-      toast("This replay is not available any more. Replays expire with each patch.", true);
+      toast(t("This replay is not available any more. Replays expire with each patch."), true);
       btn.disabled = false;
       return;
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
   const ok = await send("POST", `/lol-replays/v1/rofls/${rec.id}/watch`, body);
-  if (!ok) toast("The client could not start the replay. Try again from Match History.", true);
+  if (!ok) toast(t("The client could not start the replay. Try again from Match History."), true);
   btn.disabled = false;
 }
 
@@ -324,7 +325,7 @@ function gameRail() {
     h(
       "div",
       { class: "lu-film-tabs" },
-      seg([["game", "Games"], ["deaths", "Death Map"]], film.mode, (v) => ((film.mode = v), (film.death = -1), rerender()), "Film Room view")
+      seg([["game", t("Games")], ["deaths", t("Death Map")]], film.mode, (v) => ((film.mode = v), (film.death = -1), rerender()), t("Film Room view"))
     ),
     h(
       "div",
@@ -344,7 +345,7 @@ function gameRail() {
             },
           },
           h("img", { src: champIcon(r.champ), alt: "", loading: "lazy" }),
-          h("span", { class: "lu-champ-name" }, h("span", { class: r.win ? "lu-win" : "lu-loss" }, r.win ? "Victory" : "Defeat"), h("small", null, ago(r.at))),
+          h("span", { class: "lu-champ-name" }, h("span", { class: r.win ? "lu-win" : "lu-loss" }, r.win ? t("Victory") : t("Defeat")), h("small", null, ago(r.at))),
           h("span", { class: "lu-champ-count" }, `${r.kda[0]}/${r.kda[1]}/${r.kda[2]}`)
         )
       )
@@ -355,9 +356,9 @@ function gameRail() {
 function emptyState() {
   const p = history.progress;
   let msg;
-  if (history.syncing) msg = p.total ? `Reading your last games. ${p.done} of ${p.total} done.` : "Looking for your recent games.";
-  else if (history.lastError) msg = "Lumen could not read your match history right now. It tries again after your next game.";
-  else msg = "No Summoner's Rift games found yet. Play one and Lumen builds your Film Room from it.";
+  if (history.syncing) msg = p.total ? t("Reading your last games. {done} of {total} done.", { done: p.done, total: p.total }) : t("Looking for your recent games.");
+  else if (history.lastError) msg = t("Lumen could not read your match history right now. It tries again after your next game.");
+  else msg = t("No Summoner's Rift games found yet. Play one and Lumen builds your Film Room from it.");
   return h(
     "div",
     { class: "lu-body is-solo" },

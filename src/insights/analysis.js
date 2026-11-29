@@ -2,7 +2,7 @@
 // claim Lumen makes can be unit-tested. Thresholds keep thin samples quiet.
 
 import { t } from "../i18n.js";
-import { zoneOf, zoneLabel, toMap } from "./rift.js";
+import { zoneOf, zoneLabel, zoneIn, toMap } from "./rift.js";
 
 export const MIN_DEATHS = 15;
 export const MIN_MATCHUP = 3;
@@ -17,10 +17,10 @@ export function phaseOf(t) {
 }
 
 function shareWord(s) {
-  if (s >= 0.6) return "Most";
-  if (s >= 0.45) return "Almost half";
-  if (s >= 0.38) return "Two in five";
-  if (s >= 0.3) return "About a third";
+  if (s >= 0.6) return t("Most");
+  if (s >= 0.45) return t("Almost half");
+  if (s >= 0.38) return t("Two in five");
+  if (s >= 0.3) return t("About a third");
   return "A quarter";
 }
 
@@ -36,7 +36,7 @@ function minuteSpan(times) {
   const m = times.map((t) => t / 60).sort((a, b) => a - b);
   const a = Math.floor(quantile(m, 0.1));
   const b = Math.ceil(quantile(m, 0.9));
-  return a === b ? `around minute ${a}` : `between ${a} and ${b} minutes`;
+  return a === b ? t("around minute {a}", { a }) : t("between {a} and {b} minutes", { a, b });
 }
 
 export function deathPatterns(records, { champ } = {}) {
@@ -56,23 +56,23 @@ export function deathPatterns(records, { champ } = {}) {
   const [topKey, top] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length)[0];
   const topShare = top.length / total;
   if (topShare >= 0.25) {
-    const label = topKey.split("|")[0];
+    const where = zoneIn(zoneOf(top[0].x, top[0].y), top[0].side);
     const many = top.filter((d) => d.attackers >= 2).length / top.length >= 0.5;
     sentences.push(
-      `${shareWord(topShare)} of your deaths happen in ${label} ${minuteSpan(top.map((d) => d.t))}${many ? ", usually against two or more" : ""}.`
+      t("{share} of your deaths happen {where} {when}{many}.", { share: shareWord(topShare), where, when: minuteSpan(top.map((d) => d.t)), many: many ? t(", usually against two or more") : "" })
     );
   }
   const multi = deaths.filter((d) => d.attackers >= 2).length / total;
-  if (multi >= 0.4) sentences.push(`In ${Math.round(multi * 10)} of every 10 deaths you faced two or more enemies.`);
+  if (multi >= 0.4) sentences.push(t("In {n} of every 10 deaths you faced two or more enemies.", { n: Math.round(multi * 10) }));
   const alone = deaths.filter((d) => !d.allyNear).length / total;
-  if (alone >= 0.6) sentences.push("Most of the time no teammate was close enough to help.");
+  if (alone >= 0.6) sentences.push(t("Most of the time no teammate was close enough to help."));
   else {
     const phases = { laning: 0, mid: 0, late: 0 };
     deaths.forEach((d) => phases[phaseOf(d.t)]++);
     const [p, n] = Object.entries(phases).sort((a, b) => b[1] - a[1])[0];
     if (n / total >= 0.5) {
-      const span = { laning: "in the laning phase, before minute 14", mid: "between minutes 14 and 25", late: "after minute 25" }[p];
-      sentences.push(`Over half of your deaths come ${span}.`);
+      const span = t({ laning: "in the laning phase, before minute 14", mid: "between minutes 14 and 25", late: "after minute 25" }[p]);
+      sentences.push(t("Over half of your deaths come {span}.", { span }));
     }
   }
   return { total, sentences: sentences.slice(0, 3), points };
@@ -108,9 +108,9 @@ export function ghostDiff(rec, ghost) {
   const early = perMin.filter((p) => p.m >= 3 && p.m <= 15);
   const worst = early.reduce((a, b) => (Math.abs(b.cs) > Math.abs(a.cs) ? b : a), early[0]);
   let headline;
-  if (!worst || Math.abs(worst.cs) < 5) headline = "You kept pace with your best game for the first 15 minutes.";
-  else if (worst.cs < 0) headline = `At ${clock(worst.m)} you were ${-worst.cs} CS behind your best game.`;
-  else headline = `At ${clock(worst.m)} you were ${worst.cs} CS ahead of your best game.`;
+  if (!worst || Math.abs(worst.cs) < 5) headline = t("You kept pace with your best game for the first 15 minutes.");
+  else if (worst.cs < 0) headline = t("At {clock} you were {n} CS behind your best game.", { clock: clock(worst.m), n: -worst.cs });
+  else headline = t("At {clock} you were {n} CS ahead of your best game.", { clock: clock(worst.m), n: worst.cs });
   return { perMin, headline };
 }
 

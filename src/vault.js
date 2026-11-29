@@ -1,6 +1,7 @@
 // The Vault: every skin for your champions, honest about what you own, with a
 // wishlist that is matched against weekly sales, Your Shop and your loot.
 
+import { t } from "./i18n.js";
 import { data, load, onData } from "./data.js";
 import { send } from "./lcu.js";
 import { h, svg, fmt, timeLeft, fill } from "./dom.js";
@@ -27,7 +28,7 @@ const ui = {
 function euro(rp) {
   const rate = getSettings().euroPer1000Rp;
   if (!rate || !rp) return "";
-  return `about €${((rp / 1000) * rate).toFixed(2)}`;
+  return t("about €{v}", { v: ((rp / 1000) * rate).toFixed(2) });
 }
 
 function dealOf(skin) {
@@ -50,15 +51,15 @@ function shardHint(skin) {
   const have = data.wallet.orange;
   if (need && typeof have === "number") {
     return have >= need
-      ? `You have a shard. Upgrade for ${fmt(need)} orange essence, you have enough.`
-      : `You have a shard. Upgrade needs ${fmt(need)} orange essence, you have ${fmt(have)}.`;
+      ? t("You have a shard. Upgrade for {n} orange essence, you have enough.", { n: fmt(need) })
+      : t("You have a shard. Upgrade needs {n} orange essence, you have {have}.", { n: fmt(need), have: fmt(have) });
   }
-  return "You have a shard of this skin in your loot.";
+  return t("You have a shard of this skin in your loot.");
 }
 
 function stateLine(skin) {
-  if (skin.isBase) return h("span", { class: "lu-state is-muted" }, "Default");
-  if (skin.owned) return h("span", { class: "lu-state is-owned" }, svg(icons.check), "Owned");
+  if (skin.isBase) return h("span", { class: "lu-state is-muted" }, t("Default"));
+  if (skin.owned) return h("span", { class: "lu-state is-owned" }, svg(icons.check), t("Owned"));
   const deal = dealOf(skin);
   if (deal) {
     return [
@@ -67,7 +68,7 @@ function stateLine(skin) {
     ];
   }
   if (skin.price) return h("span", { class: "lu-state" }, `${fmt(skin.price.cost)} ${skin.price.currency}`);
-  return h("span", { class: "lu-state is-muted" }, skin.legacy ? "Legacy" : "Not in store");
+  return h("span", { class: "lu-state is-muted" }, skin.legacy ? t("Legacy") : t("Not in store"));
 }
 
 // ---------- pieces ----------
@@ -80,8 +81,8 @@ function heartButton(skin, extraClass = "") {
     {
       class: `lu-heart ${extraClass}${on ? " is-on" : ""}`,
       "aria-pressed": on ? "true" : "false",
-      "aria-label": on ? `Remove ${skin.name} from wishlist` : `Add ${skin.name} to wishlist`,
-      title: on ? "Remove from wishlist" : "Add to wishlist",
+      "aria-label": on ? t("Remove {skin} from wishlist", { skin: skin.name }) : t("Add {skin} to wishlist", { skin: skin.name }),
+      title: on ? t("Remove from wishlist") : t("Add to wishlist"),
       onclick: (e) => {
         e.stopPropagation();
         toggleWish(skin.id);
@@ -99,7 +100,7 @@ function skinCard(skin) {
       class: "lu-skin" + (skin.owned ? " is-owned" : "") + (deal ? " has-deal" : ""),
       role: "button",
       tabindex: "0",
-      "aria-label": `${skin.name}, ${skin.owned ? "owned" : "not owned"}`,
+      "aria-label": `${skin.name}, ${skin.owned ? t("owned") : t("not owned")}`,
       onclick: () => openDetail(skin),
       onkeydown: (e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -112,11 +113,11 @@ function skinCard(skin) {
       "div",
       { class: "lu-skin-art" },
       h("img", { src: skin.card, alt: "", loading: "lazy", decoding: "async" }),
-      deal ? h("span", { class: "lu-flag" }, deal.kind === "Your Shop" ? "Your Shop" : pct(deal)) : null,
-      skin.shard ? h("span", { class: "lu-shard-pip", title: "Shard in your loot" }, svg(icons.shard)) : null,
+      deal ? h("span", { class: "lu-flag" }, deal.kind === "Your Shop" ? t("Your Shop") : pct(deal)) : null,
+      skin.shard ? h("span", { class: "lu-shard-pip", title: t("Shard in your loot") }, svg(icons.shard)) : null,
       heartButton(skin, "on-art")
     ),
-    h("div", { class: "lu-skin-name" }, skin.isBase ? `${skin.champion}, default` : skin.name),
+    h("div", { class: "lu-skin-name" }, skin.isBase ? t("{champ}, default", { champ: skin.champion }) : skin.name),
     h("div", { class: "lu-skin-state" }, stateLine(skin))
   );
 }
@@ -139,20 +140,20 @@ function topBar() {
   const w = data.wallet;
   const wallet = [
     typeof w.rp === "number" ? `${fmt(w.rp)} RP` : null,
-    typeof w.orange === "number" ? `${fmt(w.orange)} orange essence` : null,
+    typeof w.orange === "number" ? t("{n} orange essence", { n: fmt(w.orange) }) : null,
   ].filter(Boolean);
   return h(
     "header",
     { class: "lu-top" },
     h("div", { class: "lu-brand" }, svg(icons.mark), h("span", null, "Lumen")),
-    h("nav", { class: "lu-tabs", role: "tablist" }, tab("collection", "Collection"), tab("wishlist", "Wishlist", wishCount), tab("sales", "Deals", saleCount), tab("film", "Film Room")),
+    h("nav", { class: "lu-tabs", role: "tablist" }, tab("collection", t("Collection")), tab("wishlist", t("Wishlist"), wishCount), tab("sales", t("Deals"), saleCount), tab("film", t("Film Room"))),
     h("div", { class: "lu-wallet" }, wallet.join("   ")),
     h(
       "button",
-      { class: "lu-iconbtn" + (ui.settingsOpen ? " is-on" : ""), "aria-label": "Settings", "aria-expanded": ui.settingsOpen ? "true" : "false", onclick: () => ((ui.settingsOpen = !ui.settingsOpen), render()) },
+      { class: "lu-iconbtn" + (ui.settingsOpen ? " is-on" : ""), "aria-label": t("Settings"), "aria-expanded": ui.settingsOpen ? "true" : "false", onclick: () => ((ui.settingsOpen = !ui.settingsOpen), render()) },
       svg(icons.gear)
     ),
-    h("button", { class: "lu-iconbtn", "aria-label": "Close Lumen", onclick: closeVault }, svg(icons.close))
+    h("button", { class: "lu-iconbtn", "aria-label": t("Close Lumen"), onclick: closeVault }, svg(icons.close))
   );
 }
 
@@ -169,9 +170,9 @@ function rail() {
   const input = h("input", {
     class: "lu-search",
     type: "search",
-    placeholder: "Find a champion",
+    placeholder: t("Find a champion"),
     value: ui.query,
-    "aria-label": "Find a champion",
+    "aria-label": t("Find a champion"),
     oninput: (e) => {
       ui.query = e.target.value;
       const pos = e.target.selectionStart;
@@ -190,7 +191,7 @@ function rail() {
     h("label", { class: "lu-search-wrap" }, svg(icons.search), input),
     h(
       "div",
-      { class: "lu-rail-list", role: "listbox", "aria-label": "Champions" },
+      { class: "lu-rail-list", role: "listbox", "aria-label": t("Champions") },
       champs.length
         ? champs.map((c) =>
             h(
@@ -203,32 +204,32 @@ function rail() {
               },
               h("img", { src: c.icon, alt: "", loading: "lazy" }),
               h("span", { class: "lu-champ-name" }, c.name),
-              wished.has(c.id) ? h("span", { class: "lu-champ-wish", title: "Has wishlisted skins" }, svg(icons.heartFill)) : null,
+              wished.has(c.id) ? h("span", { class: "lu-champ-wish", title: t("Has wishlisted skins") }, svg(icons.heartFill)) : null,
               h("span", { class: "lu-champ-count" }, `${c.ownedCount}/${c.totalCount}`)
             )
           )
-        : h("p", { class: "lu-empty-small" }, `No champion matches “${ui.query}”.`)
+        : h("p", { class: "lu-empty-small" }, t("No champion matches “{q}”.", { q: ui.query }))
     )
   );
 }
 
 function collectionMain() {
   const c = data.championById.get(ui.championId);
-  if (!c) return h("div", { class: "lu-main" }, h("p", { class: "lu-empty" }, "Pick a champion on the left."));
+  if (!c) return h("div", { class: "lu-main" }, h("p", { class: "lu-empty" }, t("Pick a champion on the left.")));
   const missing = c.totalCount - c.ownedCount;
   const deals = c.skins.filter((s) => dealOf(s)).length;
   const sentence = [
-    `${c.ownedCount} of ${c.totalCount} skins owned.`,
-    missing && c.completeCost ? `${fmt(c.completeCost)} RP to complete${euro(c.completeCost) ? ` (${euro(c.completeCost)})` : ""}.` : missing ? "" : "Complete collection.",
-    deals ? `${deals} on sale right now.` : "",
+    t("{n} of {total} skins owned.", { n: c.ownedCount, total: c.totalCount }),
+    missing && c.completeCost ? t("{n} RP to complete", { n: fmt(c.completeCost) }) + (euro(c.completeCost) ? ` (${euro(c.completeCost)})` : "") + "." : missing ? "" : t("Complete collection."),
+    deals ? t("{n} on sale right now.", { n: deals }) : "",
   ]
     .filter(Boolean)
     .join(" ");
   const skins = c.skins.filter((s) => (ui.owned === "owned" ? s.owned && !s.isBase : ui.owned === "missing" ? !s.owned : true));
   const empty =
     ui.owned === "owned"
-      ? `You don’t own a ${c.name} skin yet. Switch to “Not owned” to see what’s out there.`
-      : `You own every ${c.name} skin. Switch to “Owned” to see them.`;
+      ? t("You don’t own a {champ} skin yet. Switch to “Not owned” to see what’s out there.", { champ: c.name })
+      : t("You own every {champ} skin. Switch to “Owned” to see them.", { champ: c.name });
   return h(
     "div",
     { class: "lu-main" },
@@ -238,11 +239,11 @@ function collectionMain() {
       h("div", null, h("h2", { class: "lu-title" }, c.name), h("p", { class: "lu-sub" }, sentence)),
       h(
         "div",
-        { class: "lu-seg", role: "radiogroup", "aria-label": "Show skins" },
+        { class: "lu-seg", role: "radiogroup", "aria-label": t("Show skins") },
         [
           ["all", "All"],
-          ["owned", `Owned ${c.ownedCount}`],
-          ["missing", `Not owned ${c.totalCount - c.ownedCount}`],
+          ["owned", `${t("Owned")} ${c.ownedCount}`],
+          ["missing", `${t("Not owned")} ${c.totalCount - c.ownedCount}`],
         ].map(([v, label]) =>
           h(
             "button",
@@ -270,21 +271,21 @@ function detail() {
   if (media.tagName === "VIDEO") media.muted = true;
 
   const paths = [];
-  if (skin.owned && !skin.isBase) paths.push(h("p", { class: "lu-path is-owned" }, svg(icons.check), "In your collection."));
+  if (skin.owned && !skin.isBase) paths.push(h("p", { class: "lu-path is-owned" }, svg(icons.check), t("In your collection.")));
   if (deal) {
     paths.push(
       h(
         "p",
         { class: "lu-path is-deal" },
         svg(icons.tag),
-        `${deal.kind === "Your Shop" ? "Your Shop offer" : "On sale"}: ${fmt(deal.cost)} RP instead of ${fmt(deal.original)}.`,
+        t(deal.kind === "Your Shop" ? "Your Shop offer: {cost} RP instead of {was}." : "On sale: {cost} RP instead of {was}.", { cost: fmt(deal.cost), was: fmt(deal.original) }),
         deal.endDate && timeLeft(deal.endDate) ? h("span", { class: "lu-path-note" }, ` ${timeLeft(deal.endDate)}.`) : null
       )
     );
   } else if (!skin.owned && skin.price) {
-    paths.push(h("p", { class: "lu-path" }, `${fmt(skin.price.cost)} ${skin.price.currency} in the store${euro(skin.price.cost) ? `, ${euro(skin.price.cost)}` : ""}.`));
+    paths.push(h("p", { class: "lu-path" }, t("{cost} {cur} in the store", { cost: fmt(skin.price.cost), cur: skin.price.currency }) + (euro(skin.price.cost) ? `, ${euro(skin.price.cost)}` : "") + "."));
   } else if (!skin.owned && !skin.isBase) {
-    paths.push(h("p", { class: "lu-path is-muted" }, skin.legacy ? "Legacy skin, not in the store right now." : "Not in the store right now."));
+    paths.push(h("p", { class: "lu-path is-muted" }, skin.legacy ? t("Legacy skin, not in the store right now.") : t("Not in the store right now.")));
   }
   const hint = shardHint(skin);
   if (hint) paths.push(h("p", { class: "lu-path is-shard" }, svg(icons.shard), hint));
@@ -299,7 +300,7 @@ function detail() {
           "button",
           { class: "lu-btn" + (on ? " is-on" : ""), "aria-pressed": on ? "true" : "false", onclick: () => toggleWish(skin.id) },
           svg(on ? icons.heartFill : icons.heart),
-          on ? "On your wishlist" : "Add to wishlist"
+          on ? t("On your wishlist") : t("Add to wishlist")
         )
       : null,
     skin.owned
@@ -312,14 +313,14 @@ function detail() {
               btn.disabled = true;
               const ok = await send("POST", "/lol-summoner/v1/current-summoner/summoner-profile", { key: "backgroundSkinId", value: skin.id });
               btn.disabled = false;
-              toast(ok ? `${skin.name} is now your profile background.` : "The client did not accept the profile background. Try again from your profile.", !ok);
+              toast(ok ? t("{skin} is now your profile background.", { skin: skin.name }) : t("The client did not accept the profile background. Try again from your profile."), !ok);
             },
           },
           svg(icons.image),
-          "Use as profile background"
+          t("Use as profile background")
         )
       : null,
-    h("button", { class: "lu-btn lu-btn-quiet", onclick: closeDetail }, "Back to skins")
+    h("button", { class: "lu-btn lu-btn-quiet", onclick: closeDetail }, t("Back to skins"))
   );
 
   return h(
@@ -331,7 +332,7 @@ function detail() {
       "div",
       { class: "lu-hero-info" },
       h("h2", { class: "lu-hero-name" }, skin.isBase ? skin.champion : skin.name),
-      h("p", { class: "lu-hero-meta" }, [skin.champion, skin.line, skin.rarity, skin.chromas ? `${skin.chromas} chromas` : null].filter(Boolean).join("  ·  ")),
+      h("p", { class: "lu-hero-meta" }, [skin.champion, skin.line, skin.rarity, skin.chromas ? t("{n} chromas", { n: skin.chromas }) : null].filter(Boolean).join("  ·  ")),
       skin.description ? h("p", { class: "lu-hero-desc" }, skin.description) : null,
       h("div", { class: "lu-paths" }, paths),
       actions
@@ -347,8 +348,8 @@ function wishlistMain() {
     return h(
       "div",
       { class: "lu-main lu-main-solo" },
-      h("h2", { class: "lu-title" }, "Wishlist"),
-      h("p", { class: "lu-empty" }, "Nothing here yet. Tap the heart on any skin, in the Vault or in champ select, and Lumen tells you when it gets cheaper.")
+      h("h2", { class: "lu-title" }, t("Wishlist")),
+      h("p", { class: "lu-empty" }, t("Nothing here yet. Tap the heart on any skin, in the Vault or in champ select, and Lumen tells you when it gets cheaper."))
     );
   }
   items.sort((a, b) => Number(Boolean(dealOf(b))) - Number(Boolean(dealOf(a))) || Number(Boolean(b.shard)) - Number(Boolean(a.shard)) || a.champion.localeCompare(b.champion));
@@ -356,30 +357,30 @@ function wishlistMain() {
   const now = items.reduce((n, s) => n + (s.bestCost || 0), 0);
   const deals = items.filter((s) => dealOf(s)).length;
   const sentence = [
-    `${items.length} ${items.length === 1 ? "skin" : "skins"}, ${fmt(full)} RP at full price${euro(full) ? ` (${euro(full)})` : ""}.`,
-    deals ? `${fmt(now)} RP if you buy at today’s prices.` : "Nothing on sale this week.",
+    t(items.length === 1 ? "1 skin, {rp} RP at full price" : "{n} skins, {rp} RP at full price", { n: items.length, rp: fmt(full) }) + (euro(full) ? ` (${euro(full)})` : "") + ".",
+    deals ? t("{rp} RP if you buy at today’s prices.", { rp: fmt(now) }) : t("Nothing on sale this week."),
   ].join(" ");
 
   return h(
     "div",
     { class: "lu-main lu-main-solo" },
-    h("div", { class: "lu-head" }, h("div", null, h("h2", { class: "lu-title" }, "Wishlist"), h("p", { class: "lu-sub" }, sentence))),
+    h("div", { class: "lu-head" }, h("div", null, h("h2", { class: "lu-title" }, t("Wishlist")), h("p", { class: "lu-sub" }, sentence))),
     h(
       "ol",
       { class: "lu-rows" },
       items.map((s) => {
         const deal = dealOf(s);
         const why = deal
-          ? `${deal.kind === "Your Shop" ? "In Your Shop" : "On sale"}${timeLeft(deal.endDate) ? `, ${timeLeft(deal.endDate)}` : ""}`
+          ? `${deal.kind === "Your Shop" ? t("In Your Shop") : t("On sale")}${timeLeft(deal.endDate) ? `, ${timeLeft(deal.endDate)}` : ""}`
           : s.shard
-            ? "Shard in your loot"
+            ? t("Shard in your loot")
             : s.price
-              ? "Full price"
-              : "Not in the store right now";
+              ? t("Full price")
+              : t("Not in the store right now");
         return h(
           "li",
           { class: "lu-row" + (deal ? " has-deal" : "") },
-          h("button", { class: "lu-row-hit", "aria-label": `Open ${s.name}`, onclick: () => ((ui.championId = s.championId), setView("collection"), openDetail(s)) }),
+          h("button", { class: "lu-row-hit", "aria-label": t("Open {skin}", { skin: s.name }), onclick: () => ((ui.championId = s.championId), setView("collection"), openDetail(s)) }),
           h("img", { class: "lu-row-art", src: s.tile, alt: "", loading: "lazy" }),
           h("div", { class: "lu-row-text" }, h("div", { class: "lu-row-name" }, s.name), h("div", { class: "lu-row-why" + (deal ? " is-deal" : s.shard ? " is-shard" : "") }, why)),
           h("div", { class: "lu-row-price" }, stateLine(s)),
@@ -396,8 +397,8 @@ function salesMain() {
     return h(
       "div",
       { class: "lu-main lu-main-solo" },
-      h("h2", { class: "lu-title" }, "Deals"),
-      h("p", { class: "lu-empty" }, "The client reports no skin sales for you right now. Weekly sales usually change on Mondays.")
+      h("h2", { class: "lu-title" }, t("Deals")),
+      h("p", { class: "lu-empty" }, t("The client reports no skin sales for you right now. Weekly sales usually change on Mondays."))
     );
   }
   const wished = all.filter((s) => isWished(s.id));
@@ -411,10 +412,10 @@ function salesMain() {
   return h(
     "div",
     { class: "lu-main lu-main-solo" },
-    h("div", { class: "lu-head" }, h("div", null, h("h2", { class: "lu-title" }, "Deals"), h("p", { class: "lu-sub" }, `${all.length} skins discounted for you.${end && timeLeft(end) ? ` The first ones end in ${timeLeft(end).replace(" left", "")}.` : ""}`))),
-    group("From your wishlist", wished),
-    group("For champions you play", mains),
-    group("Everything else", rest)
+    h("div", { class: "lu-head" }, h("div", null, h("h2", { class: "lu-title" }, t("Deals")), h("p", { class: "lu-sub" }, t("{n} skins discounted for you.", { n: all.length }) + (end && timeLeft(end) ? " " + t("The first ones end: {left}.", { left: timeLeft(end) }) : "")))),
+    group(t("From your wishlist"), wished),
+    group(t("For champions you play"), mains),
+    group(t("Everything else"), rest)
   );
 }
 
@@ -444,41 +445,41 @@ function settingsPanel() {
     );
   return h(
     "div",
-    { class: "lu-settings", role: "dialog", "aria-label": "Lumen settings" },
-    row("stage", "Reactive champ select", "Splash stage and skin card while you pick."),
-    row("motion", "Motion", "Slow drift and parallax on the stage."),
-    row("video", "Animated splashes", "Plays the client’s video where a skin has one."),
-    row("saleAlerts", "Deal alerts", "A notice when a wishlisted skin gets cheaper."),
-    row("launcher", "Corner button", "Ctrl+Shift+L always opens Lumen."),
-    h("h3", { class: "lu-settings-title" }, "Insights"),
-    row("csCards", "Champ select cards", "Your matchup record and picks for the draft."),
-    row("filmAuto", "Open Film Room after games", "Otherwise Lumen offers it with a button."),
-    row("tiltGuard", "Tilt Guard", "A short break before the next queue after a losing streak. Solo queue only; in a party it just tells you."),
+    { class: "lu-settings", role: "dialog", "aria-label": t("Lumen settings") },
+    row("stage", t("Reactive champ select"), t("Splash stage and skin card while you pick.")),
+    row("motion", t("Motion"), t("Slow drift and parallax on the stage.")),
+    row("video", t("Animated splashes"), t("Plays the client’s video where a skin has one.")),
+    row("saleAlerts", t("Deal alerts"), t("A notice when a wishlisted skin gets cheaper.")),
+    row("launcher", t("Lumen button"), t("Ctrl+Shift+L always opens Lumen.")),
+    h("h3", { class: "lu-settings-title" }, t("Insights")),
+    row("csCards", t("Champ select cards"), t("Your matchup record and picks for the draft.")),
+    row("filmAuto", t("Open Film Room after games"), t("Otherwise Lumen offers it with a button.")),
+    row("tiltGuard", "Tilt Guard", t("A short break before the next queue after a losing streak. Solo queue only; in a party it just tells you.")),
     s.tiltGuard
       ? h(
           "div",
           { class: "lu-setting lu-setting-field lu-setting-sub" },
-          h("span", { class: "lu-setting-text" }, h("span", null, "Break after"), h("small", null, "Losses in a row, and how long the break lasts.")),
-          select("tiltLosses", [[2, "2 losses"], [3, "3 losses"]]),
+          h("span", { class: "lu-setting-text" }, h("span", null, t("Break after")), h("small", null, t("Losses in a row, and how long the break lasts."))),
+          select("tiltLosses", [[2, t("{n} losses", { n: 2 })], [3, t("{n} losses", { n: 3 })]]),
           select("tiltMinutes", [[3, "3 min"], [5, "5 min"], [10, "10 min"]])
         )
       : null,
     h(
       "div",
       { class: "lu-setting lu-setting-field" },
-      h("span", { class: "lu-setting-text" }, h("span", null, "Games to read"), h("small", null, `${history.records.length} saved on this PC.`)),
+      h("span", { class: "lu-setting-text" }, h("span", null, t("Games to read")), h("small", null, t("{n} saved on this PC.", { n: history.records.length }))),
       select("historyWindow", [[25, "25"], [50, "50"], [100, "100"]], () => syncHistory({ reason: "window" }))
     ),
     h(
       "div",
       { class: "lu-setting lu-setting-field" },
-      h("span", { class: "lu-setting-text" }, h("span", null, "Lumen history"), h("small", null, "Deletes Lumen’s saved game summaries. Your match history in the client stays.")),
-      h("button", { class: "lu-btn lu-btn-quiet", onclick: () => clearHistory() }, "Clear")
+      h("span", { class: "lu-setting-text" }, h("span", null, t("Lumen history")), h("small", null, t("Deletes Lumen’s saved game summaries. Your match history in the client stays."))),
+      h("button", { class: "lu-btn lu-btn-quiet", onclick: () => clearHistory() }, t("Clear"))
     ),
     h(
       "label",
       { class: "lu-setting lu-setting-field" },
-      h("span", { class: "lu-setting-text" }, h("span", null, "Euro per 1,000 RP"), h("small", null, "Shows a price estimate. Leave at 0 to hide it.")),
+      h("span", { class: "lu-setting-text" }, h("span", null, t("Euro per 1,000 RP")), h("small", null, t("Shows a price estimate. Leave at 0 to hide it."))),
       h("input", {
         class: "lu-number",
         type: "number",

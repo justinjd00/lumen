@@ -2,6 +2,7 @@
 // knows: game data (names, art, skin lines), the catalog (ownership, prices),
 // weekly sales, Your Shop, loot (shards, essence), wallet and mastery.
 
+import { t } from "./i18n.js";
 import { get, observe, warn } from "./lcu.js";
 
 const GD = "/lol-game-data/assets/v1";
@@ -160,7 +161,7 @@ function build(stat, acc) {
       champion: champ.name,
       name: raw.name,
       isBase: Boolean(raw.isBase),
-      rarity: RARITY[raw.rarity] || null,
+      rarity: RARITY[raw.rarity] ? t(RARITY[raw.rarity]) : null,
       legacy: Boolean(raw.isLegacy),
       line: lineId ? stat.lineName.get(lineId) || null : null,
       description: raw.description || "",

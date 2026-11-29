@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 // Summoner's Rift geometry. Game coordinates run from the blue fountain
 // (bottom left, about 0,0) to the red fountain (top right, about 14870,14980).
 // zoneOf names the area a point is in; toMap places it on the client's own
@@ -26,6 +27,21 @@ export function toMap(x, y) {
 }
 
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// Where a death happened, as a phrase with its preposition ("in your jungle",
+// "auf der Botlane"), seen from the player's own side.
+export function zoneIn(zone, mySide) {
+  switch (zone.area) {
+    case "base":
+      return t(zone.half === mySide ? "in your base" : "in the enemy base");
+    case "river":
+      return t(zone.side === "top" ? "in the top-side river" : "in the bot-side river");
+    case "jungle":
+      return t(zone.half === mySide ? "in your jungle" : "in the enemy jungle");
+    default:
+      return t(`in ${zone.area} lane`);
+  }
+}
 
 // Human label for a zone, seen from the player's own side.
 export function zoneLabel(zone, mySide) {
