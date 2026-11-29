@@ -88,3 +88,28 @@ await b.close();
   await p.close();
   await b2.close();
 }
+
+{
+  const b3 = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+  const ok3 = (c, m) => console.log(c ? "PASS" : "FAIL", m);
+  const open = async (q) => {
+    const p = await b3.newPage({ viewport: { width: 1280, height: 720 } });
+    await p.goto("http://127.0.0.1:8787/" + q);
+    await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
+    return p;
+  };
+  const reqs = (p) => p.evaluate(() => window.__requests);
+  let p = await open("?scene=tilt");
+  ok3((await reqs(p)).some((r) => r.method === "DELETE" && r.path === "/lol-lobby/v2/lobby/matchmaking/search"), "tilt guard cancels a solo queue");
+  ok3(!!(await p.$("#lu-tilt")), "tilt guard shows the notice");
+  await p.click("#lu-tilt .lu-btn-quiet");
+  ok3((await reqs(p)).some((r) => r.method === "POST" && r.path === "/lol-lobby/v2/lobby/matchmaking/search") && !(await p.$("#lu-tilt")), "queue anyway restarts the search");
+  await p.evaluate(() => window.Lumen._tilt.onSearch({ searchState: "Searching" }));
+  ok3((await reqs(p)).filter((r) => r.method === "DELETE").length === 1, "after queue anyway, no second cancel");
+  await p.close();
+  p = await open("?scene=tilt&party=1");
+  ok3(!(await reqs(p)).some((r) => r.method === "DELETE") && !(await p.$("#lu-tilt")), "party lobby: queue never cancelled (Review Focus 5)");
+  ok3((await p.textContent("#mock-toasts")).includes("party"), "party lobby: a warning instead");
+  await p.close();
+  await b3.close();
+}

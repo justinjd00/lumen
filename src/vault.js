@@ -8,7 +8,7 @@ import { icons } from "./icons.js";
 import { paletteFor } from "./palette.js";
 import { getSettings, setSetting, isWished, toggleWish, wishIds, subscribe } from "./store.js";
 import { filmRoomView, film, currentFilmRecord } from "./insights/filmroom.js";
-import { onHistory } from "./insights/history.js";
+import { onHistory, clearHistory, syncHistory, history } from "./insights/history.js";
 
 const ui = {
   open: false,
@@ -417,6 +417,19 @@ function settingsPanel() {
       h("span", { class: "lu-toggle-box" }),
       h("span", { class: "lu-setting-text" }, h("span", null, label), note ? h("small", null, note) : null)
     );
+  const select = (key, options, after) =>
+    h(
+      "select",
+      {
+        class: "lu-select",
+        "aria-label": key,
+        onchange: (e) => {
+          setSetting(key, Number(e.target.value));
+          if (after) after();
+        },
+      },
+      options.map(([v, label]) => h("option", { value: String(v), selected: s[key] === v }, label))
+    );
   return h(
     "div",
     { class: "lu-settings", role: "dialog", "aria-label": "Lumen settings" },
@@ -425,6 +438,31 @@ function settingsPanel() {
     row("video", "Animated splashes", "Plays the client’s video where a skin has one."),
     row("saleAlerts", "Deal alerts", "A notice when a wishlisted skin gets cheaper."),
     row("launcher", "Corner button", "Ctrl+Shift+L always opens Lumen."),
+    h("h3", { class: "lu-settings-title" }, "Insights"),
+    row("csCards", "Champ select cards", "Your matchup record and picks for the draft."),
+    row("filmAuto", "Open Film Room after games", "Otherwise Lumen offers it with a button."),
+    row("tiltGuard", "Tilt Guard", "A short break before the next queue after a losing streak. Solo queue only; in a party it just tells you."),
+    s.tiltGuard
+      ? h(
+          "div",
+          { class: "lu-setting lu-setting-field lu-setting-sub" },
+          h("span", { class: "lu-setting-text" }, h("span", null, "Break after"), h("small", null, "Losses in a row, and how long the break lasts.")),
+          select("tiltLosses", [[2, "2 losses"], [3, "3 losses"]]),
+          select("tiltMinutes", [[3, "3 min"], [5, "5 min"], [10, "10 min"]])
+        )
+      : null,
+    h(
+      "div",
+      { class: "lu-setting lu-setting-field" },
+      h("span", { class: "lu-setting-text" }, h("span", null, "Games to read"), h("small", null, `${history.records.length} saved on this PC.`)),
+      select("historyWindow", [[25, "25"], [50, "50"], [100, "100"]], () => syncHistory({ reason: "window" }))
+    ),
+    h(
+      "div",
+      { class: "lu-setting lu-setting-field" },
+      h("span", { class: "lu-setting-text" }, h("span", null, "Lumen history"), h("small", null, "Deletes Lumen’s saved game summaries. Your match history in the client stays.")),
+      h("button", { class: "lu-btn lu-btn-quiet", onclick: () => clearHistory() }, "Clear")
+    ),
     h(
       "label",
       { class: "lu-setting lu-setting-field" },

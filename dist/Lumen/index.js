@@ -765,7 +765,9 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
   top: 60px;
   right: 14px;
   z-index: 3;
-  width: 330px;
+  width: 360px;
+  max-height: calc(100% - 76px);
+  overflow-y: auto;
   padding: 6px 0;
   background: var(--lu-ground);
   border: 1px solid var(--lu-gold-4);
@@ -1054,6 +1056,53 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-pick-text b { font-size: 13px; }
 .lu-pick-text small { font-size: 12px; line-height: 1.35; color: var(--lu-grey-1); }
 .lu-card button, .lu-cs-col button { font-family: inherit; }
+
+.lu-settings-title { margin: 10px 16px 2px; padding-top: 12px; border-top: 1px solid rgba(70, 55, 20, 0.8); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lu-gold-2); }
+.lu-setting-sub { border-top: 0; margin-top: 0; padding-top: 4px; padding-left: 43px; gap: 8px; }
+.lu-setting-field .lu-btn-quiet { flex: none; }
+.lu-select {
+  flex: none;
+  height: 30px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--lu-gold-1);
+  background: var(--lu-iron);
+  border: 1px solid var(--lu-gold-5);
+  outline: 0;
+  cursor: pointer;
+}
+.lu-select:focus-visible { border-color: var(--lu-accent); }
+
+/* ---------------- tilt guard ---------------- */
+
+#lu-tilt {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: grid;
+  place-items: center;
+  background: rgba(1, 10, 19, 0.82);
+  backdrop-filter: blur(6px) saturate(0.6);
+  animation: lu-vault-in 240ms var(--lu-ease) both;
+  font-family: var(--lu-body);
+}
+.lu-tilt-panel {
+  width: min(460px, calc(100% - 48px));
+  padding: 30px 34px 24px;
+  color: var(--lu-gold-1);
+  background: linear-gradient(180deg, #0a1428, #010a13);
+  border: 1px solid var(--lu-gold-4);
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.95);
+}
+.lu-tilt-mark { color: var(--lu-gold-3); }
+.lu-tilt-mark .lu-mark { width: 30px; height: 30px; }
+.lu-tilt-title { margin: 16px 0 0; font-family: var(--lu-display); font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: 0.03em; text-transform: uppercase; }
+.lu-tilt-text { margin: 12px 0 0; font-size: 15px; line-height: 1.55; }
+.lu-tilt-timer { font-weight: 700; color: var(--lu-gold-3); font-variant-numeric: tabular-nums; }
+.lu-tilt-stat { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--lu-grey-1); }
+.lu-tilt-foot { margin: 18px 0 0; font-size: 12px; color: var(--lu-grey-2); }
+#lu-tilt .lu-btn:focus-visible { outline: 2px solid var(--lu-gold-3); outline-offset: 2px; }
 `;
 
 // src/lcu.js
@@ -1982,6 +2031,11 @@ var missing = /* @__PURE__ */ new Set();
 var phase = "None";
 var running = null;
 var recordById = (id) => history.records.find((r) => r.id === id) || null;
+function clearHistory() {
+  history.records = [];
+  saveKey(KEY, []);
+  emit3();
+}
 function persist() {
   const n = getSettings().historyWindow || 50;
   history.records.sort((a, b) => b.at - a.at);
@@ -2068,6 +2122,7 @@ function initHistory() {
 // src/insights/analysis.js
 var MIN_DEATHS = 15;
 var MIN_MATCHUP = 3;
+var MIN_STREAK = 10;
 var MIN_POOL = 3;
 var SESSION_GAP_MS = 45 * 6e4;
 function phaseOf(t) {
@@ -2178,6 +2233,34 @@ function matchup(records, champ3, enemyChamps) {
     });
   }
   return { mine, vs };
+}
+function sessions(records) {
+  const asc = [...records].sort((a, b) => a.at - b.at);
+  const out = [];
+  let cur = [];
+  for (const r of asc) {
+    const prev = cur[cur.length - 1];
+    if (prev && r.at - (prev.at + prev.dur * 1e3) > SESSION_GAP_MS) {
+      out.push(cur);
+      cur = [];
+    }
+    cur.push(r);
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+function streakStats(records, losses = 2) {
+  let situations = 0;
+  let nextWins = 0;
+  for (const s2 of sessions(records)) {
+    for (let i = losses; i < s2.length; i++) {
+      if (s2.slice(i - losses, i).every((r) => !r.win)) {
+        situations++;
+        if (s2[i].win) nextWins++;
+      }
+    }
+  }
+  return { situations, nextWins };
 }
 var POSITION = { top: "top", jungle: "jungle", middle: "mid", bottom: "bot", utility: "support" };
 var roleFromPosition = (p) => POSITION[(p || "").toLowerCase()] || null;
@@ -2933,6 +3016,18 @@ function settingsPanel() {
     h("span", { class: "lu-toggle-box" }),
     h("span", { class: "lu-setting-text" }, h("span", null, label), note ? h("small", null, note) : null)
   );
+  const select = (key, options, after) => h(
+    "select",
+    {
+      class: "lu-select",
+      "aria-label": key,
+      onchange: (e) => {
+        setSetting(key, Number(e.target.value));
+        if (after) after();
+      }
+    },
+    options.map(([v, label]) => h("option", { value: String(v), selected: s2[key] === v }, label))
+  );
   return h(
     "div",
     { class: "lu-settings", role: "dialog", "aria-label": "Lumen settings" },
@@ -2941,6 +3036,29 @@ function settingsPanel() {
     row("video", "Animated splashes", "Plays the client\u2019s video where a skin has one."),
     row("saleAlerts", "Deal alerts", "A notice when a wishlisted skin gets cheaper."),
     row("launcher", "Corner button", "Ctrl+Shift+L always opens Lumen."),
+    h("h3", { class: "lu-settings-title" }, "Insights"),
+    row("csCards", "Champ select cards", "Your matchup record and picks for the draft."),
+    row("filmAuto", "Open Film Room after games", "Otherwise Lumen offers it with a button."),
+    row("tiltGuard", "Tilt Guard", "A short break before the next queue after a losing streak. Solo queue only; in a party it just tells you."),
+    s2.tiltGuard ? h(
+      "div",
+      { class: "lu-setting lu-setting-field lu-setting-sub" },
+      h("span", { class: "lu-setting-text" }, h("span", null, "Break after"), h("small", null, "Losses in a row, and how long the break lasts.")),
+      select("tiltLosses", [[2, "2 losses"], [3, "3 losses"]]),
+      select("tiltMinutes", [[3, "3 min"], [5, "5 min"], [10, "10 min"]])
+    ) : null,
+    h(
+      "div",
+      { class: "lu-setting lu-setting-field" },
+      h("span", { class: "lu-setting-text" }, h("span", null, "Games to read"), h("small", null, `${history.records.length} saved on this PC.`)),
+      select("historyWindow", [[25, "25"], [50, "50"], [100, "100"]], () => syncHistory({ reason: "window" }))
+    ),
+    h(
+      "div",
+      { class: "lu-setting lu-setting-field" },
+      h("span", { class: "lu-setting-text" }, h("span", null, "Lumen history"), h("small", null, "Deletes Lumen\u2019s saved game summaries. Your match history in the client stays.")),
+      h("button", { class: "lu-btn lu-btn-quiet", onclick: () => clearHistory() }, "Clear")
+    ),
     h(
       "label",
       { class: "lu-setting lu-setting-field" },
@@ -3383,6 +3501,99 @@ function initCsCards() {
   subscribe(() => cs.session && render3());
 }
 
+// src/insights/tiltguard.js
+var SESSION_GAP_MS2 = 45 * 6e4;
+var tg = { overrideUntil: 0, el: null, tick: 0 };
+var words = ["zero", "one", "two", "three", "four", "five"];
+var say = (n) => words[n] || String(n);
+function tiltState(now = Date.now()) {
+  const s2 = getSettings();
+  const n = s2.tiltLosses || 2;
+  const recs = [...history.records].sort((a, b) => b.at - a.at);
+  const lastEnd = recs[0] ? recs[0].at + recs[0].dur * 1e3 : 0;
+  if (!recs.length || now - lastEnd > SESSION_GAP_MS2) return { cooldownUntil: 0, losses: 0 };
+  let losses = 0;
+  for (let i = 0; i < recs.length; i++) {
+    if (recs[i].win) break;
+    if (i > 0 && recs[i - 1].at - (recs[i].at + recs[i].dur * 1e3) > SESSION_GAP_MS2) break;
+    losses++;
+  }
+  if (losses < n) return { cooldownUntil: 0, losses };
+  return { cooldownUntil: lastEnd + (s2.tiltMinutes || 5) * 6e4, losses };
+}
+var left = (ms) => {
+  const t = Math.max(0, Math.ceil(ms / 1e3));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
+function close() {
+  clearInterval(tg.tick);
+  if (tg.el) tg.el.remove();
+  tg.el = null;
+}
+function notice(state2) {
+  close();
+  const n = getSettings().tiltLosses || 2;
+  const stats = streakStats(history.records, n);
+  const timer2 = h("span", { class: "lu-tilt-timer" }, left(state2.cooldownUntil - Date.now()));
+  const queueAnyway = async () => {
+    tg.overrideUntil = state2.cooldownUntil;
+    close();
+    await send("POST", "/lol-lobby/v2/lobby/matchmaking/search");
+  };
+  tg.el = h(
+    "div",
+    { id: "lu-tilt", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "lu-tilt-title" },
+    h(
+      "div",
+      { class: "lu-tilt-panel" },
+      h("div", { class: "lu-tilt-mark" }, svg(icons.mark)),
+      h("h2", { id: "lu-tilt-title", class: "lu-tilt-title" }, `${say(state2.losses).replace(/^./, (c) => c.toUpperCase())} losses in a row`),
+      h("p", { class: "lu-tilt-text" }, "Lumen paused this queue. Your break ends in ", timer2, "."),
+      stats.situations >= MIN_STREAK ? h("p", { class: "lu-tilt-stat" }, `After ${say(n)} losses in a row, your next game was a win ${stats.nextWins} ${stats.nextWins === 1 ? "time" : "times"} out of ${stats.situations}.`) : h("p", { class: "lu-tilt-stat" }, "Get up, drink something, look at something far away. The next game will still be there."),
+      h(
+        "div",
+        { class: "lu-actions" },
+        h("button", { class: "lu-btn", onclick: close }, "Take the break"),
+        h("button", { class: "lu-btn lu-btn-quiet", onclick: queueAnyway }, "Queue anyway")
+      ),
+      h("p", { class: "lu-tilt-foot" }, "You set this up in Lumen\u2019s settings. Turn it off there any time.")
+    )
+  );
+  document.body.append(tg.el);
+  tg.el.querySelector(".lu-btn").focus();
+  tg.el.addEventListener("keydown", (e) => e.key === "Escape" && close());
+  tg.tick = setInterval(() => {
+    const ms = state2.cooldownUntil - Date.now();
+    timer2.textContent = left(ms);
+    if (ms <= 0) close();
+  }, 1e3);
+}
+async function onSearch(state2) {
+  if (!state2 || state2.searchState !== "Searching") return;
+  if (!getSettings().tiltGuard) return;
+  const t = tiltState();
+  if (!t.cooldownUntil || Date.now() >= t.cooldownUntil || tg.overrideUntil >= t.cooldownUntil) return;
+  const lobby = await get("/lol-lobby/v2/lobby", null);
+  const members = lobby && Array.isArray(lobby.members) ? lobby.members.length : 1;
+  if (members > 1) {
+    const msg = `${say(t.losses).replace(/^./, (c) => c.toUpperCase())} losses in a row. You are in a party, so Lumen leaves the queue alone. Your break would end in ${left(t.cooldownUntil - Date.now())}.`;
+    if (window.Toast) window.Toast.success(msg);
+    else log(msg);
+    tg.overrideUntil = t.cooldownUntil;
+    return;
+  }
+  await send("DELETE", "/lol-lobby/v2/lobby/matchmaking/search");
+  notice(t);
+}
+function initTiltGuard() {
+  observe("/lol-lobby/v2/lobby/matchmaking/search-state", onSearch);
+  onHistory(() => {
+    const t = tiltState();
+    if (!t.cooldownUntil) tg.overrideUntil = 0;
+  });
+}
+var _tilt = { onSearch, tiltState };
+
 // src/index.js
 function injectStyles() {
   if (document.getElementById("lumen-styles")) return;
@@ -3405,8 +3616,9 @@ function load_() {
   setPostgameOpener(openVault2);
   initPostgame();
   initCsCards();
+  initTiltGuard();
   setTimeout(load, 2500);
-  window.Lumen = { open: openVault2, reload: load, history, syncHistory, _postgame };
+  window.Lumen = { open: openVault2, reload: load, history, syncHistory, _postgame, _tilt };
   log("ready");
 }
 export {

@@ -22,6 +22,8 @@ const all = {
   "film-deaths": "?scene=film&mode=deaths",
   postgame: "?scene=postgame",
   "cs-pick": "?scene=champselect&pick=1",
+  tilt: "?scene=tilt",
+  "settings-insights": "?scene=vault&settings=1&tilton=1",
 };
 const pick = process.argv.slice(2);
 const scenes = pick.length ? pick : Object.keys(all);

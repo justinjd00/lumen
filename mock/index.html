@@ -147,7 +147,7 @@ if (params.get("fresh") !== "0") {
   if (params.get("history") === "0") localStorage.removeItem("lumen.history.v1");
   localStorage.setItem("lumen.wishlist", JSON.stringify([222038, 222051, 103027, 103097, 222060, 157036]));
   localStorage.removeItem("lumen.seenSales");
-  localStorage.setItem("lumen.settings", JSON.stringify({ euroPer1000Rp: Number(params.get("eur") || 0), video: params.get("video") !== "0" }));
+  localStorage.setItem("lumen.settings", JSON.stringify({ euroPer1000Rp: Number(params.get("eur") || 0), video: params.get("video") !== "0", tiltGuard: scene === "tilt" }));
 }
 
 // ---------- scenes ----------
@@ -193,6 +193,14 @@ if (scene === "champselect") {
   if (params.get("mode") === "deaths") click(".lu-film-tabs .lu-seg-btn:nth-child(2)");
   if (params.get("death")) document.querySelectorAll(".lu-drow")[Number(params.get("death"))]?.click();
   if (params.get("ghost")) click(".lu-ghost-toggle input");
+} else if (scene === "tilt") {
+  // two fresh losses, Tilt Guard on
+  const rs = window.Lumen.history.records;
+  const now = Date.now();
+  rs[0].win = false; rs[0].at = now - rs[0].dur * 1000 - 60e3;
+  rs[1].win = false; rs[1].at = rs[0].at - rs[1].dur * 1000 - 10 * 60e3;
+  routes["/lol-lobby/v2/lobby"] = { members: params.get("party") === "1" ? [{}, {}] : [{}] };
+  await window.Lumen._tilt.onSearch({ searchState: "Searching" });
 } else if (scene === "postgame") {
   const latest = window.Lumen.history.records[0];
   routes["/lol-end-of-game/v1/eog-stats-block"] = { gameId: latest.id };
