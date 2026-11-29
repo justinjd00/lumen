@@ -71,6 +71,9 @@ In champ select: your record on the champion you hover, your record against the 
 
 <img src="docs/media/smart-pick.jpg" width="860" alt="Real League client in the pick phase: the champion grid stays free and Lumen picks Sylas, Karthus and Graves sit under the enemy team" />
 
+### Game analysis
+When a game starts, Lumen shows all ten players: rank, the last 20 games, KDA, their record on the champion they picked, main role, streaks and premade groups. In normal champ select you can open it for your teammates. In ranked champ select Lumen shows nothing: Riot hides names there on purpose, and Lumen does not work around that.
+
 ### Mode selector, decluttered
 A Customize button in the mode selector puts an eye on every tab, game card and queue. Hide the ones you never play; the rest packs neatly. Purely visual, nothing is sent to the client.
 

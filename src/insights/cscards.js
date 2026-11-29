@@ -13,6 +13,7 @@ import { csColumn, removeColumn } from "../csroot.js";
 import { history, onHistory, champFacts } from "./history.js";
 import { matchup, bestRuneGame, smartPick, roleFromPosition } from "./analysis.js";
 import { fillChampNames } from "./filmroom.js";
+import { openPlayers, hasPlayers, onPlayersChange } from "./lobby.js";
 
 const cs = { session: null, mu: null, pick: null, muOpen: true, muOpenPick: false, facts: new Map(), factsFor: "", runesSet: "" };
 
@@ -280,6 +281,13 @@ function render() {
   shell.classList.toggle("is-pick", picking);
   const label = shell.querySelector(".lu-cs-bar span");
   if (label) label.textContent = picking ? t("Lumen picks") : "Lumen";
+  // Teammates' form, where the client shows their names (not in ranked).
+  const bar = shell.querySelector(".lu-cs-bar");
+  let teamBtn = bar && bar.querySelector(".lu-cs-team");
+  if (bar && hasPlayers() && !teamBtn) {
+    teamBtn = h("button", { class: "lu-cs-team", type: "button", title: t("Game analysis"), onclick: (e) => (e.stopPropagation(), openPlayers()) }, t("Team"));
+    bar.insertBefore(teamBtn, bar.querySelector(".lu-cs-fold"));
+  } else if (teamBtn && !hasPlayers()) teamBtn.remove();
   renderMatchup(col, session);
   renderPick(col, session);
 }
@@ -299,4 +307,5 @@ export function initCsCards() {
   onHistory(() => cs.session && render());
   onData(() => cs.session && render());
   subscribe(() => cs.session && render());
+  onPlayersChange(() => cs.session && render());
 }

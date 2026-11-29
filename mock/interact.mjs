@@ -135,6 +135,31 @@ await b.close();
   ok2(r && r.path === "/lol-champ-select/v1/session/actions/3" && typeof r.body.championId === "number" && !("completed" in r.body), "smart pick hovers, never locks");
   await p.close();
 
+  // Game analysis at game start: all ten players, premades by party and by shared games.
+  p = await open("?scene=game&lang=de");
+  await p.waitForTimeout(600);
+  ok2((await p.$$("#lu-players .lu-pl-row")).length === 10, "game analysis: opens at game start with all ten players");
+  ok2(await p.evaluate(() => JSON.stringify(window.Lumen._players.groups.map((g) => g.slice().sort()))) === JSON.stringify([["me-0000-synthetic", "pl-412"], ["pl-22", "pl-51"], ["pl-238", "pl-89"]]), "game analysis: premades from party ids and shared recent games");
+  ok2((await p.$$("#lu-players .lu-pl-group")).length === 6, "game analysis: premade tags on six players");
+  ok2((await p.textContent("#lu-players")).includes("Ohne Rang"), "game analysis: unranked players say so");
+  await p.keyboard.press("Escape");
+  ok2(!(await p.$("#lu-players")), "game analysis: Escape closes");
+  await p.close();
+
+  // Ranked champ select: names are hidden by Riot, so Lumen reads nobody.
+  p = await open("?scene=champselect&queue=420&toasts=0");
+  await p.waitForTimeout(400);
+  ok2(await p.evaluate(() => window.Lumen._players.players.length) === 0 && !(await p.$(".lu-cs-team")), "game analysis: nothing in ranked champ select");
+  await p.close();
+
+  // Normal champ select: visible teammates only, opened from the panel.
+  p = await open("?scene=champselect&queue=400&toasts=0&lang=de");
+  await p.waitForTimeout(600);
+  ok2(!!(await p.$(".lu-cs-team")), "game analysis: Team button in normal champ select");
+  await p.click(".lu-cs-team");
+  ok2((await p.$$("#lu-players .lu-pl-row")).length === 5 && !(await p.$("#lu-players .is-enemy")), "game analysis: only your team in champ select");
+  await p.close();
+
   // Mode selector tweaks (DOM copied from the real client).
   p = await open("?scene=modes&lang=de");
   ok2((await p.textContent(".lu-ms-edit")).includes("Anpassen"), "mode selector: Lumen button in the tab bar");

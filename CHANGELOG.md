@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- Game analysis: when a game starts, a Lumen modal shows all ten players with rank, the last 20 games as pips, KDA, record on the champion they picked, main role, streaks and premade groups (party id, or two shared recent games). In normal champ select it shows only teammates the client shows by name; in ranked champ select, where Riot hides names, Lumen reads nobody.
 - Mode selector tweaks: a Lumen "Customize" button in the mode selector puts an eye on every tab, game card and queue. Hidden ones stay hidden (keyed by ids, so language changes don't matter); the selected card and queue always stay visible. Purely visual.
 - Champ select fits the real client: one slim panel under the enemy team, drawn like the client's own rows. The splash, carousel, both teams, the champion grid and the chat stay free.
 - Lumen speaks German and English, following the client's language.

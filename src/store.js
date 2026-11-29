@@ -40,6 +40,8 @@ export const DEFAULT_SETTINGS = {
   tiltLosses: 2,
   tiltMinutes: 5,
   csCards: true, // Matchup Memory and Smart Pick in champ select
+  playerAnalysis: true, // game analysis: all players at game start, visible teammates in normal champ select
+  playerAnalysisAuto: true, // open the game analysis by itself when a game starts
   historyWindow: 50,
 };
 

@@ -59,7 +59,7 @@ function makeBar(col, root) {
 
   let drag = null;
   bar.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.target.closest(".lu-cs-fold")) return;
+    if (e.button !== 0 || e.target.closest(".lu-cs-fold, .lu-cs-team")) return;
     const r = root.getBoundingClientRect();
     const c = col.getBoundingClientRect();
     drag = { dx: e.clientX - c.left, dy: e.clientY - c.top, r, w: c.width, x0: e.clientX, y0: e.clientY, moved: false };
@@ -89,7 +89,7 @@ function makeBar(col, root) {
   bar.addEventListener("pointerup", end);
   bar.addEventListener("pointercancel", end);
   bar.addEventListener("dblclick", (e) => {
-    if (e.target.closest(".lu-cs-fold")) return;
+    if (e.target.closest(".lu-cs-fold, .lu-cs-team")) return;
     saveKey(KEY_POS, null);
     applyPosition(col, root);
   });

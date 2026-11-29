@@ -128,6 +128,7 @@ const mastery = Object.entries(MASTERY).map(([id, pts]) => ({ championId: +id, c
 
 const picking = params.get("pick") === "1";
 window.__picking = picking;
+const csPuuids = params.get("queue") ? ["pl-266", "pl-64", null, "pl-157", "pl-412"] : null;
 const session = (skinId) => ({
   localPlayerCellId: 2,
   myTeam: [
@@ -139,6 +140,11 @@ const session = (skinId) => ({
             [{ id: 3, actorCellId: 2, type: "pick", completed: !picking, isInProgress: picking, championId: picking ? 0 : 222 }]],
 });
 window.__session = session;
+const withPuuids = (sess) => {
+  if (!csPuuids) return sess;
+  sess.myTeam.forEach((p, i) => { p.puuid = csPuuids[i] || "me"; p.gameName = csPuuids[i] ? "Mate" + i : "You"; p.tagLine = "EUW"; p.nameVisibilityType = "VISIBLE"; });
+  return sess;
+};
 
 const routes = {
   "/lol-catalog/v1/items/CHAMPION_SKIN": catalog,
@@ -149,17 +155,46 @@ const routes = {
   "/lol-inventory/v1/wallet/RP": { RP: 1135 },
   "/lol-game-queues/v1/queues": [{ id: 480, description: "Swiftplay" }, { id: 400, description: "Abwechselnde Wahl" }, { id: 420, description: "Solo/Duo (Rangliste)" }, { id: 440, description: "Flexi (Rangliste)" }, { id: 4310, description: "5v5 (Klassisch)" }, { id: 2400, description: "ARAM: Chaos" }, { id: 450, description: "ARAM" }, { id: 1750, description: "Arena 3x6" }, { id: 6110, description: "Set 17 (Normal)" }],
   "/riotclient/region-locale": { locale: params.get("lang") === "de" ? "de_DE" : "en_US" },
-  "/lol-champ-select/v1/session": scene === "champselect" ? session(222004) : null,
+  "/lol-champ-select/v1/session": scene === "champselect" ? withPuuids(session(222004)) : null,
   "/lol-perks/v1/pages": [{ id: 1, name: "Default", isDeletable: false }, { id: 10, name: "My page", isDeletable: true }],
   "/lol-perks/v1/inventory": { ownedPageCount: params.get("runes") === "full" ? 1 : 4 },
 };
 const { makeFixtures } = await import("/mock/fixtures.mjs");
 const fx = makeFixtures(7);
 window.__fx = fx;
-const phase = params.get("phase") || (scene === "champselect" ? "ChampSelect" : "Lobby");
+const phase = params.get("phase") || (scene === "champselect" ? "ChampSelect" : scene === "game" ? "InProgress" : "Lobby");
 routes["/lol-summoner/v1/current-summoner"] = { puuid: fx.me.puuid, gameName: "You", summonerId: 1 };
 routes["/lol-gameflow/v1/gameflow-phase"] = "Lobby"; // history syncs in the lobby, like real use
+// Game start: ten players, one premade per team by party id, plus a second
+// enemy duo that only shows up through shared recent games.
+const GAME_PLAYERS = [
+  ["me", 222, "BOTTOM", 1, "one"], ["pl-412", 412, "UTILITY", 1, "one"], ["pl-64", 64, "JUNGLE", 0, "one"], ["pl-157", 157, "MIDDLE", 0, "one"], ["pl-266", 266, "TOP", 0, "one"],
+  ["pl-22", 22, "BOTTOM", 0, "two"], ["pl-51", 51, "UTILITY", 0, "two"], ["pl-238", 238, "MIDDLE", 2, "two"], ["pl-89", 89, "JUNGLE", 2, "two"], ["pl-10", 10, "TOP", 0, "two"],
+];
+const TIERS = { "pl-412": ["GOLD", "II", 41], "pl-64": ["PLATINUM", "IV", 12], "pl-157": ["EMERALD", "III", 66], "pl-22": ["DIAMOND", "IV", 3], "pl-51": ["EMERALD", "I", 88], "pl-238": ["MASTER", "I", 212], "pl-89": ["PLATINUM", "I", 75], "pl-10": ["SILVER", "I", 50], me: ["EMERALD", "IV", 20] };
+const otherList = (puuid) => {
+  const [, champ, lane] = GAME_PLAYERS.find((p) => p[0] === puuid) || [puuid, 1, "MIDDLE"];
+  const seed = [...puuid].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const shared = puuid === "pl-22" || puuid === "pl-51";
+  const games = Array.from({ length: 20 }, (_, i) => {
+    const win = ((seed * (i + 3)) % 7) < (puuid === "pl-238" ? 6 : puuid === "pl-10" ? 2 : 4);
+    return {
+      gameId: shared && i < 3 ? 990000 + i : seed * 1000 + i,
+      gameCreation: 1795000000000 - i * 3600e3,
+      queueId: 420,
+      participants: [{ championId: i % 3 === 0 ? 1 : champ, teamId: 100, stats: { win, kills: 2 + ((seed + i) % 9), deaths: 1 + ((seed * i) % 7), assists: 3 + ((seed + 2 * i) % 11) }, timeline: { lane: lane === "UTILITY" ? "BOTTOM" : lane, role: lane === "UTILITY" ? "DUO_SUPPORT" : "SOLO" } }],
+    };
+  });
+  return { games: { games } };
+};
 const historyRoute = (path, url) => {
+  let mm = path.match(/^\/lol-ranked\/v1\/ranked-stats\/(.+)$/);
+  if (mm) {
+    const r = TIERS[mm[1] === fx.me.puuid ? "me" : mm[1]];
+    return { queues: r ? [{ queueType: "RANKED_SOLO_5x5", tier: r[0], division: r[1], leaguePoints: r[2], wins: 50, losses: 0 }] : [{ queueType: "RANKED_SOLO_5x5", tier: "NONE", division: "NA" }] };
+  }
+  mm = path.match(/^\/lol-match-history\/v1\/products\/lol\/(pl-[^/]+|me-[^/]+)\/matches$/);
+  if (mm) return otherList(mm[1]);
   if (path === "/lol-match-history/v1/products/lol/current-summoner/matches") {
     const q = new URL(url, location.origin).searchParams;
     // samepage=1 reproduces the real client answering every page with page one.
@@ -173,6 +208,16 @@ const historyRoute = (path, url) => {
   if (m) return fx.timelines.get(+m[1]) || null;
   return undefined;
 };
+if (scene === "game" || params.get("queue")) {
+  routes["/lol-gameflow/v1/session"] = {
+    gameData: {
+      gameId: 777,
+      queue: { id: Number(params.get("queue") || 420) },
+      teamOne: scene === "game" ? GAME_PLAYERS.filter((p) => p[4] === "one").map(([puuid, championId, pos, party]) => ({ puuid: puuid === "me" ? fx.me.puuid : puuid, championId, selectedPosition: pos, teamParticipantId: party, gameName: puuid === "me" ? "You" : "Player " + championId, tagLine: "EUW" })) : [],
+      teamTwo: scene === "game" ? GAME_PLAYERS.filter((p) => p[4] === "two").map(([puuid, championId, pos, party]) => ({ puuid, championId, selectedPosition: pos, teamParticipantId: party, gameName: "Player " + championId, tagLine: "EUW" })) : [],
+    },
+  };
+}
 window.__requests = [];
 window.__LUMEN_PACE = 0;
 const realFetch = window.fetch.bind(window);
@@ -283,7 +328,7 @@ if (params.get("history") !== "0") await window.Lumen.syncHistory({ reason: "har
 routes["/lol-gameflow/v1/gameflow-phase"] = phase;
 socket.emit("/lol-gameflow/v1/gameflow-phase", phase);
 if (scene === "champselect") {
-  socket.emit("/lol-champ-select/v1/session", session(222004));
+  socket.emit("/lol-champ-select/v1/session", withPuuids(session(222004)));
 } else if (scene === "film") {
   window.Lumen.open({ view: "film" });
   const click = (sel) => document.querySelector(sel) && document.querySelector(sel).click();
@@ -302,7 +347,7 @@ if (scene === "champselect") {
   const latest = window.Lumen.history.records[0];
   routes["/lol-end-of-game/v1/eog-stats-block"] = { gameId: latest.id };
   await window.Lumen._postgame.onEndOfGame();
-} else if (scene !== "home" && scene !== "modes") {
+} else if (scene !== "home" && scene !== "modes" && scene !== "game") {
   const opts = { vault: {}, wishlist: { view: "wishlist" }, sales: { view: "sales" }, detail: { championId: 222, skinId: Number(params.get("skin") || 222060) }, ahri: { championId: 103 } }[scene] || {};
   window.Lumen.open(opts);
   if (params.get("settings") === "1") document.querySelector(".lu-top .lu-iconbtn").click();

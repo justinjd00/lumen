@@ -461,6 +461,8 @@ function settingsPanel() {
     h("h3", { class: "lu-settings-title" }, t("Insights")),
     row("csCards", t("Champ select cards"), t("Your matchup record and picks for the draft.")),
     row("filmAuto", t("Open Film Room after games"), t("Otherwise Lumen offers it with a button.")),
+    row("playerAnalysis", t("Game analysis"), t("Rank and recent form of every player once the game loads. In normal champ select only teammates the client shows by name; never in ranked champ select.")),
+    s.playerAnalysis ? row("playerAnalysisAuto", t("Open it when a game starts"), t("Otherwise open it from Lumen’s command bar or the champ select panel.")) : null,
     row("tiltGuard", "Tilt Guard", t("A short break before the next queue after a losing streak. Solo queue only; in a party it just tells you.")),
     s.tiltGuard
       ? h(

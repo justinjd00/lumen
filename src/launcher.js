@@ -5,6 +5,7 @@ import { data, onData } from "./data.js";
 import { h, svg, fmt, timeLeft, rescueClicks } from "./dom.js";
 import { icons } from "./icons.js";
 import { findRoot } from "./csroot.js";
+import { openPlayers } from "./insights/lobby.js";
 import { getSettings, subscribe, wishIds, unseenSaleKeys, markSalesSeen } from "./store.js";
 import { openVault, toggleVault } from "./vault.js";
 
@@ -112,6 +113,7 @@ export function initLauncher() {
     try {
       window.CommandBar.addAction({ name: t("Lumen: open Vault"), legend: "Ctrl+Shift+L", tags: ["lumen", "skins", "wishlist"], group: "Lumen", perform: () => openVault() });
       window.CommandBar.addAction({ name: t("Lumen: wishlist"), tags: ["lumen", "wishlist"], group: "Lumen", perform: () => openVault({ view: "wishlist" }) });
+      window.CommandBar.addAction({ name: t("Lumen: game analysis"), tags: ["lumen", "players", "premade"], group: "Lumen", perform: () => openPlayers() || (window.Toast && window.Toast.success(t("The game analysis appears in normal champ select and when a game starts."))) });
       window.CommandBar.addAction({ name: t("Lumen: deals"), tags: ["lumen", "sale"], group: "Lumen", perform: () => openVault({ view: "sales" }) });
     } catch {
       /* older Pengu builds have a different CommandBar shape */

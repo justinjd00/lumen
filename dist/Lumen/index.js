@@ -1345,6 +1345,103 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-ms-packed > .game-type-card { margin-right: 36px !important; }
 .parties-game-type-card-category-div .lu-ms-chip { top: 50%; right: 6px; margin-top: -12px; }
 @keyframes lu-chip-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+
+/* ---------------- game analysis ---------------- */
+
+.lu-cs-team {
+  text-transform: uppercase;
+  height: 18px;
+  padding: 0 7px;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--lu-gold-2);
+  background: none;
+  border: 1px solid var(--lu-gold-5);
+  cursor: pointer;
+}
+.lu-cs-team:hover { color: var(--lu-gold-1); border-color: var(--lu-gold-3); }
+
+#lu-players {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483001;
+  display: grid;
+  place-items: center;
+  font-family: var(--lu-body);
+  color: var(--lu-gold-1);
+  background: rgba(1, 10, 19, 0.78);
+  backdrop-filter: blur(6px) saturate(0.7);
+  animation: lu-vault-in 240ms var(--lu-ease) both;
+}
+.lu-pl-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(1180px, calc(100% - 40px));
+  max-height: calc(100% - 40px);
+  background: linear-gradient(180deg, #0a1428, var(--lu-ground) 70%);
+  border: 1px solid var(--lu-gold-5);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+}
+.lu-pl-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px 12px 22px;
+  border-bottom: 1px solid rgba(120, 90, 40, 0.5);
+}
+.lu-pl-head > .lu-mark { width: 22px; height: 22px; color: var(--lu-accent); }
+.lu-pl-head > div { flex: 1; }
+.lu-pl-head h2 { margin: 0; font-family: var(--lu-display); font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; }
+.lu-pl-meta { margin: 2px 0 0; font-size: 12px; color: var(--lu-grey-1); }
+.lu-pl-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-height: 0; overflow-y: auto; }
+.lu-pl-team { padding: 14px 18px 18px; }
+.lu-pl-team + .lu-pl-team { border-left: 1px solid rgba(120, 90, 40, 0.35); }
+.lu-pl-team h3 { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.lu-pl-team.is-ally h3 { color: var(--lu-win); }
+.lu-pl-team.is-enemy h3 { color: var(--lu-lose); }
+.lu-pl-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.lu-pl-note { align-self: center; padding: 24px; font-size: 13px; color: var(--lu-grey-1); }
+
+.lu-pl-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 104px 232px;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 3px;
+  align-items: center;
+  padding: 8px 10px 8px 12px;
+  background: linear-gradient(90deg, rgba(30, 35, 40, 0.55), rgba(30, 35, 40, 0.15));
+  border: 1px solid rgba(70, 55, 20, 0.45);
+  animation: lu-row-in 380ms var(--lu-ease) both;
+}
+.lu-pl-row.is-me { border-color: var(--lu-gold-4); background: linear-gradient(90deg, rgba(200, 170, 110, 0.12), rgba(30, 35, 40, 0.15)); }
+.lu-pl-row.is-grouped::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 3px; background: var(--lu-group); box-shadow: 0 0 8px var(--lu-group); }
+.lu-pl-row.is-loading { opacity: 0.6; }
+.lu-pl-champ { grid-row: 1 / span 2; width: 46px; height: 46px; border: 1px solid var(--lu-gold-4); }
+.lu-pl-who { grid-column: 2; min-width: 0; }
+.lu-pl-who b { display: block; overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+.lu-pl-who b small { margin-left: 3px; font-size: 11px; font-weight: 400; color: var(--lu-grey-2); }
+.lu-pl-sub { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--lu-grey-1); }
+.lu-pl-group { padding: 0 5px; font-size: 10px; font-style: normal; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lu-ground); background: var(--lu-group); }
+.lu-pl-rank { grid-column: 3; grid-row: 1 / span 2; display: grid; font-family: var(--lu-display); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.lu-pl-rank small { font-family: var(--lu-body); font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--lu-grey-1); }
+.lu-pl-rank.is-none { color: var(--lu-grey-2); }
+.tier-iron { color: #8c7f78; } .tier-bronze { color: #b2734b; } .tier-silver { color: #a9b4be; } .tier-gold { color: #e0b75a; }
+.tier-platinum { color: #3fb8a9; } .tier-emerald { color: #2ec27e; } .tier-diamond { color: #6d8bf2; } .tier-master { color: #c36cf0; }
+.tier-grandmaster { color: #ef5a5a; } .tier-challenger { color: #f4c874; }
+.lu-pl-form { grid-column: 4; grid-row: 1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.lu-pl-form.is-empty { grid-row: 1 / span 2; font-size: 11px; color: var(--lu-grey-2); }
+.lu-pips-10 i { width: 5px; }
+.lu-pl-wr { display: grid; justify-items: end; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lu-pl-wr small { font-size: 10px; font-weight: 400; color: var(--lu-grey-1); }
+.lu-pl-facts { grid-column: 4; grid-row: 2; display: flex; justify-content: flex-end; gap: 10px; overflow: hidden; font-size: 11px; color: var(--lu-grey-1); white-space: nowrap; }
+.lu-pl-facts b { color: var(--lu-gold-1); }
+.is-hot { color: var(--lu-win) !important; }
+.is-cold { color: var(--lu-lose) !important; }
+.lu-pl-facts .is-hot, .lu-pl-facts .is-cold { font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { #lu-players, .lu-pl-row { animation: none; } }
 `;
 
 // src/lcu.js
@@ -1660,7 +1757,39 @@ var DE = {
   "Mode selector": "Modusauswahl",
   "{n} items hidden. Customize them in the mode selector.": "{n} Eintr\xE4ge ausgeblendet. Anpassen direkt in der Modusauswahl.",
   "Nothing hidden. Use \u201CCustomize\u201D in the mode selector.": "Nichts ausgeblendet. Nutze \u201EAnpassen\u201C in der Modusauswahl.",
-  "Show all": "Alles zeigen"
+  "Show all": "Alles zeigen",
+  // game analysis
+  "Game analysis": "Spielanalyse",
+  "Your team": "Dein Team",
+  "Enemy team": "Gegnerteam",
+  "Reading players\u2026": "Lese Spieler\u2026",
+  "1 premade group": "1 Premade-Gruppe",
+  "{n} premade groups": "{n} Premade-Gruppen",
+  "No premades found": "Keine Premades gefunden",
+  "Last 20 games per player": "Letzte 20 Spiele pro Spieler",
+  "Close": "Schlie\xDFen",
+  "Unranked": "Ohne Rang",
+  "Player": "Spieler",
+  "Premade {n}": "Premade {n}",
+  "{w} of {g}": "{w} von {g}",
+  "{n} wins in a row": "{n} Siege in Folge",
+  "Enemy names stay hidden until the game loads. Lumen shows them then.": "Gegnernamen bleiben bis zum Ladebildschirm verborgen. Dann zeigt Lumen sie.",
+  "Rank and recent form of every player once the game loads. In normal champ select only teammates the client shows by name; never in ranked champ select.": "Rang und Form aller Spieler, sobald das Spiel l\xE4dt. In normaler Champion-Auswahl nur Mitspieler, deren Namen der Client zeigt; nie in Ranglisten-Auswahl.",
+  "Open it when a game starts": "Beim Spielstart \xF6ffnen",
+  "Otherwise open it from Lumen\u2019s command bar or the champ select panel.": "Sonst \xFCber Lumens Befehlsleiste oder das Panel in der Champion-Auswahl \xF6ffnen.",
+  "Team": "Team",
+  "Lumen: game analysis": "Lumen: Spielanalyse",
+  "The game analysis appears in normal champ select and when a game starts.": "Die Spielanalyse erscheint in normaler Champion-Auswahl und beim Spielstart.",
+  "Iron": "Eisen",
+  "Bronze": "Bronze",
+  "Silver": "Silber",
+  "Gold": "Gold",
+  "Platinum": "Platin",
+  "Emerald": "Smaragd",
+  "Diamond": "Diamant",
+  "Master": "Meister",
+  "Grandmaster": "Gro\xDFmeister",
+  "Challenger": "Herausforderer"
 };
 var WORDS_DE = { two: "zwei", three: "drei", four: "vier", five: "f\xFCnf" };
 function setLang(l) {
@@ -1806,8 +1935,8 @@ function build(stat, acc) {
   for (const raw of Object.values(stat.skins)) {
     if (!raw || raw.skinClassification !== "kChampion") continue;
     const championId = Math.floor(raw.id / 1e3);
-    const champ3 = champions.get(championId);
-    if (!champ3) continue;
+    const champ4 = champions.get(championId);
+    if (!champ4) continue;
     const item = catalogById.get(raw.id);
     const owned = raw.isBase ? true : acc.ownedFallback ? acc.ownedFallback.has(raw.id) : Boolean(item && item.owned);
     const lineId = raw.skinLines && raw.skinLines[0] ? raw.skinLines[0].id : null;
@@ -1817,7 +1946,7 @@ function build(stat, acc) {
     const skin = {
       id: raw.id,
       championId,
-      champion: champ3.name,
+      champion: champ4.name,
       name: raw.name,
       isBase: Boolean(raw.isBase),
       rarity: RARITY[raw.rarity] ? t(RARITY[raw.rarity]) : null,
@@ -1839,7 +1968,7 @@ function build(stat, acc) {
       permanentInLoot: !owned && permanentById.has(raw.id)
     };
     skin.bestCost = bestCost(skin);
-    champ3.skins.push(skin);
+    champ4.skins.push(skin);
     skinById.set(skin.id, skin);
   }
   const list = [...champions.values()].filter((c) => c.skins.some((s2) => s2.isBase));
@@ -2131,6 +2260,10 @@ var DEFAULT_SETTINGS = {
   tiltMinutes: 5,
   csCards: true,
   // Matchup Memory and Smart Pick in champ select
+  playerAnalysis: true,
+  // game analysis: all players at game start, visible teammates in normal champ select
+  playerAnalysisAuto: true,
+  // open the game analysis by itself when a game starts
   historyWindow: 50
 };
 var loadKey = (key, fallback) => backend.get(key, fallback);
@@ -2215,7 +2348,7 @@ function makeBar(col, root) {
   });
   let drag = null;
   bar.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.target.closest(".lu-cs-fold")) return;
+    if (e.button !== 0 || e.target.closest(".lu-cs-fold, .lu-cs-team")) return;
     const r = root.getBoundingClientRect();
     const c = col.getBoundingClientRect();
     drag = { dx: e.clientX - c.left, dy: e.clientY - c.top, r, w: c.width, x0: e.clientX, y0: e.clientY, moved: false };
@@ -2244,7 +2377,7 @@ function makeBar(col, root) {
   bar.addEventListener("pointerup", end);
   bar.addEventListener("pointercancel", end);
   bar.addEventListener("dblclick", (e) => {
-    if (e.target.closest(".lu-cs-fold")) return;
+    if (e.target.closest(".lu-cs-fold, .lu-cs-team")) return;
     saveKey(KEY_POS, null);
     applyPosition(col, root);
   });
@@ -2519,9 +2652,9 @@ function onSession(session, event) {
   if (!me2) return;
   if (!st.inSession && !data.ready) load();
   st.inSession = true;
-  const champ3 = me2.championId || me2.championPickIntent || 0;
-  if (champ3 !== st.championId) st.carouselName = "";
-  st.championId = champ3;
+  const champ4 = me2.championId || me2.championPickIntent || 0;
+  if (champ4 !== st.championId) st.carouselName = "";
+  st.championId = champ4;
   st.sessionSkinId = me2.selectedSkinId || 0;
   watchDom();
   render();
@@ -3002,8 +3135,8 @@ function minuteSpan(times) {
   const b = Math.ceil(quantile(m, 0.9));
   return a === b ? t("around minute {a}", { a }) : t("between {a} and {b} minutes", { a, b });
 }
-function deathPatterns(records, { champ: champ3 } = {}) {
-  const recs = champ3 ? records.filter((r) => r.champ === champ3) : records;
+function deathPatterns(records, { champ: champ4 } = {}) {
+  const recs = champ4 ? records.filter((r) => r.champ === champ4) : records;
   const deaths = recs.flatMap((r) => r.deaths.map((d) => ({ ...d, side: r.side })));
   const points = deaths.map((d) => ({ ...toMap(d.x, d.y), w: 1 }));
   const total = deaths.length;
@@ -3041,14 +3174,14 @@ function deathPatterns(records, { champ: champ3 } = {}) {
 }
 var kdaScore = (r) => (r.kda[0] + r.kda[2]) / Math.max(1, r.kda[1]);
 var goldAt = (r, m) => r.min[m] ? r.min[m].g : -Infinity;
-function bestGame(records, champ3, excludeId) {
-  const wins = records.filter((r) => r.champ === champ3 && r.win && r.id !== excludeId);
+function bestGame(records, champ4, excludeId) {
+  const wins = records.filter((r) => r.champ === champ4 && r.win && r.id !== excludeId);
   if (!wins.length) return null;
   return wins.sort((a, b) => goldAt(b, 15) - goldAt(a, 15) || kdaScore(b) - kdaScore(a))[0];
 }
 var hasFullRunes = (r) => Boolean(r && r.runes && r.runes.primary && r.runes.sub && r.runes.perks && r.runes.perks.length === 6 && r.runes.perks.every(Boolean));
-function bestRuneGame(records, champ3) {
-  return bestGame(records.filter(hasFullRunes), champ3);
+function bestRuneGame(records, champ4) {
+  return bestGame(records.filter(hasFullRunes), champ4);
 }
 var clock = (m) => `${m}:00`;
 function ghostDiff(rec, ghost) {
@@ -3065,8 +3198,8 @@ function ghostDiff(rec, ghost) {
   else headline = t("At {clock} you were {n} CS ahead of your best game.", { clock: clock(worst.m), n: worst.cs });
   return { perMin, headline };
 }
-function matchup(records, champ3, enemyChamps) {
-  const mineRecs = records.filter((r) => r.champ === champ3);
+function matchup(records, champ4, enemyChamps) {
+  const mineRecs = records.filter((r) => r.champ === champ4);
   const mine = { games: mineRecs.length, wins: mineRecs.filter((r) => r.win).length };
   const vs = [];
   for (const e of enemyChamps || []) {
@@ -3143,19 +3276,19 @@ function smartPick(records, ctx, facts2) {
     });
     if (inRole.length) cands = inRole;
   }
-  const out = cands.map(([champ3, p]) => {
+  const out = cands.map(([champ4, p]) => {
     let score = (p.wins + 2) / (p.games + 4);
     const reasons = [t(p.wins === 1 ? "{w} win in {g} games." : "{w} wins in {g} games.", { w: p.wins, g: p.games })];
     let vsDelta = 0;
     for (const e of ctx.enemies || []) {
-      const g = records.filter((r) => r.champ === champ3 && r.enemies.includes(e));
+      const g = records.filter((r) => r.champ === champ4 && r.enemies.includes(e));
       if (g.length < MIN_MATCHUP) continue;
       const w = g.filter((r) => r.win).length;
       vsDelta += w - (g.length - w);
       if (w / g.length >= 0.6) reasons.push(t("You won {w} of {g} against {enemy}.", { w, g: g.length, enemy: `{champ:${e}}` }));
     }
     score += Math.max(-0.15, Math.min(0.15, 0.05 * vsDelta));
-    const f = facts2.get(champ3);
+    const f = facts2.get(champ4);
     if (f && teamKnown) {
       if (f.damage === "kMagic" && !hasMagic) {
         score += 0.08;
@@ -3169,7 +3302,7 @@ function smartPick(records, ctx, facts2) {
         reasons.push(t("Your team has no frontline yet."));
       }
     }
-    return { champ: champ3, score, reasons, w: p.wins, g: p.games };
+    return { champ: champ4, score, reasons, w: p.wins, g: p.games };
   });
   return out.sort((a, b) => b.score - a.score).slice(0, 3);
 }
@@ -3929,6 +4062,8 @@ function settingsPanel() {
     h("h3", { class: "lu-settings-title" }, t("Insights")),
     row("csCards", t("Champ select cards"), t("Your matchup record and picks for the draft.")),
     row("filmAuto", t("Open Film Room after games"), t("Otherwise Lumen offers it with a button.")),
+    row("playerAnalysis", t("Game analysis"), t("Rank and recent form of every player once the game loads. In normal champ select only teammates the client shows by name; never in ranked champ select.")),
+    s2.playerAnalysis ? row("playerAnalysisAuto", t("Open it when a game starts"), t("Otherwise open it from Lumen\u2019s command bar or the champ select panel.")) : null,
     row("tiltGuard", "Tilt Guard", t("A short break before the next queue after a losing streak. Solo queue only; in a party it just tells you.")),
     s2.tiltGuard ? h(
       "div",
@@ -4091,6 +4226,283 @@ function initVault() {
   subscribe(render2);
 }
 
+// src/insights/players.js
+var RANK_ORDER = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"];
+var APEX = /* @__PURE__ */ new Set(["MASTER", "GRANDMASTER", "CHALLENGER"]);
+function rankOf(ranked) {
+  const queues = (ranked && Array.isArray(ranked.queues) ? ranked.queues : []).filter((q2) => q2 && RANK_ORDER.includes(q2.tier));
+  const q = queues.find((x) => x.queueType === "RANKED_SOLO_5x5") || queues.find((x) => x.queueType === "RANKED_FLEX_SR");
+  if (!q) return null;
+  return {
+    queue: q.queueType === "RANKED_SOLO_5x5" ? "solo" : "flex",
+    tier: q.tier,
+    division: APEX.has(q.tier) ? "" : q.division && q.division !== "NA" ? q.division : "",
+    lp: typeof q.leaguePoints === "number" ? q.leaguePoints : 0,
+    order: RANK_ORDER.indexOf(q.tier)
+  };
+}
+var ROLE = { TOP: "top", JUNGLE: "jungle", MIDDLE: "mid", MID: "mid", BOTTOM: "bot", UTILITY: "support", SUPPORT: "support" };
+function roleOfGame(p) {
+  const tl = p.timeline || {};
+  if (tl.lane === "BOTTOM" && (tl.role === "DUO_SUPPORT" || tl.role === "SUPPORT")) return "support";
+  return ROLE[tl.lane] || null;
+}
+function playerStats(list, champId) {
+  const games = (list && list.games && Array.isArray(list.games.games) ? list.games.games : []).filter((g) => g && Array.isArray(g.participants) && g.participants[0] && g.participants[0].stats).sort((a2, b) => (b.gameCreation || 0) - (a2.gameCreation || 0));
+  if (!games.length) return { games: 0, wins: 0, kda: null, champ: { games: 0, wins: 0 }, role: null, streak: 0, results: [], ids: [] };
+  let k = 0, d = 0, a = 0, wins = 0;
+  const champ4 = { games: 0, wins: 0 };
+  const roles = /* @__PURE__ */ new Map();
+  const results = [];
+  for (const g of games) {
+    const p = g.participants[0];
+    const s2 = p.stats;
+    const won = Boolean(s2.win);
+    results.push(won);
+    if (won) wins++;
+    k += s2.kills || 0;
+    d += s2.deaths || 0;
+    a += s2.assists || 0;
+    if (champId && p.championId === champId) {
+      champ4.games++;
+      if (won) champ4.wins++;
+    }
+    const r = roleOfGame(p);
+    if (r) roles.set(r, (roles.get(r) || 0) + 1);
+  }
+  let streak = 0;
+  for (const r of results) {
+    if (streak === 0) streak = r ? 1 : -1;
+    else if (streak > 0 === r) streak += r ? 1 : -1;
+    else break;
+  }
+  const role = [...roles.entries()].sort((x, y) => y[1] - x[1])[0];
+  return {
+    games: games.length,
+    wins,
+    kda: Math.round((k + a) / Math.max(1, d) * 100) / 100,
+    champ: champ4,
+    role: role && role[1] >= Math.max(3, games.length * 0.4) ? role[0] : null,
+    streak,
+    results,
+    ids: games.map((g) => g.gameId).filter(Boolean)
+  };
+}
+function premades(players, sharedTeams = /* @__PURE__ */ new Map()) {
+  const parent = new Map(players.map((p) => [p.puuid, p.puuid]));
+  const find = (x) => parent.get(x) === x ? x : (parent.set(x, find(parent.get(x))), parent.get(x));
+  const join = (x, y) => parent.set(find(x), find(y));
+  const byParty = /* @__PURE__ */ new Map();
+  for (const p of players) {
+    if (p.partyId) {
+      if (byParty.has(p.partyId)) join(p.puuid, byParty.get(p.partyId));
+      else byParty.set(p.partyId, p.puuid);
+    }
+  }
+  for (let i = 0; i < players.length; i++) {
+    for (let j = i + 1; j < players.length; j++) {
+      const a = players[i], b = players[j];
+      if (!a.games || !b.games) continue;
+      const together = (a.games || []).filter((g) => (b.games || []).includes(g) && sharedTeams.get(`${g}:${a.puuid}`) === sharedTeams.get(`${g}:${b.puuid}`)).length;
+      if (together >= 2) join(a.puuid, b.puuid);
+    }
+  }
+  const groups = /* @__PURE__ */ new Map();
+  for (const p of players) {
+    const r = find(p.puuid);
+    if (!groups.has(r)) groups.set(r, []);
+    groups.get(r).push(p.puuid);
+  }
+  return [...groups.values()].filter((g) => g.length > 1);
+}
+
+// src/insights/lobby.js
+var HIDDEN_NAME_QUEUES = /* @__PURE__ */ new Set([420, 440, 4310, 4320, 700, 720, 740, 741]);
+var GROUP_COLORS = ["#c8aa6e", "#0acbe6", "#b46cff", "#e8a15a"];
+var PACE = () => typeof window.__LUMEN_PACE === "number" ? window.__LUMEN_PACE : 120;
+var sleep2 = (ms2) => new Promise((r) => setTimeout(r, ms2));
+var lb = { el: null, key: "", players: [], groups: [], queue: 0, context: "", loading: false, me: "" };
+var cache2 = /* @__PURE__ */ new Map();
+var changeListeners = /* @__PURE__ */ new Set();
+var onPlayersChange = (fn) => (changeListeners.add(fn), () => changeListeners.delete(fn));
+var CACHE_MS = 20 * 6e4;
+var champ2 = (id) => data.championById.get(id) || null;
+var champName2 = (id) => champ2(id) ? champ2(id).name : "";
+var champIcon2 = (id) => champ2(id) ? champ2(id).icon : `/lol-game-data/assets/v1/champion-icons/${id || -1}.png`;
+async function analyse(players) {
+  const shared = /* @__PURE__ */ new Map();
+  for (const p of players) {
+    if (lb.players !== players) return;
+    p.loading = true;
+    render3();
+    const hit = cache2.get(p.puuid);
+    const fresh = hit && Date.now() - hit.at < CACHE_MS;
+    const [ranked, list] = fresh ? [hit.ranked, hit.list] : await Promise.all([
+      get(`/lol-ranked/v1/ranked-stats/${p.puuid}`, null),
+      get(`/lol-match-history/v1/products/lol/${p.puuid}/matches?begIndex=0&endIndex=19`, null)
+    ]);
+    if (!fresh && (ranked || list)) cache2.set(p.puuid, { ranked, list, at: Date.now() });
+    p.rank = rankOf(ranked);
+    p.stats = playerStats(list, p.champ);
+    p.games = p.stats.ids;
+    for (const g of list && list.games && list.games.games || []) {
+      const me2 = g.participants && g.participants[0];
+      if (me2) shared.set(`${g.gameId}:${p.puuid}`, me2.teamId);
+    }
+    p.loading = false;
+    p.done = true;
+    render3();
+    if (!fresh) await sleep2(PACE());
+  }
+  lb.groups = [...premades(players.filter((p) => p.team === "one"), shared), ...premades(players.filter((p) => p.team === "two"), shared)];
+  render3();
+}
+function fromGameflow(session) {
+  const gd = session && session.gameData || {};
+  const toPlayer = (team2) => (p) => p && p.puuid ? { puuid: p.puuid, name: p.gameName || p.summonerName || "", tag: p.tagLine || "", champ: p.championId || 0, position: (p.selectedPosition || "").toLowerCase(), partyId: p.teamParticipantId || 0, team: team2 } : null;
+  const one = (gd.teamOne || []).map(toPlayer("one")).filter(Boolean);
+  const two = (gd.teamTwo || []).map(toPlayer("two")).filter(Boolean);
+  const mineInTwo = two.some((p) => p.puuid === lb.me);
+  return { key: `game:${gd.gameId || ""}`, queue: gd.queue && gd.queue.id || 0, players: mineInTwo ? [...two.map((p) => ({ ...p, team: "one" })), ...one.map((p) => ({ ...p, team: "two" }))] : [...one, ...two] };
+}
+function fromChampSelect(session, queue) {
+  if (HIDDEN_NAME_QUEUES.has(queue)) return null;
+  const players = (session.myTeam || []).filter((p) => p.puuid && p.nameVisibilityType !== "HIDDEN").map((p) => ({ puuid: p.puuid, name: p.gameName || "", tag: p.tagLine || "", champ: p.championId || p.championPickIntent || 0, position: (p.assignedPosition || "").toLowerCase(), partyId: 0, team: "one" }));
+  return players.length ? { key: `cs:${session.gameId || ""}`, queue, players } : null;
+}
+async function start(next, context) {
+  if (!next || !next.players.length) return;
+  if (lb.key === next.key) return;
+  lb.key = next.key;
+  lb.queue = next.queue;
+  lb.context = context;
+  lb.players = next.players;
+  lb.groups = [];
+  changeListeners.forEach((fn) => fn());
+  analyse(next.players).catch((e) => log("players: " + e));
+}
+var POS = { top: "Top", jungle: "Jungle", middle: "Mid", mid: "Mid", bottom: "Bot", bot: "Bot", utility: "Support", support: "Support" };
+var tierWord = (tier) => t(tier.charAt(0) + tier.slice(1).toLowerCase());
+function pips(results) {
+  return h("span", { class: "lu-pips lu-pips-10" }, results.slice(0, 10).reverse().map((w) => h("i", { class: w ? "is-w" : "" })));
+}
+function groupOf(puuid) {
+  const i = lb.groups.findIndex((g) => g.includes(puuid));
+  return i < 0 ? null : { i, color: GROUP_COLORS[i % GROUP_COLORS.length] };
+}
+function playerRow(p) {
+  const grp = groupOf(p.puuid);
+  const s2 = p.stats;
+  const rank = p.rank ? h("span", { class: `lu-pl-rank tier-${p.rank.tier.toLowerCase()}` }, `${tierWord(p.rank.tier)}${p.rank.division ? " " + p.rank.division : ""}`, h("small", null, `${p.rank.lp} LP${p.rank.queue === "flex" ? " \xB7 Flex" : ""}`)) : p.done ? h("span", { class: "lu-pl-rank is-none" }, t("Unranked")) : null;
+  const role = s2 && s2.role ? s2.role : p.position;
+  const row = h(
+    "li",
+    { class: "lu-pl-row" + (p.puuid === lb.me ? " is-me" : "") + (p.loading ? " is-loading" : "") + (grp ? " is-grouped" : "") },
+    h("img", { class: "lu-pl-champ", src: champIcon2(p.champ), alt: "" }),
+    h(
+      "div",
+      { class: "lu-pl-who" },
+      h("b", null, p.name || t("Player"), p.tag ? h("small", null, `#${p.tag}`) : null),
+      h("span", { class: "lu-pl-sub" }, [POS[role] || "", champName2(p.champ)].filter(Boolean).join(" \xB7 "), grp ? h("em", { class: "lu-pl-group" }, t("Premade {n}", { n: String.fromCharCode(65 + grp.i) })) : null)
+    ),
+    rank,
+    s2 && s2.games ? h(
+      "div",
+      { class: "lu-pl-form" },
+      pips(s2.results),
+      h("span", { class: "lu-pl-wr" + (s2.wins / s2.games >= 0.55 ? " is-hot" : s2.wins / s2.games <= 0.42 ? " is-cold" : "") }, `${Math.round(s2.wins / s2.games * 100)}%`, h("small", null, `${s2.wins}/${s2.games}`))
+    ) : h("div", { class: "lu-pl-form is-empty" }, p.done ? t("No recent games") : ""),
+    s2 && s2.games ? h(
+      "div",
+      { class: "lu-pl-facts" },
+      h("span", null, h("b", null, s2.kda.toFixed(1)), " KDA"),
+      p.champ ? h("span", null, h("b", null, `${s2.champ.wins}/${s2.champ.games}`), ` ${champName2(p.champ)}`) : null,
+      Math.abs(s2.streak) >= 3 ? h("span", { class: s2.streak > 0 ? "is-hot" : "is-cold" }, t(s2.streak > 0 ? "{n} wins in a row" : "{n} losses in a row", { n: Math.abs(s2.streak) })) : null
+    ) : null
+  );
+  if (grp) row.style.setProperty("--lu-group", grp.color);
+  return row;
+}
+function team(label, cls, list) {
+  return h("section", { class: `lu-pl-team ${cls}` }, h("h3", null, label), h("ol", { class: "lu-pl-list" }, list.map(playerRow)));
+}
+function render3() {
+  if (!lb.el) return;
+  const mine = lb.players.filter((p) => p.team === "one");
+  const theirs = lb.players.filter((p) => p.team === "two");
+  const busy = lb.players.some((p) => !p.done);
+  fill(
+    lb.el.querySelector(".lu-pl-body"),
+    team(t("Your team"), "is-ally", mine),
+    theirs.length ? team(t("Enemy team"), "is-enemy", theirs) : h("p", { class: "lu-pl-note" }, t("Enemy names stay hidden until the game loads. Lumen shows them then."))
+  );
+  fill(
+    lb.el.querySelector(".lu-pl-meta"),
+    busy ? t("Reading players\u2026") : lb.groups.length ? t(lb.groups.length === 1 ? "1 premade group" : "{n} premade groups", { n: lb.groups.length }) : t("No premades found"),
+    " \xB7 ",
+    t("Last 20 games per player")
+  );
+}
+function openPlayers() {
+  if (!lb.players.length) return false;
+  if (!lb.el) {
+    lb.el = h(
+      "div",
+      { id: "lu-players", role: "dialog", "aria-modal": "true", "aria-label": t("Game analysis") },
+      h(
+        "div",
+        { class: "lu-pl-panel" },
+        h(
+          "header",
+          { class: "lu-pl-head" },
+          svg(icons.mark),
+          h("div", null, h("h2", null, t("Game analysis")), h("p", { class: "lu-pl-meta" })),
+          h("button", { class: "lu-iconbtn", "aria-label": t("Close"), onclick: closePlayers }, svg(icons.close))
+        ),
+        h("div", { class: "lu-pl-body" })
+      )
+    );
+    lb.el.addEventListener("click", (e) => e.target === lb.el && closePlayers());
+    document.body.append(lb.el);
+    window.addEventListener("keydown", onKey2, true);
+    const close2 = lb.el.querySelector(".lu-pl-head .lu-iconbtn");
+    if (close2) close2.focus();
+  }
+  render3();
+  return true;
+}
+function onKey2(e) {
+  if (e.key !== "Escape" || !lb.el) return;
+  e.stopPropagation();
+  closePlayers();
+}
+function closePlayers() {
+  if (lb.el) lb.el.remove();
+  lb.el = null;
+  window.removeEventListener("keydown", onKey2, true);
+}
+var hasPlayers = () => lb.players.length > 0;
+function initPlayers() {
+  get("/lol-summoner/v1/current-summoner", null).then((s2) => lb.me = s2 && s2.puuid || "");
+  observe("/lol-gameflow/v1/gameflow-phase", async (phase2) => {
+    if (phase2 !== "InProgress" && phase2 !== "GameStart") return;
+    if (getSettings().playerAnalysis === false) return;
+    const next = fromGameflow(await get("/lol-gameflow/v1/session", null));
+    if (next.players.length < 2) return;
+    await start(next, "game");
+    if (getSettings().playerAnalysisAuto !== false) openPlayers();
+  });
+  observe("/lol-champ-select/v1/session", async (session, event) => {
+    if (!session || event && event.eventType === "Delete") return;
+    if (getSettings().playerAnalysis === false) return;
+    const flow = await get("/lol-gameflow/v1/session", null);
+    const queue = flow && flow.gameData && flow.gameData.queue && flow.gameData.queue.id || 0;
+    const next = fromChampSelect(session, queue);
+    if (next && next.players.length > 1) start(next, "champselect");
+  });
+}
+var _players = lb;
+
 // src/launcher.js
 var BAR = ".alpha-version-panel";
 var ID = "lu-launcher";
@@ -4177,6 +4589,7 @@ function initLauncher() {
     try {
       window.CommandBar.addAction({ name: t("Lumen: open Vault"), legend: "Ctrl+Shift+L", tags: ["lumen", "skins", "wishlist"], group: "Lumen", perform: () => openVault2() });
       window.CommandBar.addAction({ name: t("Lumen: wishlist"), tags: ["lumen", "wishlist"], group: "Lumen", perform: () => openVault2({ view: "wishlist" }) });
+      window.CommandBar.addAction({ name: t("Lumen: game analysis"), tags: ["lumen", "players", "premade"], group: "Lumen", perform: () => openPlayers() || window.Toast && window.Toast.success(t("The game analysis appears in normal champ select and when a game starts.")) });
       window.CommandBar.addAction({ name: t("Lumen: deals"), tags: ["lumen", "sale"], group: "Lumen", perform: () => openVault2({ view: "sales" }) });
     } catch {
     }
@@ -4247,9 +4660,9 @@ var _postgame = { onEndOfGame, show };
 
 // src/insights/cscards.js
 var cs = { session: null, mu: null, pick: null, muOpen: true, muOpenPick: false, facts: /* @__PURE__ */ new Map(), factsFor: "", runesSet: "" };
-var champ2 = (id) => data.championById.get(id) || null;
-var name = (id) => champ2(id) ? champ2(id).name : "this champion";
-var icon = (id) => champ2(id) ? champ2(id).icon : `/lol-game-data/assets/v1/champion-icons/${id}.png`;
+var champ3 = (id) => data.championById.get(id) || null;
+var name = (id) => champ3(id) ? champ3(id).name : "this champion";
+var icon = (id) => champ3(id) ? champ3(id).icon : `/lol-game-data/assets/v1/champion-icons/${id}.png`;
 function me(session) {
   return (session.myTeam || []).find((p) => p.cellId === session.localPlayerCellId) || null;
 }
@@ -4275,7 +4688,7 @@ async function shardsFor(rec) {
   const ids = cur && Array.isArray(cur.selectedPerkIds) ? cur.selectedPerkIds.slice(6, 9) : [];
   return ids.length === 3 && ids.every(isShard) ? ids : DEFAULT_SHARDS;
 }
-async function applyRunes(rec, champName2) {
+async function applyRunes(rec, champName3) {
   const r = rec.runes;
   if (!r || !r.primary || !r.sub || !Array.isArray(r.perks) || r.perks.length !== 6 || r.perks.some((p) => !p)) {
     return { ok: false, reason: t("That game has no complete rune data.") };
@@ -4283,7 +4696,7 @@ async function applyRunes(rec, champName2) {
   const pages = await get("/lol-perks/v1/pages", null);
   if (!Array.isArray(pages)) return { ok: false, reason: t("The client did not return your rune pages. Try again in a moment.") };
   const shards = await shardsFor(rec);
-  const body2 = { name: `Lumen: ${champName2}`, primaryStyleId: r.primary, subStyleId: r.sub, selectedPerkIds: [...r.perks, ...shards], current: true };
+  const body2 = { name: `Lumen: ${champName3}`, primaryStyleId: r.primary, subStyleId: r.sub, selectedPerkIds: [...r.perks, ...shards], current: true };
   const mine = pages.find((p) => p.isDeletable && typeof p.name === "string" && p.name.startsWith("Lumen:"));
   if (mine) {
     const ok2 = await send("PUT", `/lol-perks/v1/pages/${mine.id}`, { ...mine, ...body2 });
@@ -4305,11 +4718,11 @@ function loadPerkArt() {
   perkArt.loading = Promise.all([get("/lol-game-data/assets/v1/perks.json", []), get("/lol-game-data/assets/v1/perkstyles.json", null)]).then(([perks, styles]) => {
     for (const p of perks || []) perkArt.perks.set(p.id, { name: p.name, icon: p.iconPath });
     for (const st2 of styles && styles.styles || []) perkArt.styles.set(st2.id, { name: st2.name, icon: st2.iconPath });
-    if (cs.session) render3();
+    if (cs.session) render4();
   });
   return perkArt.loading;
 }
-function pips(w, g) {
+function pips2(w, g) {
   const n = Math.min(g, 10);
   const won = Math.round(w / Math.max(g, 1) * n);
   return h("span", { class: "lu-pips", "aria-hidden": "true" }, Array.from({ length: n }, (_, i) => h("i", { class: i < won ? "is-w" : "" })));
@@ -4346,7 +4759,7 @@ function renderMatchup(col, session) {
       onclick: () => {
         if (picking) cs.muOpenPick = !cs.muOpenPick;
         else cs.muOpen = !cs.muOpen;
-        render3();
+        render4();
       }
     },
     h("span", { class: "lu-card-name" }, t("Your {champ}", { champ: name(champId) })),
@@ -4361,7 +4774,7 @@ function renderMatchup(col, session) {
       { class: "lu-mu-line" + (v.games < 5 || v.scope === "any" ? " is-thin" : ""), title: full + (notes.length ? ` (${notes.join(", ")})` : "") },
       h("img", { src: icon(v.champ), alt: "" }),
       h("b", { class: "lu-mu-name" }, name(v.champ)),
-      pips(v.wins, v.games),
+      pips2(v.wins, v.games),
       h("span", { class: "lu-mu-score" }, `${v.wins}/${v.games}`),
       v.killedBy >= 3 ? h("i", { class: "lu-mu-threat", title: notes.join(", ") }) : null
     );
@@ -4391,7 +4804,7 @@ function runesRow(best, champId) {
         btn.disabled = false;
         if (res.ok) cs.runesSet = `${champId}:${best.id}`;
         toast3(res.ok ? t("Runes from your best {champ} game are set.", { champ: name(champId) }) : res.reason, !res.ok);
-        render3();
+        render4();
       }
     },
     h("span", { class: "lu-runes-art" }, key ? h("img", { class: "lu-runes-key", src: key.icon, alt: "" }) : null, sub ? h("img", { class: "lu-runes-sub", src: sub.icon, alt: "" }) : null),
@@ -4448,7 +4861,7 @@ async function renderPick(col, session) {
               "span",
               { class: "lu-pick-text" },
               h("b", null, name(p.champ)),
-              pips(p.w, p.g),
+              pips2(p.w, p.g),
               h("span", { class: "lu-mu-score" }, `${p.w}/${p.g}`),
               p.reasons.length > 1 ? h("small", null, p.reasons.slice(1, 3).map(fillChampNames).join(" ")) : null
             )
@@ -4459,7 +4872,7 @@ async function renderPick(col, session) {
     h("p", { class: "lu-card-note lu-pick-note" }, t("Click to hover. Locking in stays your call."))
   );
 }
-function render3() {
+function render4() {
   const session = cs.session;
   if (!session || !getSettings().csCards) {
     if (cs.mu) cs.mu.remove();
@@ -4474,6 +4887,12 @@ function render3() {
   shell.classList.toggle("is-pick", picking);
   const label = shell.querySelector(".lu-cs-bar span");
   if (label) label.textContent = picking ? t("Lumen picks") : "Lumen";
+  const bar = shell.querySelector(".lu-cs-bar");
+  let teamBtn = bar && bar.querySelector(".lu-cs-team");
+  if (bar && hasPlayers() && !teamBtn) {
+    teamBtn = h("button", { class: "lu-cs-team", type: "button", title: t("Game analysis"), onclick: (e) => (e.stopPropagation(), openPlayers()) }, t("Team"));
+    bar.insertBefore(teamBtn, bar.querySelector(".lu-cs-fold"));
+  } else if (teamBtn && !hasPlayers()) teamBtn.remove();
   renderMatchup(col, session);
   renderPick(col, session);
 }
@@ -4481,17 +4900,18 @@ function initCsCards() {
   observe("/lol-champ-select/v1/session", (session, event) => {
     if (!session || event && event.eventType === "Delete") {
       cs.session = null;
-      render3();
+      render4();
       removeColumn();
       return;
     }
     cs.session = session;
-    render3();
+    render4();
   });
-  get("/lol-champ-select/v1/session", null).then((s2) => s2 && (cs.session = s2, render3()));
-  onHistory(() => cs.session && render3());
-  onData(() => cs.session && render3());
-  subscribe(() => cs.session && render3());
+  get("/lol-champ-select/v1/session", null).then((s2) => s2 && (cs.session = s2, render4()));
+  onHistory(() => cs.session && render4());
+  onData(() => cs.session && render4());
+  subscribe(() => cs.session && render4());
+  onPlayersChange(() => cs.session && render4());
 }
 
 // src/insights/tiltguard.js
@@ -4612,8 +5032,9 @@ async function load_() {
   initCsCards();
   initTiltGuard();
   initModeSelect();
+  initPlayers();
   setTimeout(load, 2500);
-  window.Lumen = { open: openVault2, reload: load, history, syncHistory, _postgame, _tilt, _modeSelect };
+  window.Lumen = { open: openVault2, reload: load, history, syncHistory, _postgame, _tilt, _modeSelect, players: openPlayers, _players };
   log("ready");
 }
 export {
