@@ -1339,7 +1339,10 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-ms-chip .lu-icon { width: 15px; height: 15px; }
 .lu-ms-chip:hover { border-color: var(--lu-gold-2); }
 .lu-ms-chip.is-off { color: var(--lu-lose); border-color: var(--lu-lose); }
-.parties-game-navs-item .lu-ms-chip { top: -6px; right: -10px; width: 20px; height: 20px; }
+.lu-ms-editing .parties-game-navs-item { padding-right: 26px !important; }
+.parties-game-navs-item .lu-ms-chip { top: 50%; right: 0; width: 20px; height: 20px; margin-top: -10px; }
+.lu-ms-packed { justify-content: flex-start !important; }
+.lu-ms-packed > .game-type-card { margin-right: 36px !important; }
 .parties-game-type-card-category-div .lu-ms-chip { top: 50%; right: 6px; margin-top: -12px; }
 @keyframes lu-chip-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
 `;
@@ -2630,6 +2633,8 @@ function apply() {
       if (chip) chip.remove();
     }
   }
+  const row = screen.querySelector(".parties-game-type-select-wrapper");
+  if (row) row.classList.toggle("lu-ms-packed", !ms.editing && Boolean(row.querySelector(":scope > .game-type-card.lu-ms-hidden")));
   placeButton(screen);
 }
 function placeButton(screen) {

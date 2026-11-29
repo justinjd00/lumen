@@ -151,6 +151,7 @@ await b.close();
   const vis = (sel) => p.isVisible(sel);
   ok2(!(await vis('.game-type-card[data-game-mode="ARAM"]')) && !(await vis('.parties-game-navs-item[data-category="kTraining"]')) && !(await flex[3].isVisible()), "mode selector: hidden after Done");
   ok2(await vis('.game-type-card[data-game-mode="CLASSIC"]'), "mode selector: the selected card stays visible");
+  ok2(await p.evaluate(() => { const c = [...document.querySelectorAll(".game-type-card")].filter((e) => e.offsetParent); return c.length === 4 && c[1].getBoundingClientRect().left - c[0].getBoundingClientRect().right < 60; }), "mode selector: remaining cards pack from the left");
   await p.reload(); await p.waitForFunction(() => window.__ready); await p.waitForTimeout(800);
   ok2(!(await vis('.game-type-card[data-game-mode="ARAM"]')), "mode selector: survives a reload");
   await p.evaluate(() => window.Lumen.open()); await p.waitForTimeout(300);

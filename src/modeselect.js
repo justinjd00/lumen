@@ -126,6 +126,10 @@ function apply() {
       if (chip) chip.remove();
     }
   }
+  // The client spreads the cards with space-between; with some hidden that
+  // pushes the rest to the edges, so the row packs from the left instead.
+  const row = screen.querySelector(".parties-game-type-select-wrapper");
+  if (row) row.classList.toggle("lu-ms-packed", !ms.editing && Boolean(row.querySelector(":scope > .game-type-card.lu-ms-hidden")));
   placeButton(screen);
 }
 
