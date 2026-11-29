@@ -22,6 +22,8 @@ var styles_default = `/* Lumen. Inherits the League Client's Hextech world: blue
   --lu-grey-1: #a09b8c;
   --lu-grey-2: #5c5b57;
   --lu-deal: #0ac8b9;
+  --lu-win: #0acbe6;
+  --lu-lose: #e84057;
   --lu-shard: #e8a15a;
   --lu-accent: #c8aa6e;
   --lu-deep: #1e2328;
@@ -123,6 +125,18 @@ html.lumen-stage-on .champion-select .champion-select-background {
   pointer-events: auto;
   animation: lu-card-in 380ms var(--lu-ease) both;
 }
+.lu-cs-col::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(270deg, var(--lu-accent), transparent 85%);
+  box-shadow: 0 0 10px var(--lu-glow);
+  transition: background 600ms var(--lu-ease);
+  pointer-events: none;
+}
 .lu-cs-col.is-empty { display: none; }
 .lu-cs-col.is-placed { right: auto; bottom: auto; }
 .lu-cs-col.is-dragging { opacity: 0.85; }
@@ -204,7 +218,9 @@ html.lumen-stage-on .champion-select .champion-select-background {
 .lu-cs-col.is-pick .lu-pick-list { margin: 0; gap: 0; }
 .lu-cs-col.is-pick .lu-pick-row { gap: 8px; padding: 4px 5px; }
 .lu-cs-col.is-pick .lu-pick-row img { width: 28px; height: 28px; }
-.lu-cs-col.is-pick .lu-pick-text { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.lu-cs-col.is-pick .lu-pick-text { display: grid; grid-template-columns: 74px 58px 34px minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; }
+.lu-cs-col.is-pick .lu-pick-text b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lu-pick-text .lu-pips { flex: none; }
 .lu-cs-col.is-pick .lu-pick-text b { flex: none; }
 .lu-cs-col.is-pick .lu-pick-text small { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
@@ -927,7 +943,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #lu-vault, .lu-card, .lu-detail, .lu-settings { animation: none; }
+  #lu-vault, .lu-card, .lu-detail, .lu-settings, .lu-cs-col, .lu-mu-line { animation: none; }
   .lu-motion .lu-stage-layer.is-front img, .lu-motion .lu-stage-layer.is-front video { animation: none; }
   .lu-stage-drift { transition: none; transform: none; }
 }
@@ -1137,20 +1153,59 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-mu-head .lu-card-name { font-size: 13px; }
 .lu-mu-head:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 3px; }
 .lu-mu-record { flex: none; font-size: 12px; font-weight: 600; color: var(--lu-gold-2); font-variant-numeric: tabular-nums; }
-.lu-mu-lines { display: grid; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; }
-.lu-mu-line { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; line-height: 1.3; color: var(--lu-grey-1); }
-.lu-mu-line img { width: 22px; height: 22px; border: 1px solid rgba(200, 70, 60, 0.7); }
-.lu-mu-line.is-thin { opacity: 0.72; }
-.lu-mu-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.lu-mu-text b { margin-right: 5px; font-weight: 700; color: var(--lu-gold-1); }
-.lu-mu-text em { font-style: normal; color: var(--lu-gold-2); }
-.lu-mu-foot { display: flex; justify-content: flex-end; margin-top: 2px; }
-.lu-mu-runes { padding: 0; line-height: 15px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lu-gold-3); background: none; border: 0; cursor: pointer; }
-.lu-mu-runes:hover { color: var(--lu-gold-1); }
-.lu-mu-runes:disabled { opacity: 0.5; cursor: progress; }
-.lu-mu-runes:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 2px; }
+.lu-mu-lines { display: grid; gap: 1px; margin: 4px 0 0; padding: 0; list-style: none; }
+.lu-mu-line {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto 30px 8px;
+  gap: 8px;
+  align-items: center;
+  height: 25px;
+  font-size: 12px;
+  color: var(--lu-grey-1);
+  animation: lu-row-in 420ms var(--lu-ease) both;
+}
+.lu-mu-line:nth-child(2) { animation-delay: 60ms; }
+.lu-mu-line:nth-child(3) { animation-delay: 120ms; }
+@keyframes lu-row-in { from { opacity: 0; transform: translate3d(8px, 0, 0); } to { opacity: 1; transform: none; } }
+.lu-mu-line img { width: 22px; height: 22px; border: 1px solid rgba(232, 64, 87, 0.55); }
+.lu-mu-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; color: var(--lu-gold-1); }
+.lu-mu-line.is-thin { opacity: 0.7; }
+.lu-mu-score { justify-self: end; font-size: 11px; font-weight: 700; color: var(--lu-gold-2); text-align: right; font-variant-numeric: tabular-nums; }
+.lu-mu-threat { width: 6px; height: 6px; justify-self: center; background: var(--lu-lose); transform: rotate(45deg); box-shadow: 0 0 6px rgba(232, 64, 87, 0.7); }
+
+/* Win/loss pips: one per game, the client's victory and defeat colours. */
+.lu-pips { display: inline-flex; gap: 2px; }
+.lu-pips i { width: 4px; height: 10px; background: rgba(232, 64, 87, 0.35); border: 1px solid rgba(232, 64, 87, 0.7); }
+.lu-pips i.is-w { background: var(--lu-win); border-color: var(--lu-win); box-shadow: 0 0 4px rgba(10, 203, 230, 0.45); }
+
+/* Runes from your best game: keystone art, label, the game it came from. */
+.lu-runes {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 3px 8px 3px 4px;
+  color: var(--lu-gold-2);
+  text-align: left;
+  background: linear-gradient(90deg, rgba(200, 170, 110, 0.12), rgba(200, 170, 110, 0.02));
+  border: 1px solid rgba(120, 90, 40, 0.7);
+  cursor: pointer;
+  transition: border-color 160ms, background 160ms, color 160ms;
+}
+.lu-runes:hover { color: var(--lu-gold-1); border-color: var(--lu-gold-3); background: linear-gradient(90deg, rgba(200, 170, 110, 0.2), rgba(200, 170, 110, 0.04)); }
+.lu-runes:disabled { opacity: 0.6; cursor: progress; }
+.lu-runes:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 1px; }
+.lu-runes.is-done { border-color: var(--lu-deal); color: var(--lu-gold-1); }
+.lu-runes-art { position: relative; flex: none; width: 28px; height: 28px; }
+.lu-runes-key { width: 28px; height: 28px; filter: drop-shadow(0 0 4px rgba(200, 170, 110, 0.45)); }
+.lu-runes-sub { position: absolute; right: -3px; bottom: -2px; width: 14px; height: 14px; padding: 1px; background: var(--lu-ground); border: 1px solid var(--lu-gold-4); border-radius: 50%; }
+.lu-runes-text { display: grid; min-width: 0; }
+.lu-runes-text b { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.lu-runes-text small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; color: var(--lu-grey-1); }
+.lu-runes.is-done .lu-runes-text b { color: var(--lu-deal); }
 /* With the skin row on top, two opponents keep the slot from scrolling. */
-.lu-cs-cards:has(> .lu-skincard:not(.is-quiet)) .lu-mu-line:nth-child(n + 3) { display: none; }
+.lu-cs-cards:has(> .lu-skincard:not(.is-quiet)) .lu-mu-line:nth-child(n + 2) { display: none; }
 
 .lu-pick .lu-card-name { font-size: 16px; }
 .lu-pick-list { display: grid; gap: 2px; margin: 10px 0 0; padding: 0; list-style: none; }
@@ -1283,7 +1338,7 @@ var DE = {
   "Hide Lumen": "Lumen ausblenden",
   "Show or hide Lumen cards": "Lumen-Karten ein- oder ausblenden",
   "Drag to move. Double-click to reset.": "Ziehen zum Verschieben. Doppelklick setzt zur\xFCck.",
-  "Your {champ}": "Dein {champ}",
+  "Your {champ}": "Mit {champ}",
   "{w} wins in {g}": "{w} Siege in {g}",
   "{w} win in {g}": "{w} Sieg in {g}",
   "No recent games": "Keine Spiele zuletzt",
@@ -1301,6 +1356,7 @@ var DE = {
   "Not enough games against these enemies yet.": "Noch zu wenige Spiele gegen diese Gegner.",
   "Enemy picks show up here once they lock in.": "Gegner erscheinen hier, sobald sie gew\xE4hlt haben.",
   "Use best-game runes": "Runen aus bestem Spiel",
+  "Runes set": "Runen gesetzt",
   "Copy the runes from your best {champ} game into a Lumen page": "\xDCbernimmt die Runen aus deinem besten {champ}-Spiel in eine Lumen-Seite",
   "Runes from your best {champ} game are set.": "Runen aus deinem besten {champ}-Spiel sind gesetzt.",
   "That game has no complete rune data.": "Zu diesem Spiel fehlen vollst\xE4ndige Runendaten.",
@@ -2062,7 +2118,7 @@ function showArt(skin) {
 async function tint(skin) {
   const pal = await paletteFor(skin.tile || skin.splash);
   if (!st.el || st.skinId !== skin.id) return;
-  for (const el2 of [st.el, st.card]) {
+  for (const el2 of [st.el, st.card, document.querySelector(".lu-cs-col")]) {
     if (!el2) continue;
     el2.style.setProperty("--lu-accent", pal.accent);
     el2.style.setProperty("--lu-deep", pal.deep);
@@ -2548,7 +2604,7 @@ function bestGame(records, champ3, excludeId) {
   if (!wins.length) return null;
   return wins.sort((a, b) => goldAt(b, 15) - goldAt(a, 15) || kdaScore(b) - kdaScore(a))[0];
 }
-var hasFullRunes = (r) => Boolean(r && r.runes && r.runes.primary && r.runes.perks && r.runes.perks.length === 6 && r.runes.perks.every(Boolean) && r.runes.shards && r.runes.shards.length === 3 && r.runes.shards.every(Boolean));
+var hasFullRunes = (r) => Boolean(r && r.runes && r.runes.primary && r.runes.sub && r.runes.perks && r.runes.perks.length === 6 && r.runes.perks.every(Boolean));
 function bestRuneGame(records, champ3) {
   return bestGame(records.filter(hasFullRunes), champ3);
 }
@@ -2671,7 +2727,7 @@ function smartPick(records, ctx, facts2) {
         reasons.push(t("Your team has no frontline yet."));
       }
     }
-    return { champ: champ3, score, reasons };
+    return { champ: champ3, score, reasons, w: p.wins, g: p.games };
   });
   return out.sort((a, b) => b.score - a.score).slice(0, 3);
 }
@@ -3729,7 +3785,7 @@ function initPostgame() {
 var _postgame = { onEndOfGame, show };
 
 // src/insights/cscards.js
-var cs = { session: null, mu: null, pick: null, muOpen: true, muOpenPick: false, facts: /* @__PURE__ */ new Map(), factsFor: "" };
+var cs = { session: null, mu: null, pick: null, muOpen: true, muOpenPick: false, facts: /* @__PURE__ */ new Map(), factsFor: "", runesSet: "" };
 var champ2 = (id) => data.championById.get(id) || null;
 var name = (id) => champ2(id) ? champ2(id).name : "this champion";
 var icon = (id) => champ2(id) ? champ2(id).icon : `/lol-game-data/assets/v1/champion-icons/${id}.png`;
@@ -3749,12 +3805,24 @@ function bannedOrTaken(session) {
   for (const turn of session.actions || []) for (const a of turn || []) if (a.completed && a.championId) ids.push(a.championId);
   return ids;
 }
+var isShard = (id) => id >= 5e3 && id < 6e3;
+var DEFAULT_SHARDS = [5008, 5008, 5011];
+async function shardsFor(rec) {
+  const own = rec.runes.shards || [];
+  if (own.length === 3 && own.every(isShard)) return own;
+  const cur = await get("/lol-perks/v1/currentpage", null);
+  const ids = cur && Array.isArray(cur.selectedPerkIds) ? cur.selectedPerkIds.slice(6, 9) : [];
+  return ids.length === 3 && ids.every(isShard) ? ids : DEFAULT_SHARDS;
+}
 async function applyRunes(rec, champName2) {
   const r = rec.runes;
-  if (!r || !r.primary || r.perks.some((p) => !p) || r.shards.some((p) => !p)) return { ok: false, reason: t("That game has no complete rune data.") };
+  if (!r || !r.primary || !r.sub || !Array.isArray(r.perks) || r.perks.length !== 6 || r.perks.some((p) => !p)) {
+    return { ok: false, reason: t("That game has no complete rune data.") };
+  }
   const pages = await get("/lol-perks/v1/pages", null);
   if (!Array.isArray(pages)) return { ok: false, reason: t("The client did not return your rune pages. Try again in a moment.") };
-  const body2 = { name: `Lumen: ${champName2}`, primaryStyleId: r.primary, subStyleId: r.sub, selectedPerkIds: [...r.perks, ...r.shards], current: true };
+  const shards = await shardsFor(rec);
+  const body2 = { name: `Lumen: ${champName2}`, primaryStyleId: r.primary, subStyleId: r.sub, selectedPerkIds: [...r.perks, ...shards], current: true };
   const mine = pages.find((p) => p.isDeletable && typeof p.name === "string" && p.name.startsWith("Lumen:"));
   if (mine) {
     const ok2 = await send("PUT", `/lol-perks/v1/pages/${mine.id}`, { ...mine, ...body2 });
@@ -3769,6 +3837,21 @@ async function applyRunes(rec, champName2) {
   }
   const ok = await send("POST", "/lol-perks/v1/pages", body2);
   return ok ? { ok: true } : { ok: false, reason: t("The client did not accept the rune page.") };
+}
+var perkArt = { perks: /* @__PURE__ */ new Map(), styles: /* @__PURE__ */ new Map(), loading: null };
+function loadPerkArt() {
+  if (perkArt.loading) return perkArt.loading;
+  perkArt.loading = Promise.all([get("/lol-game-data/assets/v1/perks.json", []), get("/lol-game-data/assets/v1/perkstyles.json", null)]).then(([perks, styles]) => {
+    for (const p of perks || []) perkArt.perks.set(p.id, { name: p.name, icon: p.iconPath });
+    for (const st2 of styles && styles.styles || []) perkArt.styles.set(st2.id, { name: st2.name, icon: st2.iconPath });
+    if (cs.session) render3();
+  });
+  return perkArt.loading;
+}
+function pips(w, g) {
+  const n = Math.min(g, 10);
+  const won = Math.round(w / Math.max(g, 1) * n);
+  return h("span", { class: "lu-pips", "aria-hidden": "true" }, Array.from({ length: n }, (_, i) => h("i", { class: i < won ? "is-w" : "" })));
 }
 function toast3(msg, isError) {
   const T = window.Toast;
@@ -3809,40 +3892,49 @@ function renderMatchup(col, session) {
     h("span", { class: "lu-mu-record" }, m.mine.games ? t(m.mine.wins === 1 ? "{w} win in {g}" : "{w} wins in {g}", { w: m.mine.wins, g: m.mine.games }) : t("No recent games"))
   );
   if (!open) return fill(cs.mu, head);
-  const lines = m.vs.slice(0, 3).map((v) => {
-    const record = t("{w} of {g} won", { w: v.wins, g: v.games });
+  const lines = m.vs.slice(0, best ? 2 : 3).map((v) => {
     const notes = [v.scope === "any" ? t("on any champion") : "", v.killedBy >= 3 ? t("killed you {n}x", { n: v.killedBy }) + (v.earlyShare >= 0.6 ? ", " + t("early") : "") : ""].filter(Boolean);
     const full = t(v.scope === "any" ? "Against {enemy} on any champion" : "Against {enemy}", { enemy: name(v.champ) }) + ": " + t(v.wins === 1 ? "{w} win in {g} games." : "{w} wins in {g} games.", { w: v.wins, g: v.games }) + (v.killedBy >= 3 ? " " + t(v.earlyShare >= 0.6 ? "Killed you {n} times, mostly before 10 minutes." : "Killed you {n} times.", { n: v.killedBy }) : "");
     return h(
       "li",
-      { class: "lu-mu-line" + (v.games < 5 ? " is-thin" : ""), title: full },
+      { class: "lu-mu-line" + (v.games < 5 || v.scope === "any" ? " is-thin" : ""), title: full + (notes.length ? ` (${notes.join(", ")})` : "") },
       h("img", { src: icon(v.champ), alt: "" }),
-      h("span", { class: "lu-mu-text" }, h("b", null, name(v.champ)), h("em", null, record), notes.length ? ` \xB7 ${notes.join(" \xB7 ")}` : "")
+      h("b", { class: "lu-mu-name" }, name(v.champ)),
+      pips(v.wins, v.games),
+      h("span", { class: "lu-mu-score" }, `${v.wins}/${v.games}`),
+      v.killedBy >= 3 ? h("i", { class: "lu-mu-threat", title: notes.join(", ") }) : null
     );
   });
   fill(
     cs.mu,
     head,
     lines.length ? h("ul", { class: "lu-mu-lines" }, lines) : enemies.length ? h("p", { class: "lu-card-note" }, t("Not enough games against these enemies yet.")) : h("p", { class: "lu-card-note" }, t("Enemy picks show up here once they lock in.")),
-    best ? h(
-      "div",
-      { class: "lu-mu-foot" },
-      h(
-        "button",
-        {
-          class: "lu-mu-runes",
-          title: t("Copy the runes from your best {champ} game into a Lumen page", { champ: name(champId) }),
-          onclick: async (e) => {
-            const btn = e.currentTarget;
-            btn.disabled = true;
-            const res = await applyRunes(best, name(champId));
-            btn.disabled = false;
-            toast3(res.ok ? t("Runes from your best {champ} game are set.", { champ: name(champId) }) : res.reason, !res.ok);
-          }
-        },
-        t("Use best-game runes")
-      )
-    ) : null
+    best ? runesRow(best, champId) : null
+  );
+}
+function runesRow(best, champId) {
+  loadPerkArt();
+  const key = perkArt.perks.get(best.runes.perks[0]);
+  const sub = perkArt.styles.get(best.runes.sub);
+  const [k, d, a] = best.kda || [0, 0, 0];
+  const done = cs.runesSet === `${champId}:${best.id}`;
+  return h(
+    "button",
+    {
+      class: "lu-runes" + (done ? " is-done" : ""),
+      title: t("Copy the runes from your best {champ} game into a Lumen page", { champ: name(champId) }) + (key ? ` (${key.name}${sub ? " + " + sub.name : ""})` : ""),
+      onclick: async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        const res = await applyRunes(best, name(champId));
+        btn.disabled = false;
+        if (res.ok) cs.runesSet = `${champId}:${best.id}`;
+        toast3(res.ok ? t("Runes from your best {champ} game are set.", { champ: name(champId) }) : res.reason, !res.ok);
+        render3();
+      }
+    },
+    h("span", { class: "lu-runes-art" }, key ? h("img", { class: "lu-runes-key", src: key.icon, alt: "" }) : null, sub ? h("img", { class: "lu-runes-sub", src: sub.icon, alt: "" }) : null),
+    h("span", { class: "lu-runes-text" }, h("b", null, done ? t("Runes set") : t("Use best-game runes")), h("small", null, `${key ? key.name + " \xB7 " : ""}${k}/${d}/${a}`))
   );
 }
 async function renderPick(col, session) {
@@ -3887,11 +3979,18 @@ async function renderPick(col, session) {
             {
               class: "lu-pick-row" + (hovered === p.champ ? " is-on" : ""),
               "aria-pressed": hovered === p.champ ? "true" : "false",
-              title: t("Hover {champ} (does not lock in)", { champ: name(p.champ) }),
+              title: [t("Hover {champ} (does not lock in)", { champ: name(p.champ) }), ...p.reasons.map(fillChampNames)].join("\n"),
               onclick: () => send("PATCH", `/lol-champ-select/v1/session/actions/${action.id}`, { championId: p.champ })
             },
             h("img", { src: icon(p.champ), alt: "" }),
-            h("span", { class: "lu-pick-text" }, h("b", null, name(p.champ)), h("small", null, p.reasons.slice(0, 2).map(fillChampNames).join(" ")))
+            h(
+              "span",
+              { class: "lu-pick-text" },
+              h("b", null, name(p.champ)),
+              pips(p.w, p.g),
+              h("span", { class: "lu-mu-score" }, `${p.w}/${p.g}`),
+              p.reasons.length > 1 ? h("small", null, p.reasons.slice(1, 3).map(fillChampNames).join(" ")) : null
+            )
           )
         )
       )

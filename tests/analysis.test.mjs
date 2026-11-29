@@ -39,6 +39,8 @@ test("runes are only offered from a game with complete rune data", () => {
   const broken = records.map((r) => (r.id === best.id ? { ...r, runes: { ...r.runes, perks: [r.runes.perks[0], 0, 0, 0, 0, 0] } } : r));
   const pick = bestRuneGame(broken, 222);
   assert.ok(!pick || (pick.id !== best.id && hasFullRunes(pick)));
+  const noShards = records.map((r) => ({ ...r, runes: { ...r.runes, shards: [0, 0, 0] } }));
+  assert.ok(hasFullRunes(bestRuneGame(noShards, 222)), "shards are not required");
   const none = records.map((r) => ({ ...r, runes: null }));
   assert.equal(bestRuneGame(none, 222), null);
 });

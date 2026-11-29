@@ -88,7 +88,9 @@ export function bestGame(records, champ, excludeId) {
 }
 
 // A record whose rune data is complete enough to rebuild the page.
-export const hasFullRunes = (r) => Boolean(r && r.runes && r.runes.primary && r.runes.perks && r.runes.perks.length === 6 && r.runes.perks.every(Boolean) && r.runes.shards && r.runes.shards.length === 3 && r.runes.shards.every(Boolean));
+// Match history stopped carrying stat shards, so a page needs the two trees
+// and the six runes; shards are filled in when the page is written.
+export const hasFullRunes = (r) => Boolean(r && r.runes && r.runes.primary && r.runes.sub && r.runes.perks && r.runes.perks.length === 6 && r.runes.perks.every(Boolean));
 
 // The best game that can actually hand over its runes.
 export function bestRuneGame(records, champ) {
@@ -222,7 +224,7 @@ export function smartPick(records, ctx, facts) {
         reasons.push(t("Your team has no frontline yet."));
       }
     }
-    return { champ, score, reasons };
+    return { champ, score, reasons, w: p.wins, g: p.games };
   });
   return out.sort((a, b) => b.score - a.score).slice(0, 3);
 }

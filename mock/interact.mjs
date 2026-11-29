@@ -55,7 +55,7 @@ await b.close();
   const reqs = (p) => p.evaluate(() => window.__requests);
 
   let p = await open("?scene=champselect&toasts=0");
-  await p.click(".lu-mu .lu-mu-runes");
+  await p.click(".lu-mu .lu-runes");
   await p.waitForTimeout(300);
   let r = (await reqs(p)).find((x) => x.path === "/lol-perks/v1/pages" && x.method === "POST");
   ok2(r && r.body.name === "Lumen: Jinx" && r.body.selectedPerkIds.length === 9 && r.body.current === true, "rune page created from best game");
@@ -64,7 +64,7 @@ await b.close();
   await p.close();
 
   p = await open("?scene=champselect&runes=full");
-  await p.$eval(".lu-mu .lu-mu-runes", (b) => b.click());
+  await p.$eval(".lu-mu .lu-runes", (b) => b.click());
   await p.waitForTimeout(300);
   r = (await reqs(p)).filter((x) => x.path.startsWith("/lol-perks"));
   ok2(r.length === 0, "full rune pages: nothing written (Review Focus 4)");
@@ -123,7 +123,7 @@ await b.close();
 
   p = await open("?scene=champselect&lang=de&skin=222038&toasts=0");
   ok2(!(await p.isVisible("#lu-launcher")), "champ select: no loose launcher by the chat");
-  ok2((await p.textContent(".lu-mu-runes")).includes("Runen") && (await p.textContent(".lu-mu-head")).startsWith("Dein"), "German client: champ select panel in German");
+  ok2((await p.textContent(".lu-runes")).includes("Runen") && (await p.textContent(".lu-mu-head")).startsWith("Mit"), "German client: champ select panel in German");
   ok2((await p.textContent(".lu-skincard .lu-card-price")).includes("noch"), "German client: time left in German");
   await p.close();
 

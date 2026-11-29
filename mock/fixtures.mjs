@@ -95,7 +95,6 @@ export function makeFixtures(seed = 7, { games = 60, now = Date.now() } = {}) {
             perkSubStyle: runes.sub,
             perk0: runes.perks[0], perk1: runes.perks[1], perk2: runes.perks[2],
             perk3: runes.perks[3], perk4: runes.perks[4], perk5: runes.perks[5],
-            statPerk0: runes.shards[0], statPerk1: runes.shards[1], statPerk2: runes.shards[2],
             item0: 3031, item1: 3006, item2: 3094, item3: 3036, item4: 0, item5: 0, item6: 3363,
           },
           timeline: { participantId: pid, role: "NONE", lane: "NONE" }, // legacy fields, unreliable on purpose

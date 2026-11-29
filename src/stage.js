@@ -139,7 +139,7 @@ function showArt(skin) {
 async function tint(skin) {
   const pal = await paletteFor(skin.tile || skin.splash);
   if (!st.el || st.skinId !== skin.id) return;
-  for (const el of [st.el, st.card]) {
+  for (const el of [st.el, st.card, document.querySelector(".lu-cs-col")]) {
     if (!el) continue;
     el.style.setProperty("--lu-accent", pal.accent);
     el.style.setProperty("--lu-deep", pal.deep);
