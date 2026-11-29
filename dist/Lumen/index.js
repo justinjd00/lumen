@@ -1761,7 +1761,7 @@ function markSalesSeen(keys) {
 
 // src/csroot.js
 var ROOT_SELECTORS = [".champion-select", "#champion-select", ".champ-select-root"];
-var KEY_POS = "lumen.csPos";
+var KEY_POS = "lumen.csPos.v2";
 var KEY_FOLD = "lumen.csFolded";
 function findRoot() {
   for (const s2 of ROOT_SELECTORS) {

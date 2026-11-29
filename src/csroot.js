@@ -9,7 +9,7 @@ import { h, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 const ROOT_SELECTORS = [".champion-select", "#champion-select", ".champ-select-root"];
-const KEY_POS = "lumen.csPos";
+const KEY_POS = "lumen.csPos.v2";
 const KEY_FOLD = "lumen.csFolded";
 
 export function findRoot() {
