@@ -11,7 +11,7 @@ import { data, onData } from "../data.js";
 import { getSettings, subscribe } from "../store.js";
 import { csColumn, removeColumn } from "../csroot.js";
 import { history, onHistory, champFacts } from "./history.js";
-import { matchup, bestGame, smartPick, roleFromPosition } from "./analysis.js";
+import { matchup, bestRuneGame, smartPick, roleFromPosition } from "./analysis.js";
 import { fillChampNames } from "./filmroom.js";
 
 const cs = { session: null, mu: null, pick: null, muOpen: true, muOpenPick: false, facts: new Map(), factsFor: "" };
@@ -87,7 +87,8 @@ function renderMatchup(col, session) {
   }
   const enemies = (session.theirTeam || []).map((p) => p.championId).filter(Boolean);
   const m = matchup(history.records, champId, enemies);
-  const best = bestGame(history.records, champId);
+  // Only offer runes that can really be rebuilt.
+  const best = bestRuneGame(history.records, champId);
   // During the pick phase space is tight: the card starts folded to one line.
   const picking = Boolean(myPickAction(session));
   const open = picking ? cs.muOpenPick : cs.muOpen;

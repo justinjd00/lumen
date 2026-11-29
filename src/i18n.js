@@ -16,7 +16,7 @@ const DE = {
   "{w} win in {g}": "{w} Sieg in {g}",
   "No recent games": "Keine Spiele zuletzt",
   "{w} of {g} won": "{w} von {g} gewonnen",
-  "on any champion": "mit jedem Champion",
+  "on any champion": "gesamt",
   "killed you {n}x": "hat dich {n}x getötet",
   "early": "früh",
   "Against {enemy}": "Gegen {enemy}",

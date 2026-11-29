@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeFixtures } from "../mock/fixtures.mjs";
 import { buildRecord, findMe } from "../src/insights/record.js";
-import { deathPatterns, phaseOf, bestGame, ghostDiff, matchup, streakStats, smartPick } from "../src/insights/analysis.js";
+import { deathPatterns, phaseOf, bestGame, bestRuneGame, hasFullRunes, ghostDiff, matchup, streakStats, smartPick } from "../src/insights/analysis.js";
 
 const f = makeFixtures(7);
 const records = [...f.details.values()]
@@ -31,6 +31,16 @@ test("death map stays quiet below 15 deaths (Review Focus 1)", () => {
   assert.ok(d.total < 15);
   assert.deepEqual(d.sentences, []);
   assert.deepEqual(deathPatterns([]), { total: 0, sentences: [], points: [] });
+});
+
+test("runes are only offered from a game with complete rune data", () => {
+  const best = bestGame(records, 222);
+  assert.ok(hasFullRunes(best));
+  const broken = records.map((r) => (r.id === best.id ? { ...r, runes: { ...r.runes, perks: [r.runes.perks[0], 0, 0, 0, 0, 0] } } : r));
+  const pick = bestRuneGame(broken, 222);
+  assert.ok(!pick || (pick.id !== best.id && hasFullRunes(pick)));
+  const none = records.map((r) => ({ ...r, runes: null }));
+  assert.equal(bestRuneGame(none, 222), null);
 });
 
 test("best game is a win on that champion", () => {

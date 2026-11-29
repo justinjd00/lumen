@@ -87,6 +87,14 @@ export function bestGame(records, champ, excludeId) {
   return wins.sort((a, b) => goldAt(b, 15) - goldAt(a, 15) || kdaScore(b) - kdaScore(a))[0];
 }
 
+// A record whose rune data is complete enough to rebuild the page.
+export const hasFullRunes = (r) => Boolean(r && r.runes && r.runes.primary && r.runes.perks && r.runes.perks.length === 6 && r.runes.perks.every(Boolean) && r.runes.shards && r.runes.shards.length === 3 && r.runes.shards.every(Boolean));
+
+// The best game that can actually hand over its runes.
+export function bestRuneGame(records, champ) {
+  return bestGame(records.filter(hasFullRunes), champ);
+}
+
 const clock = (m) => `${m}:00`;
 
 export function ghostDiff(rec, ghost) {

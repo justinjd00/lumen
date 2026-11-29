@@ -1287,7 +1287,7 @@ var DE = {
   "{w} win in {g}": "{w} Sieg in {g}",
   "No recent games": "Keine Spiele zuletzt",
   "{w} of {g} won": "{w} von {g} gewonnen",
-  "on any champion": "mit jedem Champion",
+  "on any champion": "gesamt",
   "killed you {n}x": "hat dich {n}x get\xF6tet",
   "early": "fr\xFCh",
   "Against {enemy}": "Gegen {enemy}",
@@ -2547,6 +2547,10 @@ function bestGame(records, champ3, excludeId) {
   if (!wins.length) return null;
   return wins.sort((a, b) => goldAt(b, 15) - goldAt(a, 15) || kdaScore(b) - kdaScore(a))[0];
 }
+var hasFullRunes = (r) => Boolean(r && r.runes && r.runes.primary && r.runes.perks && r.runes.perks.length === 6 && r.runes.perks.every(Boolean) && r.runes.shards && r.runes.shards.length === 3 && r.runes.shards.every(Boolean));
+function bestRuneGame(records, champ3) {
+  return bestGame(records.filter(hasFullRunes), champ3);
+}
 var clock = (m) => `${m}:00`;
 function ghostDiff(rec, ghost) {
   if (!rec || !ghost || rec.champ !== ghost.champ) return null;
@@ -3786,7 +3790,7 @@ function renderMatchup(col, session) {
   }
   const enemies = (session.theirTeam || []).map((p) => p.championId).filter(Boolean);
   const m = matchup(history.records, champId, enemies);
-  const best = bestGame(history.records, champId);
+  const best = bestRuneGame(history.records, champId);
   const picking = Boolean(myPickAction(session));
   const open = picking ? cs.muOpenPick : cs.muOpen;
   const head = h(
