@@ -101,21 +101,87 @@ html.lumen-stage-on .champion-select .champion-select-background {
     linear-gradient(180deg, rgba(1, 10, 19, 0.55) 0%, rgba(1, 10, 19, 0) 18%, rgba(1, 10, 19, 0) 58%, rgba(1, 10, 19, 0.88) 100%);
 }
 
+/* Lumen's card column in champ select. Default spot: right of centre, clear
+   of the enemy team column; the bar on top moves and folds it. */
 .lu-cs-col {
   position: absolute;
-  top: 88px;
-  right: 24px;
+  top: 96px;
+  right: 292px;
   z-index: 5;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 272px;
-  max-height: calc(100% - 300px);
-  overflow-y: auto;
-  scrollbar-width: none;
+  gap: 8px;
+  width: 264px;
+  max-height: calc(100% - 260px);
   pointer-events: none;
 }
-.lu-cs-col::-webkit-scrollbar { display: none; }
+.lu-cs-col.is-placed { right: auto; }
+/* Pick phase: the champion grid owns the centre, so sit compact in the
+   corner below the enemy team and above the loadout buttons. */
+.lu-cs-col.is-pick:not(.is-placed) { top: auto; bottom: 74px; right: 24px; width: 248px; max-height: 236px; }
+.lu-cs-col.is-pick .lu-skincard { display: none; }
+.lu-cs-col.is-pick .lu-card { padding: 11px 13px 10px; }
+.lu-cs-col.is-pick .lu-pick-note { display: none; }
+.lu-cs-col.is-pick .lu-pick-list { margin-top: 6px; }
+.lu-cs-col.is-pick .lu-pick-row { padding: 5px 4px; }
+.lu-cs-col.is-pick .lu-pick-text small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.lu-cs-col.is-dragging { opacity: 0.85; }
+
+.lu-cs-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 4px 0 9px;
+  font-family: var(--lu-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lu-gold-2);
+  background: rgba(1, 10, 19, 0.78);
+  border: 1px solid var(--lu-gold-5);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  pointer-events: auto;
+}
+.lu-cs-col.is-dragging .lu-cs-bar { cursor: grabbing; }
+.lu-cs-bar .lu-mark { width: 14px; height: 14px; color: var(--lu-accent); }
+.lu-cs-grip {
+  flex: 1;
+  height: 6px;
+  margin: 0 4px;
+  background-image: radial-gradient(circle, rgba(200, 170, 110, 0.45) 1px, transparent 1.2px);
+  background-size: 5px 3px;
+}
+.lu-cs-fold {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: var(--lu-gold-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lu-cs-fold .lu-icon { width: 14px; height: 14px; transition: transform 200ms var(--lu-ease); }
+.lu-cs-fold:hover { color: var(--lu-gold-1); }
+.lu-cs-fold:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 1px; }
+.lu-cs-col.is-folded .lu-cs-fold .lu-icon { transform: rotate(-90deg); }
+.lu-cs-col.is-folded .lu-cs-cards { display: none; }
+
+.lu-cs-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.lu-cs-cards::-webkit-scrollbar { display: none; }
+.lu-cs-cards > * { pointer-events: auto; }
 
 .lu-card {
   position: relative;
@@ -1489,6 +1555,7 @@ var icons = {
   shard: wrap('<path d="M10 2.5 15 8l-5 9.5L5 8Z"/><path d="M5 8h10"/>'),
   tag: wrap('<path d="M3 3h7l7 7-7 7-7-7Z"/><circle cx="7" cy="7" r="1.2"/>'),
   arrow: wrap('<path d="M4 10h12M11 5l5 5-5 5"/>'),
+  chevron: wrap('<path d="m5 8 5 5 5-5"/>'),
   play: wrap('<path d="M7 5v10l8-5Z"/>'),
   image: wrap('<path d="M3 4h14v12H3Z"/><path d="m3 13 4-4 4 4 2-2 4 4"/>'),
   // The Lumen mark: a lens flare inside the client's diamond.
@@ -1659,6 +1726,8 @@ function markSalesSeen(keys) {
 
 // src/csroot.js
 var ROOT_SELECTORS = [".champion-select", "#champion-select", ".champ-select-root"];
+var KEY_POS = "lumen.csPos";
+var KEY_FOLD = "lumen.csFolded";
 function findRoot() {
   for (const s2 of ROOT_SELECTORS) {
     const el2 = document.querySelector(s2);
@@ -1666,15 +1735,84 @@ function findRoot() {
   }
   return null;
 }
+function applyPosition(col, root) {
+  const pos = loadKey(KEY_POS, null);
+  if (!pos) {
+    col.style.left = col.style.top = "";
+    col.classList.remove("is-placed");
+    return;
+  }
+  const r = root.getBoundingClientRect();
+  const w = col.offsetWidth || 272;
+  const left2 = Math.max(0, Math.min(r.width - w, pos.x * r.width));
+  const top = Math.max(0, Math.min(r.height - 40, pos.y * r.height));
+  col.style.left = `${Math.round(left2)}px`;
+  col.style.top = `${Math.round(top)}px`;
+  col.classList.add("is-placed");
+}
+function setFolded(col, folded) {
+  col.classList.toggle("is-folded", folded);
+  const btn = col.querySelector(".lu-cs-fold");
+  if (btn) {
+    btn.setAttribute("aria-expanded", folded ? "false" : "true");
+    btn.title = folded ? "Show Lumen" : "Hide Lumen";
+  }
+}
+function makeBar(col, root) {
+  const fold = h("button", { class: "lu-cs-fold", type: "button", "aria-label": "Show or hide Lumen cards" }, svg(icons.chevron));
+  const bar = h("div", { class: "lu-cs-bar", title: "Drag to move. Double-click to reset." }, svg(icons.mark), h("span", null, "Lumen"), h("i", { class: "lu-cs-grip", "aria-hidden": "true" }), fold);
+  fold.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const folded = !col.classList.contains("is-folded");
+    setFolded(col, folded);
+    saveKey(KEY_FOLD, folded);
+  });
+  let drag = null;
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest(".lu-cs-fold")) return;
+    const r = root.getBoundingClientRect();
+    const c = col.getBoundingClientRect();
+    drag = { dx: e.clientX - c.left, dy: e.clientY - c.top, r, w: c.width };
+    bar.setPointerCapture(e.pointerId);
+    col.classList.add("is-dragging");
+    e.preventDefault();
+  });
+  bar.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const left2 = Math.max(0, Math.min(drag.r.width - drag.w, e.clientX - drag.r.left - drag.dx));
+    const top = Math.max(0, Math.min(drag.r.height - 40, e.clientY - drag.r.top - drag.dy));
+    col.style.left = `${Math.round(left2)}px`;
+    col.style.top = `${Math.round(top)}px`;
+    col.classList.add("is-placed");
+  });
+  const end = () => {
+    if (!drag) return;
+    const r = drag.r;
+    drag = null;
+    col.classList.remove("is-dragging");
+    saveKey(KEY_POS, { x: parseFloat(col.style.left) / r.width, y: parseFloat(col.style.top) / r.height });
+  };
+  bar.addEventListener("pointerup", end);
+  bar.addEventListener("pointercancel", end);
+  bar.addEventListener("dblclick", (e) => {
+    if (e.target.closest(".lu-cs-fold")) return;
+    saveKey(KEY_POS, null);
+    applyPosition(col, root);
+  });
+  return bar;
+}
 function csColumn(root = findRoot()) {
   if (!root) return null;
   let col = root.querySelector(":scope > .lu-cs-col");
   if (!col) {
-    col = document.createElement("div");
-    col.className = "lu-cs-col";
+    col = h("div", { class: "lu-cs-col" });
+    const cards = h("div", { class: "lu-cs-cards" });
+    col.append(makeBar(col, root), cards);
     root.append(col);
+    setFolded(col, Boolean(loadKey(KEY_FOLD, false)));
+    applyPosition(col, root);
   }
-  return col;
+  return col.querySelector(".lu-cs-cards");
 }
 function removeColumn() {
   document.querySelectorAll(".lu-cs-col").forEach((el2) => el2.remove());
@@ -1719,7 +1857,7 @@ function mount() {
   if (getComputedStyle(root).position === "static") root.style.position = "relative";
   root.style.isolation = "isolate";
   st.layers = [0, 1].map(() => h("div", { class: "lu-stage-layer" }));
-  st.card = h("aside", { class: "lu-card", "aria-live": "polite" });
+  st.card = h("aside", { class: "lu-card lu-skincard", "aria-live": "polite" });
   st.el = h(
     "div",
     { id: "lu-stage", class: getSettings().motion ? "lu-motion" : "" },
@@ -3419,7 +3557,7 @@ function initPostgame() {
 var _postgame = { onEndOfGame, show };
 
 // src/insights/cscards.js
-var cs = { session: null, mu: null, pick: null, muOpen: true, facts: /* @__PURE__ */ new Map(), factsFor: "" };
+var cs = { session: null, mu: null, pick: null, muOpen: true, muOpenPick: false, facts: /* @__PURE__ */ new Map(), factsFor: "" };
 var champ2 = (id) => data.championById.get(id) || null;
 var name = (id) => champ2(id) ? champ2(id).name : "this champion";
 var icon = (id) => champ2(id) ? champ2(id).icon : `/lol-game-data/assets/v1/champion-icons/${id}.png`;
@@ -3482,14 +3620,24 @@ function renderMatchup(col, session) {
   const enemies = (session.theirTeam || []).map((p) => p.championId).filter(Boolean);
   const m = matchup(history.records, champId, enemies);
   const best = bestGame(history.records, champId);
+  const picking = Boolean(myPickAction(session));
+  const open = picking ? cs.muOpenPick : cs.muOpen;
   const head = h(
     "button",
-    { class: "lu-mu-head", "aria-expanded": cs.muOpen ? "true" : "false", onclick: () => (cs.muOpen = !cs.muOpen, render3()) },
+    {
+      class: "lu-mu-head",
+      "aria-expanded": open ? "true" : "false",
+      onclick: () => {
+        if (picking) cs.muOpenPick = !cs.muOpenPick;
+        else cs.muOpen = !cs.muOpen;
+        render3();
+      }
+    },
     h("span", { class: "lu-card-name" }, `Your ${name(champId)}`),
     h("span", { class: "lu-mu-record" }, m.mine.games ? `${m.mine.wins} wins in ${m.mine.games}` : "No recent games")
   );
-  if (!cs.muOpen) return fill(cs.mu, head);
-  const lines = m.vs.map((v) => {
+  if (!open) return fill(cs.mu, head);
+  const lines = m.vs.slice(0, 3).map((v) => {
     const record = `${v.wins} ${v.wins === 1 ? "win" : "wins"} in ${v.games}`;
     const who = v.scope === "any" ? `Against ${name(v.champ)} on any champion` : `Against ${name(v.champ)}`;
     const killed = v.killedBy >= 3 ? ` Killed you ${v.killedBy} times${v.earlyShare >= 0.6 ? ", mostly before 10 minutes" : ""}.` : "";
@@ -3570,7 +3718,7 @@ async function renderPick(col, session) {
         )
       )
     ),
-    h("p", { class: "lu-card-note" }, "Click to hover. Locking in stays your call.")
+    h("p", { class: "lu-card-note lu-pick-note" }, "Click to hover. Locking in stays your call.")
   );
 }
 function render3() {
@@ -3583,6 +3731,7 @@ function render3() {
   }
   const col = csColumn();
   if (!col) return;
+  col.closest(".lu-cs-col").classList.toggle("is-pick", Boolean(myPickAction(session)));
   renderMatchup(col, session);
   renderPick(col, session);
 }

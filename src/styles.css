@@ -93,21 +93,87 @@ html.lumen-stage-on .champion-select .champion-select-background {
     linear-gradient(180deg, rgba(1, 10, 19, 0.55) 0%, rgba(1, 10, 19, 0) 18%, rgba(1, 10, 19, 0) 58%, rgba(1, 10, 19, 0.88) 100%);
 }
 
+/* Lumen's card column in champ select. Default spot: right of centre, clear
+   of the enemy team column; the bar on top moves and folds it. */
 .lu-cs-col {
   position: absolute;
-  top: 88px;
-  right: 24px;
+  top: 96px;
+  right: 292px;
   z-index: 5;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 272px;
-  max-height: calc(100% - 300px);
-  overflow-y: auto;
-  scrollbar-width: none;
+  gap: 8px;
+  width: 264px;
+  max-height: calc(100% - 260px);
   pointer-events: none;
 }
-.lu-cs-col::-webkit-scrollbar { display: none; }
+.lu-cs-col.is-placed { right: auto; }
+/* Pick phase: the champion grid owns the centre, so sit compact in the
+   corner below the enemy team and above the loadout buttons. */
+.lu-cs-col.is-pick:not(.is-placed) { top: auto; bottom: 74px; right: 24px; width: 248px; max-height: 236px; }
+.lu-cs-col.is-pick .lu-skincard { display: none; }
+.lu-cs-col.is-pick .lu-card { padding: 11px 13px 10px; }
+.lu-cs-col.is-pick .lu-pick-note { display: none; }
+.lu-cs-col.is-pick .lu-pick-list { margin-top: 6px; }
+.lu-cs-col.is-pick .lu-pick-row { padding: 5px 4px; }
+.lu-cs-col.is-pick .lu-pick-text small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.lu-cs-col.is-dragging { opacity: 0.85; }
+
+.lu-cs-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 4px 0 9px;
+  font-family: var(--lu-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lu-gold-2);
+  background: rgba(1, 10, 19, 0.78);
+  border: 1px solid var(--lu-gold-5);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  pointer-events: auto;
+}
+.lu-cs-col.is-dragging .lu-cs-bar { cursor: grabbing; }
+.lu-cs-bar .lu-mark { width: 14px; height: 14px; color: var(--lu-accent); }
+.lu-cs-grip {
+  flex: 1;
+  height: 6px;
+  margin: 0 4px;
+  background-image: radial-gradient(circle, rgba(200, 170, 110, 0.45) 1px, transparent 1.2px);
+  background-size: 5px 3px;
+}
+.lu-cs-fold {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: var(--lu-gold-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lu-cs-fold .lu-icon { width: 14px; height: 14px; transition: transform 200ms var(--lu-ease); }
+.lu-cs-fold:hover { color: var(--lu-gold-1); }
+.lu-cs-fold:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 1px; }
+.lu-cs-col.is-folded .lu-cs-fold .lu-icon { transform: rotate(-90deg); }
+.lu-cs-col.is-folded .lu-cs-cards { display: none; }
+
+.lu-cs-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.lu-cs-cards::-webkit-scrollbar { display: none; }
+.lu-cs-cards > * { pointer-events: auto; }
 
 .lu-card {
   position: relative;

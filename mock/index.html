@@ -21,7 +21,26 @@
   .cs-header { position: absolute; top: 18px; left: 0; right: 0; text-align: center; }
   .cs-phase { font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f0e6d2; }
   .cs-timer { margin-top: 4px; font-size: 34px; font-weight: 700; color: #f0e6d2; font-variant-numeric: tabular-nums; }
-  .cs-team { position: absolute; top: 96px; left: 24px; display: grid; gap: 10px; }
+  .cs-team { position: absolute; top: 96px; display: grid; gap: 10px; }
+  .cs-team.ally { left: 24px; }
+  .cs-team.enemy { right: 24px; }
+  .cs-team.enemy .cs-player { flex-direction: row-reverse; text-align: right; }
+  .cs-team.enemy .cs-player img { border-color: #5c2a2a; }
+  .cs-empty { width: 54px; height: 54px; flex: none; border-radius: 50%; border: 2px dashed #3c3c41; display: block; box-sizing: border-box; }
+  .cs-bans { position: absolute; top: 16px; display: flex; gap: 6px; }
+  .cs-bans.ally { left: 24px; }
+  .cs-bans.enemy { right: 24px; }
+  .cs-ban { position: relative; width: 28px; height: 28px; border: 1px solid #3c3c41; overflow: hidden; }
+  .cs-ban img { width: 100%; height: 100%; filter: grayscale(1) brightness(.6); }
+  .cs-ban::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 2px; background: #c8463c; transform: rotate(-45deg); }
+  .cs-grid-wrap { position: absolute; top: 112px; left: 50%; transform: translateX(-50%); width: 540px; }
+  .cs-grid-bar { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #a09b8c; }
+  .cs-grid-bar .on { color: #f0e6d2; }
+  .cs-grid-bar input { margin-left: auto; width: 150px; height: 26px; background: #010a13; border: 1px solid #463714; color: #f0e6d2; padding: 0 8px; font: inherit; }
+  .cs-grid { display: grid; grid-template-columns: repeat(8, 58px); gap: 10px; }
+  .cs-grid-item { width: 58px; height: 58px; border: 1px solid #3c3c41; overflow: hidden; }
+  .cs-grid-item img { width: 100%; height: 100%; }
+  .is-picking .uikit-background-switcher { filter: blur(6px) brightness(.25); }
   .cs-player { display: flex; align-items: center; gap: 12px; width: 230px; }
   .cs-player img { width: 54px; height: 54px; border-radius: 50%; border: 2px solid #785a28; }
   .cs-player b { display: block; font-size: 14px; color: #f0e6d2; }
@@ -91,13 +110,14 @@ const loot = [
 const mastery = Object.entries(MASTERY).map(([id, pts]) => ({ championId: +id, championPoints: pts }));
 
 const picking = params.get("pick") === "1";
+window.__picking = picking;
 const session = (skinId) => ({
   localPlayerCellId: 2,
   myTeam: [
     { cellId: 0, championId: 266, assignedPosition: "top" }, { cellId: 1, championId: 64, assignedPosition: "jungle" },
     { cellId: 2, championId: picking ? 0 : 222, selectedSkinId: skinId, assignedPosition: "bottom", championPickIntent: 0 },
     { cellId: 3, championId: picking ? 0 : 157, assignedPosition: "middle" }, { cellId: 4, championId: picking ? 0 : 412, championPickIntent: 0, assignedPosition: "utility" } ],
-  theirTeam: [{ cellId: 5, championId: 22 }, { cellId: 6, championId: 51 }, { cellId: 7, championId: picking ? 0 : 238 }, { cellId: 8, championId: 0 }, { cellId: 9, championId: 0 }],
+  theirTeam: [{ cellId: 5, championId: 22 }, { cellId: 6, championId: 51 }, { cellId: 7, championId: picking ? 0 : 238 }, { cellId: 8, championId: picking ? 0 : 89 }, { cellId: 9, championId: picking ? 0 : 10 }],
   actions: [[{ id: 1, actorCellId: 0, type: "pick", completed: true, isInProgress: false, championId: 266 }, { id: 2, actorCellId: 5, type: "pick", completed: true, isInProgress: false, championId: 22 }],
             [{ id: 3, actorCellId: 2, type: "pick", completed: !picking, isInProgress: picking, championId: picking ? 0 : 222 }]],
 });
@@ -164,19 +184,29 @@ function champSelectDom() {
   const center = champSkins.findIndex((s) => s.id === Number(champSkinParam || 222004));
   const vis = [-2, -1, 0, 1, 2].map((o) => champSkins[(center + o + champSkins.length) % champSkins.length]);
   const icon = (id) => `/lol-game-data/assets/v1/champion-icons/${id}.png`;
+  const allies = [[266, "Aatrox", "Top"], [64, "Lee Sin", "Jungle"], [222, "Jinx", "Bottom"], [157, "Yasuo", "Mid"], [412, "Thresh", "Support"]];
+  const enemies = picking ? [[22, "Ashe"], [51, "Caitlyn"], [0, "Picking"], [0, ""], [0, ""]] : [[22, "Ashe"], [51, "Caitlyn"], [238, "Zed"], [89, "Leona"], [10, "Kayle"]];
+  const player = ([id, name, role], i, side) => {
+    const empty = !id || (picking && side === "ally" && i >= 2);
+    return `<div class="cs-player ${side} ${side === "ally" && i === 2 ? "me" : ""}">${empty ? `<i class="cs-empty"></i>` : `<img src="${icon(id)}">`}<div><b>${empty ? (side === "ally" && i === 2 ? "Picking" : name || "") : name}</b><span>${side === "ally" ? role : ""}</span></div></div>`;
+  };
+  const bans = (ids) => ids.map((id) => `<div class="cs-ban"><img src="${icon(id)}"></div>`).join("");
+  const grid = [1, 103, 84, 12, 32, 34, 22, 136, 268, 432, 53, 63, 201, 51, 164, 69, 31, 42, 122, 131, 119, 36, 245, 60, 28, 81, 9, 114, 105, 3, 41, 86].map((id) => `<div class="cs-grid-item"><img src="${icon(id)}"></div>`).join("");
   document.body.insertAdjacentHTML("beforeend", `
-  <div class="champion-select">
+  <div class="champion-select ${picking ? "is-picking" : ""}">
     <div class="uikit-background-switcher"></div>
-    <div class="cs-header"><div class="cs-phase">Choose your loadout!</div><div class="cs-timer">24</div></div>
-    <div class="cs-team">
-      ${[[157, "Yasuo", "Mid"], [99, "Lux", "Support"], [222, "Jinx", "Bottom"], [81, "Ezreal", "Top"], [103, "Ahri", "Jungle"]].map(([id, n, r], i) => `<div class="cs-player ${i === 2 ? "me" : ""}"><img src="${icon(id)}"><div><b>${n}</b><span>${r}</span></div></div>`).join("")}
-    </div>
+    <div class="cs-bans ally">${bans([555, 777, 147, 157, 54])}</div>
+    <div class="cs-bans enemy">${bans([233, 799, 360, 99, 875])}</div>
+    <div class="cs-header"><div class="cs-phase">${picking ? "Choose your champion!" : "Choose your loadout!"}</div><div class="cs-timer">${picking ? "17" : "24"}</div></div>
+    <div class="cs-team ally">${allies.map((a, i) => player(a, i, "ally")).join("")}</div>
+    <div class="cs-team enemy">${enemies.map((e, i) => player(e, i, "enemy")).join("")}</div>
+    ${picking ? `<div class="cs-grid-wrap"><div class="cs-grid-bar"><span>Top</span><span>Jungle</span><span>Mid</span><span class="on">Bottom</span><span>Support</span><input placeholder="Search"></div><div class="cs-grid">${grid}</div></div>` : ""}
     <div class="cs-bottom">
-      <div class="skin-name-text">${vis[2].name}</div>
-      <div class="skin-selection-carousel">${vis.map((s, i) => `<div class="skin-selection-item skin-carousel-offset-${i} ${OWNED.has(s.id) || s.isBase ? "" : "disabled"}"><img src="${s.tilePath}"></div>`).join("")}</div>
+      ${picking ? "" : `<div class="skin-name-text">${vis[2].name}</div>
+      <div class="skin-selection-carousel">${vis.map((s, i) => `<div class="skin-selection-item skin-carousel-offset-${i} ${OWNED.has(s.id) || s.isBase ? "" : "disabled"}"><img src="${s.tilePath}"></div>`).join("")}</div>`}
       <div class="cs-lock">Lock In</div>
     </div>
-    <div class="cs-chat">Ezreal: gl hf<br>Lux: mid jinx?</div>
+    <div class="cs-chat">Yasuo: gl hf<br>Thresh: hook into jinx ult</div>
     <div class="cs-loadout"><div></div><div></div><div></div></div>
   </div>`);
 }

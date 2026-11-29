@@ -13,7 +13,7 @@ import { history, onHistory, champFacts } from "./history.js";
 import { matchup, bestGame, smartPick, roleFromPosition } from "./analysis.js";
 import { fillChampNames } from "./filmroom.js";
 
-const cs = { session: null, mu: null, pick: null, muOpen: true, facts: new Map(), factsFor: "" };
+const cs = { session: null, mu: null, pick: null, muOpen: true, muOpenPick: false, facts: new Map(), factsFor: "" };
 
 const champ = (id) => data.championById.get(id) || null;
 const name = (id) => (champ(id) ? champ(id).name : "this champion");
@@ -87,14 +87,26 @@ function renderMatchup(col, session) {
   const enemies = (session.theirTeam || []).map((p) => p.championId).filter(Boolean);
   const m = matchup(history.records, champId, enemies);
   const best = bestGame(history.records, champId);
+  // During the pick phase space is tight: the card starts folded to one line.
+  const picking = Boolean(myPickAction(session));
+  const open = picking ? cs.muOpenPick : cs.muOpen;
   const head = h(
     "button",
-    { class: "lu-mu-head", "aria-expanded": cs.muOpen ? "true" : "false", onclick: () => ((cs.muOpen = !cs.muOpen), render()) },
+    {
+      class: "lu-mu-head",
+      "aria-expanded": open ? "true" : "false",
+      onclick: () => {
+        if (picking) cs.muOpenPick = !cs.muOpenPick;
+        else cs.muOpen = !cs.muOpen;
+        render();
+      },
+    },
     h("span", { class: "lu-card-name" }, `Your ${name(champId)}`),
     h("span", { class: "lu-mu-record" }, m.mine.games ? `${m.mine.wins} wins in ${m.mine.games}` : "No recent games")
   );
-  if (!cs.muOpen) return fill(cs.mu, head);
-  const lines = m.vs.map((v) => {
+  if (!open) return fill(cs.mu, head);
+  // Three opponents keep the card short enough for the runes button to stay in view.
+  const lines = m.vs.slice(0, 3).map((v) => {
     const record = `${v.wins} ${v.wins === 1 ? "win" : "wins"} in ${v.games}`;
     const who = v.scope === "any" ? `Against ${name(v.champ)} on any champion` : `Against ${name(v.champ)}`;
     const killed = v.killedBy >= 3 ? ` Killed you ${v.killedBy} times${v.earlyShare >= 0.6 ? ", mostly before 10 minutes" : ""}.` : "";
@@ -182,7 +194,7 @@ async function renderPick(col, session) {
         )
       )
     ),
-    h("p", { class: "lu-card-note" }, "Click to hover. Locking in stays your call.")
+    h("p", { class: "lu-card-note lu-pick-note" }, "Click to hover. Locking in stays your call.")
   );
 }
 
@@ -196,6 +208,9 @@ function render() {
   }
   const col = csColumn();
   if (!col) return;
+  // The column has two default spots: a compact corner while the champion
+  // grid is open, the side of the splash once you have picked.
+  col.closest(".lu-cs-col").classList.toggle("is-pick", Boolean(myPickAction(session)));
   renderMatchup(col, session);
   renderPick(col, session);
 }

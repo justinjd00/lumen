@@ -59,7 +59,7 @@ function mount() {
   root.style.isolation = "isolate";
 
   st.layers = [0, 1].map(() => h("div", { class: "lu-stage-layer" }));
-  st.card = h("aside", { class: "lu-card", "aria-live": "polite" });
+  st.card = h("aside", { class: "lu-card lu-skincard", "aria-live": "polite" });
   st.el = h(
     "div",
     { id: "lu-stage", class: getSettings().motion ? "lu-motion" : "" },

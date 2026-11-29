@@ -14,6 +14,7 @@ export const icons = {
   shard: wrap('<path d="M10 2.5 15 8l-5 9.5L5 8Z"/><path d="M5 8h10"/>'),
   tag: wrap('<path d="M3 3h7l7 7-7 7-7-7Z"/><circle cx="7" cy="7" r="1.2"/>'),
   arrow: wrap('<path d="M4 10h12M11 5l5 5-5 5"/>'),
+  chevron: wrap('<path d="m5 8 5 5 5-5"/>'),
   play: wrap('<path d="M7 5v10l8-5Z"/>'),
   image: wrap('<path d="M3 4h14v12H3Z"/><path d="m3 13 4-4 4 4 2-2 4 4"/>'),
   // The Lumen mark: a lens flare inside the client's diamond.

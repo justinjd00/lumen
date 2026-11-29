@@ -71,7 +71,38 @@ await b.close();
   ok2((await p.textContent("#mock-toasts")).includes("All rune pages are in use"), "full rune pages: user is told why");
   await p.close();
 
-  p = await open("?scene=champselect&pick=1");
+  // The card column never covers the enemy team or the bans, in both phases.
+  const clear = (p) =>
+    p.evaluate(() => {
+      const col = document.querySelector(".lu-cs-col").getBoundingClientRect();
+      const hit = (s) => [...document.querySelectorAll(s)].some((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width && !(r.right <= col.left || r.left >= col.right || r.bottom <= col.top || r.top >= col.bottom);
+      });
+      return !hit(".cs-team.enemy .cs-player img, .cs-team.enemy .cs-empty, .cs-team.enemy b, .cs-bans .cs-ban");
+    });
+  p = await open("?scene=champselect&toasts=0");
+  ok2(await clear(p), "loadout: cards keep enemy team and bans visible");
+  await p.click(".lu-cs-fold");
+  ok2(await p.evaluate(() => getComputedStyle(document.querySelector(".lu-cs-cards")).display === "none"), "Lumen bar folds the cards away");
+  await p.reload(); await p.waitForFunction(() => window.__ready); await p.waitForTimeout(600);
+  ok2(await p.evaluate(() => document.querySelector(".lu-cs-col").classList.contains("is-folded")), "fold survives a reload");
+  await p.click(".lu-cs-fold");
+  const bar = await p.$(".lu-cs-bar span");
+  const bb = await bar.boundingBox();
+  await p.mouse.move(bb.x + 5, bb.y + 5); await p.mouse.down();
+  await p.mouse.move(bb.x - 300, bb.y + 120, { steps: 6 }); await p.mouse.up();
+  const moved = await p.evaluate(() => document.querySelector(".lu-cs-col").getBoundingClientRect().left);
+  ok2(Math.abs(moved - (bb.x - 300 - 9)) < 30, "bar drags the column");
+  await p.reload(); await p.waitForFunction(() => window.__ready); await p.waitForTimeout(600);
+  const kept = await p.evaluate(() => document.querySelector(".lu-cs-col").getBoundingClientRect().left);
+  ok2(Math.abs(kept - moved) < 3, "dragged position survives a reload");
+  await p.dblclick(".lu-cs-bar span");
+  ok2(await clear(p), "double-click puts it back in its default spot");
+  await p.close();
+
+  p = await open("?scene=champselect&pick=1&toasts=0");
+  ok2(await clear(p), "pick phase: cards keep enemy team and bans visible");
   await p.click(".lu-pick-row");
   await p.waitForTimeout(200);
   r = (await reqs(p)).find((x) => x.method === "PATCH");
