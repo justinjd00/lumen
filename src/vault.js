@@ -16,7 +16,7 @@ const ui = {
   championId: 0,
   skinId: 0, // detail open when set
   query: "",
-  hideOwned: false,
+  owned: "all", // all | owned | missing  (collection filter, kept while switching champions)
   settingsOpen: false,
   el: null,
   lastFocus: null,
@@ -224,7 +224,11 @@ function collectionMain() {
   ]
     .filter(Boolean)
     .join(" ");
-  const skins = c.skins.filter((s) => !ui.hideOwned || !s.owned);
+  const skins = c.skins.filter((s) => (ui.owned === "owned" ? s.owned && !s.isBase : ui.owned === "missing" ? !s.owned : true));
+  const empty =
+    ui.owned === "owned"
+      ? `You don’t own a ${c.name} skin yet. Switch to “Not owned” to see what’s out there.`
+      : `You own every ${c.name} skin. Switch to “Owned” to see them.`;
   return h(
     "div",
     { class: "lu-main" },
@@ -233,16 +237,24 @@ function collectionMain() {
       { class: "lu-head" },
       h("div", null, h("h2", { class: "lu-title" }, c.name), h("p", { class: "lu-sub" }, sentence)),
       h(
-        "label",
-        { class: "lu-toggle" },
-        h("input", { type: "checkbox", checked: ui.hideOwned, onchange: (e) => ((ui.hideOwned = e.target.checked), render()) }),
-        h("span", { class: "lu-toggle-box" }),
-        "Hide owned"
+        "div",
+        { class: "lu-seg", role: "radiogroup", "aria-label": "Show skins" },
+        [
+          ["all", "All"],
+          ["owned", `Owned ${c.ownedCount}`],
+          ["missing", `Not owned ${c.totalCount - c.ownedCount}`],
+        ].map(([v, label]) =>
+          h(
+            "button",
+            { class: "lu-seg-btn" + (ui.owned === v ? " is-on" : ""), role: "radio", "aria-checked": ui.owned === v ? "true" : "false", onclick: () => ((ui.owned = v), render()) },
+            label
+          )
+        )
       )
     ),
     skins.length
       ? h("div", { class: "lu-grid" }, skins.map(skinCard))
-      : h("p", { class: "lu-empty" }, `You own every ${c.name} skin. Turn off “Hide owned” to see them.`)
+      : h("p", { class: "lu-empty" }, empty)
   );
 }
 

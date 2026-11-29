@@ -2669,7 +2669,8 @@ var ui = {
   skinId: 0,
   // detail open when set
   query: "",
-  hideOwned: false,
+  owned: "all",
+  // all | owned | missing  (collection filter, kept while switching champions)
   settingsOpen: false,
   el: null,
   lastFocus: null
@@ -2855,7 +2856,8 @@ function collectionMain() {
     missing2 && c.completeCost ? `${fmt(c.completeCost)} RP to complete${euro(c.completeCost) ? ` (${euro(c.completeCost)})` : ""}.` : missing2 ? "" : "Complete collection.",
     deals ? `${deals} on sale right now.` : ""
   ].filter(Boolean).join(" ");
-  const skins = c.skins.filter((s2) => !ui.hideOwned || !s2.owned);
+  const skins = c.skins.filter((s2) => ui.owned === "owned" ? s2.owned && !s2.isBase : ui.owned === "missing" ? !s2.owned : true);
+  const empty = ui.owned === "owned" ? `You don\u2019t own a ${c.name} skin yet. Switch to \u201CNot owned\u201D to see what\u2019s out there.` : `You own every ${c.name} skin. Switch to \u201COwned\u201D to see them.`;
   return h(
     "div",
     { class: "lu-main" },
@@ -2864,14 +2866,22 @@ function collectionMain() {
       { class: "lu-head" },
       h("div", null, h("h2", { class: "lu-title" }, c.name), h("p", { class: "lu-sub" }, sentence)),
       h(
-        "label",
-        { class: "lu-toggle" },
-        h("input", { type: "checkbox", checked: ui.hideOwned, onchange: (e) => (ui.hideOwned = e.target.checked, render2()) }),
-        h("span", { class: "lu-toggle-box" }),
-        "Hide owned"
+        "div",
+        { class: "lu-seg", role: "radiogroup", "aria-label": "Show skins" },
+        [
+          ["all", "All"],
+          ["owned", `Owned ${c.ownedCount}`],
+          ["missing", `Not owned ${c.totalCount - c.ownedCount}`]
+        ].map(
+          ([v, label]) => h(
+            "button",
+            { class: "lu-seg-btn" + (ui.owned === v ? " is-on" : ""), role: "radio", "aria-checked": ui.owned === v ? "true" : "false", onclick: () => (ui.owned = v, render2()) },
+            label
+          )
+        )
       )
     ),
-    skins.length ? h("div", { class: "lu-grid" }, skins.map(skinCard)) : h("p", { class: "lu-empty" }, `You own every ${c.name} skin. Turn off \u201CHide owned\u201D to see them.`)
+    skins.length ? h("div", { class: "lu-grid" }, skins.map(skinCard)) : h("p", { class: "lu-empty" }, empty)
   );
 }
 function detail() {

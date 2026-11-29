@@ -12,6 +12,11 @@ ok(JSON.parse(await p.evaluate(() => localStorage.getItem("lumen.wishlist"))).in
 await p.fill(".lu-search", "ahr"); ok((await p.$$eval(".lu-champ", (e) => e.length)) === 1, "search filters rail");
 ok((await p.$eval(".lu-search", (e) => document.activeElement === e)), "search keeps focus while typing");
 await p.keyboard.press("Enter"); ok((await p.textContent(".lu-title")) === "Ahri", "enter selects first champion");
+await p.click(".lu-head .lu-seg-btn:nth-child(2)");
+ok((await p.$$eval(".lu-skin", (els) => els.every((e) => e.classList.contains("is-owned")))) && (await p.$$(".lu-skin")).length > 0, "owned filter shows only owned skins");
+await p.click(".lu-head .lu-seg-btn:nth-child(3)");
+ok((await p.$$eval(".lu-skin", (els) => els.every((e) => !e.classList.contains("is-owned")))), "not-owned filter hides owned skins");
+await p.click(".lu-head .lu-seg-btn:nth-child(1)");
 await p.click(".lu-skin:nth-child(3)"); ok(!!(await p.$(".lu-detail")), "card opens detail");
 await p.keyboard.press("Escape"); ok(!(await p.$(".lu-detail")) && !!(await p.$("#lu-vault")), "esc closes detail first");
 await p.keyboard.press("Escape"); ok(!(await p.$("#lu-vault")), "esc closes vault");
