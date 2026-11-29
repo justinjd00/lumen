@@ -179,6 +179,12 @@ if (params.get("fresh") !== "0") {
 }
 
 // ---------- scenes ----------
+function attachShadowTitle(name) {
+  const host = document.querySelector(".x-shadow-host");
+  if (!host) return;
+  const root = host.attachShadow({ mode: "open" });
+  root.innerHTML = `<style>div{font:italic 600 20px serif;color:#f0e6d2;text-align:center}</style><div>${name}</div>`;
+}
 function champSelectDom() {
   const champSkins = Object.values(skins).filter((s) => Math.floor(s.id / 1000) === 222).sort((a, b) => a.id - b.id);
   const center = champSkins.findIndex((s) => s.id === Number(champSkinParam || 222004));
@@ -202,7 +208,7 @@ function champSelectDom() {
     <div class="cs-team enemy">${enemies.map((e, i) => player(e, i, "enemy")).join("")}</div>
     ${picking ? `<div class="cs-grid-wrap"><div class="cs-grid-bar"><span>Top</span><span>Jungle</span><span>Mid</span><span class="on">Bottom</span><span>Support</span><input placeholder="Search"></div><div class="cs-grid">${grid}</div></div>` : ""}
     <div class="cs-bottom">
-      ${picking ? "" : `<div class="${params.get("nameclass") || "skin-name-text"}">${params.get("label") || vis[2].name}</div>
+      ${picking ? "" : `${params.get("shadow") ? `<div class="x-shadow-host"></div>` : `<div class="${params.get("nameclass") || "skin-name-text"}">${params.get("label") || vis[2].name}</div>`}
       <div class="skin-selection-carousel">${vis.map((s, i) => `<div class="skin-selection-item skin-carousel-offset-${i} ${OWNED.has(s.id) || s.isBase ? "" : "disabled"}"><img src="${s.tilePath}"></div>`).join("")}</div>`}
       <div class="cs-lock">Lock In</div>
     </div>
@@ -211,7 +217,7 @@ function champSelectDom() {
   </div>`);
 }
 
-if (scene === "champselect") champSelectDom();
+if (scene === "champselect") { champSelectDom(); if (params.get("shadow")) attachShadowTitle(Object.values(skins).find((k) => k.id === Number(champSkinParam || 222004)).name); }
 else document.body.insertAdjacentHTML("beforeend", `<div class="client-nav"><span class="client-play">Play</span><span>Home</span><span>TFT</span><span>Collection</span><span>Store</span></div><div class="client-home"></div>
   <section class="mock-sidebar"><div class="alpha-version-panel">
     <div class="chat-toggle-button lol-social-chat-toggle-button"><div class="chat-button">&#9993;</div></div>

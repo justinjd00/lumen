@@ -236,16 +236,31 @@ function readCarouselName() {
   if (!root || !st.championId) return "";
   const names = new Map(skinsForChampion(st.championId).filter((k) => !k.isBase).map((k) => [k.name.toLowerCase(), k.name]));
   if (!names.size) return "";
-  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    const t = n.nodeValue.trim().toLowerCase();
-    if (!t || !names.has(t)) continue;
-    const el = n.parentElement;
-    if (!el || el.closest(".lu-cs-col, #lu-stage")) continue;
-    if (!el.getClientRects().length) continue;
-    return names.get(t);
+  return findText(root, names) || "";
+}
+
+// Depth-first text search that also enters shadow roots (the client's
+// lol-uikit components keep their text there).
+function findText(node, names, depth = 0) {
+  if (depth > 40) return null;
+  for (let c = node.firstChild; c; c = c.nextSibling) {
+    if (c.nodeType === 3) {
+      const t = c.nodeValue.trim().toLowerCase();
+      if (t && names.has(t)) {
+        const el = c.parentElement || (node.host ? node.host : null);
+        if (el && !el.closest?.(".lu-cs-col, #lu-stage") && el.getClientRects().length) return names.get(t);
+      }
+    } else if (c.nodeType === 1) {
+      if (c.id === "lu-stage" || c.classList.contains("lu-cs-col")) continue;
+      if (c.shadowRoot) {
+        const hit = findText(c.shadowRoot, names, depth + 1);
+        if (hit) return hit;
+      }
+      const hit = findText(c, names, depth + 1);
+      if (hit) return hit;
+    }
   }
-  return "";
+  return null;
 }
 
 function watchDom() {

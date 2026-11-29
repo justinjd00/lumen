@@ -98,6 +98,8 @@ await b.close();
   const kept = await p.evaluate(() => document.querySelector(".lu-cs-col").getBoundingClientRect().left);
   ok2(Math.abs(kept - moved) < 3, "dragged position survives a reload");
   await p.dblclick(".lu-cs-bar span");
+  await p.click(".lu-cs-bar span");
+  ok2(await clear(p) && !(await p.evaluate(() => document.querySelector(".lu-cs-col").classList.contains("is-placed"))), "a plain click on the bar does not move it");
   ok2(await clear(p), "double-click puts it back in its default spot");
   await p.close();
 
@@ -110,6 +112,9 @@ await b.close();
   // Real client: the title element has another class. Found by its text.
   p = await open("?scene=champselect&skin=222038&sel=222004&nameclass=x-title&toasts=0");
   ok2((await p.textContent(".lu-skincard .lu-card-name")).trim().toLowerCase() === "battle cat jinx" && (await p.isVisible(".lu-skincard")), "unowned preview found by title text, any class");
+  await p.close();
+  p = await open("?scene=champselect&skin=222038&sel=222004&shadow=1&toasts=0");
+  ok2(await p.isVisible(".lu-skincard") && (await p.textContent(".lu-skincard .lu-card-name")).trim().toLowerCase() === "battle cat jinx", "unowned preview found inside a shadow root");
   await p.close();
   p = await open("?scene=champselect&skin=222038&toasts=0");
   ok2((await p.textContent(".lu-skincard .lu-card-name")).trim().toLowerCase() === "battle cat jinx", "unowned skin: carousel preview still shows it");

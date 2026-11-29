@@ -22,7 +22,7 @@ export function findRoot() {
 
 function applyPosition(col, root) {
   const pos = loadKey(KEY_POS, null);
-  if (!pos) {
+  if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) {
     col.style.left = col.style.top = "";
     col.classList.remove("is-placed");
     return;
@@ -61,13 +61,15 @@ function makeBar(col, root) {
     if (e.button !== 0 || e.target.closest(".lu-cs-fold")) return;
     const r = root.getBoundingClientRect();
     const c = col.getBoundingClientRect();
-    drag = { dx: e.clientX - c.left, dy: e.clientY - c.top, r, w: c.width };
+    drag = { dx: e.clientX - c.left, dy: e.clientY - c.top, r, w: c.width, x0: e.clientX, y0: e.clientY, moved: false };
     bar.setPointerCapture(e.pointerId);
     col.classList.add("is-dragging");
     e.preventDefault();
   });
   bar.addEventListener("pointermove", (e) => {
     if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 4) return;
+    drag.moved = true;
     const left = Math.max(0, Math.min(drag.r.width - drag.w, e.clientX - drag.r.left - drag.dx));
     const top = Math.max(0, Math.min(drag.r.height - 40, e.clientY - drag.r.top - drag.dy));
     col.style.left = `${Math.round(left)}px`;
@@ -76,9 +78,11 @@ function makeBar(col, root) {
   });
   const end = () => {
     if (!drag) return;
-    const r = drag.r;
+    const { r, moved } = drag;
     drag = null;
     col.classList.remove("is-dragging");
+    // A click without movement is not a move: keep whatever was saved.
+    if (!moved) return;
     saveKey(KEY_POS, { x: parseFloat(col.style.left) / r.width, y: parseFloat(col.style.top) / r.height });
   };
   bar.addEventListener("pointerup", end);

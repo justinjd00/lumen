@@ -1772,7 +1772,7 @@ function findRoot() {
 }
 function applyPosition(col, root) {
   const pos = loadKey(KEY_POS, null);
-  if (!pos) {
+  if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) {
     col.style.left = col.style.top = "";
     col.classList.remove("is-placed");
     return;
@@ -1807,13 +1807,15 @@ function makeBar(col, root) {
     if (e.button !== 0 || e.target.closest(".lu-cs-fold")) return;
     const r = root.getBoundingClientRect();
     const c = col.getBoundingClientRect();
-    drag = { dx: e.clientX - c.left, dy: e.clientY - c.top, r, w: c.width };
+    drag = { dx: e.clientX - c.left, dy: e.clientY - c.top, r, w: c.width, x0: e.clientX, y0: e.clientY, moved: false };
     bar.setPointerCapture(e.pointerId);
     col.classList.add("is-dragging");
     e.preventDefault();
   });
   bar.addEventListener("pointermove", (e) => {
     if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 4) return;
+    drag.moved = true;
     const left2 = Math.max(0, Math.min(drag.r.width - drag.w, e.clientX - drag.r.left - drag.dx));
     const top = Math.max(0, Math.min(drag.r.height - 40, e.clientY - drag.r.top - drag.dy));
     col.style.left = `${Math.round(left2)}px`;
@@ -1822,9 +1824,10 @@ function makeBar(col, root) {
   });
   const end = () => {
     if (!drag) return;
-    const r = drag.r;
+    const { r, moved } = drag;
     drag = null;
     col.classList.remove("is-dragging");
+    if (!moved) return;
     saveKey(KEY_POS, { x: parseFloat(col.style.left) / r.width, y: parseFloat(col.style.top) / r.height });
   };
   bar.addEventListener("pointerup", end);
@@ -2046,16 +2049,28 @@ function readCarouselName() {
   if (!root || !st.championId) return "";
   const names = new Map(skinsForChampion(st.championId).filter((k) => !k.isBase).map((k) => [k.name.toLowerCase(), k.name]));
   if (!names.size) return "";
-  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    const t = n.nodeValue.trim().toLowerCase();
-    if (!t || !names.has(t)) continue;
-    const el2 = n.parentElement;
-    if (!el2 || el2.closest(".lu-cs-col, #lu-stage")) continue;
-    if (!el2.getClientRects().length) continue;
-    return names.get(t);
+  return findText(root, names) || "";
+}
+function findText(node, names, depth = 0) {
+  if (depth > 40) return null;
+  for (let c = node.firstChild; c; c = c.nextSibling) {
+    if (c.nodeType === 3) {
+      const t = c.nodeValue.trim().toLowerCase();
+      if (t && names.has(t)) {
+        const el2 = c.parentElement || (node.host ? node.host : null);
+        if (el2 && !el2.closest?.(".lu-cs-col, #lu-stage") && el2.getClientRects().length) return names.get(t);
+      }
+    } else if (c.nodeType === 1) {
+      if (c.id === "lu-stage" || c.classList.contains("lu-cs-col")) continue;
+      if (c.shadowRoot) {
+        const hit2 = findText(c.shadowRoot, names, depth + 1);
+        if (hit2) return hit2;
+      }
+      const hit = findText(c, names, depth + 1);
+      if (hit) return hit;
+    }
   }
-  return "";
+  return null;
 }
 function watchDom() {
   if (st.domObserver) return;
