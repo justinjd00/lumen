@@ -12,7 +12,9 @@ A [Pengu Loader](https://pengu.lol) plugin for the League of Legends client.
 [![Pengu Loader](https://img.shields.io/badge/Pengu%20Loader-1.1%2B-0ac8b9)](https://pengu.lol)
 [![License: MIT](https://img.shields.io/badge/license-MIT-785a28)](LICENSE)
 
-<img src="docs/media/champ-select.webp" width="860" alt="Champ select with Lumen: the background follows the skin you are on and a card shows whether you own it and what it costs" />
+<img src="docs/media/champ-select.jpg" width="860" alt="Real League client in champ select with Lumen: the Pool Party Graves splash fills the background and a slim Lumen panel under the enemy team shows the record against Pantheon and Nautilus" />
+
+<sub>Real client, German locale. Lumen speaks English and German.</sub>
 
 </div>
 
@@ -26,14 +28,12 @@ Everything runs inside your client. No account, no server, no API key, nothing l
 2. Download **`Lumen.zip`** from the [latest release](https://github.com/justinjd00/lumen/releases/latest) and unzip it into Pengu's `plugins` folder (Pengu Loader → Plugins → Open folder). You should end up with `plugins/Lumen/index.js`.
 3. Restart the League client.
 
-Open Lumen with the button in the bottom left corner, with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd>, or from Pengu's command bar.
+Open Lumen with the Lumen button next to the microphone in the bottom right, with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd>, or from Pengu's command bar.
 
 ## Skins
 
 ### Reactive champ select
-The background becomes the full splash art of the skin you are on, with a slow drift and a wash in the skin's own colours. Skins with an animated splash play it. A small card says whether you own the skin and what it costs right now, and puts it on your wishlist with one click.
-
-<img src="docs/media/champ-select-deal.jpg" width="860" alt="Champ select showing Battle Cat Jinx on sale with the wishlist button" />
+The background becomes the full splash art of the skin you are on, with a slow drift and a wash in the skin's own colours. Skins with an animated splash play it. For a skin you don't own, a slim row says what it costs right now and puts it on your wishlist with one click. Lumen keeps to one slot under the enemy team, so the splash, the carousel, both teams and the chat stay free.
 
 ### Vault, wishlist and deals
 Every skin for every champion, sorted by your mastery. Owned skins in full colour, the rest muted, with a filter for all, owned or not owned. Each champion shows what it would cost to complete. The wishlist is matched against the weekly sale, your Your Shop offers and the skin shards in your loot ("You have a shard. Upgrade for 1,050 orange essence, you have enough."). You get a notice once when a wishlisted skin gets cheaper.
@@ -67,9 +67,9 @@ Compare any game with your best game on the same champion: the ghost's route on 
 <img src="docs/media/ghost-run.jpg" width="860" alt="Ghost Run: dashed route of your best game and a CS comparison line" />
 
 ### Matchup Memory and Smart Pick
-In champ select: your record on the champion you hover, your record against the enemy picks, and one click to use the runes from your best game on it. During your pick turn, up to three champions from your own pool that fit this draft, each with its reason. Clicking hovers. Locking in stays your call.
+In champ select: your record on the champion you hover, your record against the enemy picks (records from four games or fewer are drawn quieter), and one click to use the runes from your best game on it, offered only when that game has complete rune data. During your pick turn, up to three champions from your own pool that fit this draft, each with its reason. Clicking hovers. Locking in stays your call.
 
-<img src="docs/media/smart-pick.jpg" width="860" alt="Smart Pick card with suggestions from your own pool" />
+<img src="docs/media/smart-pick.jpg" width="860" alt="Real League client in the pick phase: the champion grid stays free and Lumen picks Sylas, Karthus and Graves sit under the enemy team" />
 
 ### Tilt Guard
 Off until you turn it on. After a losing streak, your next solo queue waits a few minutes, with *Queue anyway* one click away. In a party it only tells you, so your friends never get pulled out of queue.

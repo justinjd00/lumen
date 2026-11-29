@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+- Champ select fits the real client: one slim panel under the enemy team, drawn like the client's own rows. The splash, carousel, both teams, the champion grid and the chat stay free.
+- Lumen speaks German and English, following the client's language.
+- Pick phase: suggestions sit in one line each. Ban phase: Lumen stays out of the way.
+- The skin row appears only for skins you don't own. For owned skins the selected skin from the session is used, so the card can no longer show the wrong skin.
+- Matchups from four games or fewer are drawn quieter. Runes are offered only from a game with complete rune data.
+- The panel can be dragged or folded; a plain click no longer moves it. No loose launcher next to the champ select chat.
+- README screenshots come from a real client.
+
 ## 0.2.1, 2026-11-29
 
 - The corner button opens the Vault on click again. The client's own window layers could swallow the click; Lumen's buttons now sit above them and catch clicks on their area first.

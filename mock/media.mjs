@@ -1,5 +1,6 @@
-// Renders the README media from the preview client: screenshots of every
-// feature and an animated champ select clip. Run with the preview server up:
+// Renders README media from the preview client. Champ select images come from
+// the real client (docs/media/champ-select.jpg, smart-pick.jpg) and are not
+// rendered here. Run with the preview server up:
 //   npm run preview & node mock/media.mjs
 import { chromium } from "playwright-core";
 import { mkdirSync, rmSync } from "node:fs";
@@ -10,8 +11,6 @@ const OUT = "docs/media";
 mkdirSync(OUT, { recursive: true });
 
 const shots = {
-  "champ-select": "scene=champselect",
-  "champ-select-deal": "scene=champselect&skin=222038",
   vault: "scene=vault",
   "skin-detail": "scene=detail&skin=222051",
   wishlist: "scene=wishlist&eur=8",
@@ -19,7 +18,6 @@ const shots = {
   "film-room": "scene=film&death=1",
   "death-map": "scene=film&mode=deaths",
   "ghost-run": "scene=film&ghost=1",
-  "smart-pick": "scene=champselect&pick=1",
   "tilt-guard": "scene=tilt",
 };
 
@@ -47,36 +45,4 @@ for (const [name, q] of Object.entries(only === "clip" ? {} : shots)) {
   await p.close();
 }
 
-// Animated champ select: scroll through four Jinx skins like the carousel does.
-const p = await page("scene=champselect&skin=222004");
-const frames = "/tmp/lumen-frames";
-rmSync(frames, { recursive: true, force: true });
-mkdirSync(frames);
-const order = [
-  ["Star Guardian Jinx", 222004],
-  ["Battle Cat Jinx", 222038],
-  ["Arcane Fractured Jinx", 222060],
-  ["Odyssey Jinx", 222013],
-];
-let n = 0;
-const tiles = await p.evaluate(async () => {
-  const all = await (await fetch("/lol-game-data/assets/v1/skins.json")).json();
-  return Object.fromEntries(Object.values(all).map((s) => [s.id, s.tilePath]));
-});
-for (const [label, id] of order) {
-  await p.evaluate(([t, tile]) => {
-    document.querySelector(".skin-name-text").textContent = t;
-    const center = document.querySelector(".skin-carousel-offset-2");
-    center.classList.remove("disabled");
-    center.querySelector("img").src = tile;
-  }, [label, tiles[id]]);
-  for (let i = 0; i < 22; i++) {
-    await p.screenshot({ path: `${frames}/${String(n++).padStart(4, "0")}.png` });
-    await p.waitForTimeout(70);
-  }
-}
 await browser.close();
-execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "11", "-i", `${frames}/%04d.png`,
-  "-vf", "scale=900:-1:flags=lanczos", "-c:v", "libwebp_anim", "-lossless", "0", "-quality", "65",
-  "-compression_level", "6", "-loop", "0", `${OUT}/champ-select.webp`]);
-console.log("clip done");

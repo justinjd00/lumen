@@ -1223,6 +1223,7 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-tilt-stat { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--lu-grey-1); }
 .lu-tilt-foot { margin: 18px 0 0; font-size: 12px; color: var(--lu-grey-2); }
 #lu-tilt .lu-btn:focus-visible { outline: 2px solid var(--lu-gold-3); outline-offset: 2px; }
+#lu-launcher[hidden] { display: none !important; }
 `;
 
 // src/lcu.js

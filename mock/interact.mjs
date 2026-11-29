@@ -122,6 +122,7 @@ await b.close();
   await p.close();
 
   p = await open("?scene=champselect&lang=de&skin=222038&toasts=0");
+  ok2(!(await p.isVisible("#lu-launcher")), "champ select: no loose launcher by the chat");
   ok2((await p.textContent(".lu-mu-runes")).includes("Runen") && (await p.textContent(".lu-mu-head")).startsWith("Dein"), "German client: champ select panel in German");
   ok2((await p.textContent(".lu-skincard .lu-card-price")).includes("noch"), "German client: time left in German");
   await p.close();
