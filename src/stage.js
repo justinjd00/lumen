@@ -168,38 +168,40 @@ function priceLine(skin) {
 
 function renderCard(skin) {
   if (!st.card) return;
+  // Owned skins need no card: the client already says you have it. The card
+  // still holds the name so the state is inspectable.
+  const quiet = skin.owned || skin.isBase;
+  st.card.classList.toggle("is-quiet", quiet);
   const wished = isWished(skin.id);
-  const meta = [skin.line, skin.rarity].filter(Boolean).join("  ·  ");
   const deadline = skin.offer ? timeLeft(skin.offer.endDate) : skin.sale ? timeLeft(skin.sale.endDate) : "";
   fill(
     st.card,
-    h("div", { class: "lu-card-name" }, skin.isBase ? skin.champion : skin.name),
-    meta ? h("div", { class: "lu-card-meta" }, meta) : null,
-    h("div", { class: "lu-card-price" }, priceLine(skin)),
-    deadline ? h("div", { class: "lu-card-note" }, deadline) : null,
+    h(
+      "div",
+      { class: "lu-skin-text" },
+      h("div", { class: "lu-card-name", title: [skin.name, skin.line, skin.rarity].filter(Boolean).join(" · ") }, skin.isBase ? skin.champion : skin.name),
+      h("div", { class: "lu-card-price" }, priceLine(skin), deadline ? h("span", { class: "lu-state is-muted" }, deadline) : null)
+    ),
     h(
       "div",
       { class: "lu-card-actions" },
-      !skin.owned && !skin.isBase
-        ? h(
+      quiet
+        ? null
+        : h(
             "button",
             {
-              class: "lu-btn lu-btn-quiet" + (wished ? " is-on" : ""),
+              class: "lu-iconbtn" + (wished ? " is-on" : ""),
               "aria-pressed": wished ? "true" : "false",
+              "aria-label": wished ? "Remove from wishlist" : "Add to wishlist",
               title: wished ? "Remove from wishlist" : "Add to wishlist",
-              onclick: () => {
-                toggleWish(skin.id);
-              },
+              onclick: () => toggleWish(skin.id),
             },
-            svg(wished ? icons.heartFill : icons.heart),
-            wished ? "Wishlisted" : "Wishlist"
-          )
-        : null,
+            svg(wished ? icons.heartFill : icons.heart)
+          ),
       h(
         "button",
-        { class: "lu-btn lu-btn-quiet", title: "Open this champion in the Lumen Vault", onclick: () => openVault({ championId: skin.championId, skinId: skin.id }) },
-        svg(icons.mark),
-        "Vault"
+        { class: "lu-iconbtn lu-vault-btn", "aria-label": "Open in the Lumen Vault", title: "Open this champion in the Lumen Vault", onclick: () => openVault({ championId: skin.championId, skinId: skin.id }) },
+        svg(icons.mark)
       )
     )
   );
@@ -226,6 +228,22 @@ function readCarouselName() {
   for (const s of NAME_SELECTORS) {
     const el = document.querySelector(s);
     if (el && el.textContent.trim()) return el.textContent.trim();
+  }
+  // Class names differ between client versions, so fall back to the text:
+  // a visible element in champ select whose whole text is one of this
+  // champion's non-base skin names is the carousel title.
+  const root = st.root || findRoot();
+  if (!root || !st.championId) return "";
+  const names = new Map(skinsForChampion(st.championId).filter((k) => !k.isBase).map((k) => [k.name.toLowerCase(), k.name]));
+  if (!names.size) return "";
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const t = n.nodeValue.trim().toLowerCase();
+    if (!t || !names.has(t)) continue;
+    const el = n.parentElement;
+    if (!el || el.closest(".lu-cs-col, #lu-stage")) continue;
+    if (!el.getClientRects().length) continue;
+    return names.get(t);
   }
   return "";
 }

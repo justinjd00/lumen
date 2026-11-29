@@ -107,10 +107,15 @@ function renderMatchup(col, session) {
   if (!open) return fill(cs.mu, head);
   // Three opponents keep the card short enough for the runes button to stay in view.
   const lines = m.vs.slice(0, 3).map((v) => {
-    const record = `${v.wins} ${v.wins === 1 ? "win" : "wins"} in ${v.games}`;
-    const who = v.scope === "any" ? `Against ${name(v.champ)} on any champion` : `Against ${name(v.champ)}`;
-    const killed = v.killedBy >= 3 ? ` Killed you ${v.killedBy} times${v.earlyShare >= 0.6 ? ", mostly before 10 minutes" : ""}.` : "";
-    return h("li", { class: "lu-mu-line" }, h("img", { src: icon(v.champ), alt: "" }), h("span", null, `${who}: ${record}.${killed}`));
+    const record = `${v.wins} of ${v.games} won`;
+    const notes = [v.scope === "any" ? "on any champion" : "", v.killedBy >= 3 ? `killed you ${v.killedBy}x${v.earlyShare >= 0.6 ? ", early" : ""}` : ""].filter(Boolean);
+    const full = `Against ${name(v.champ)}${v.scope === "any" ? " on any champion" : ""}: ${v.wins} ${v.wins === 1 ? "win" : "wins"} in ${v.games}.${v.killedBy >= 3 ? ` Killed you ${v.killedBy} times${v.earlyShare >= 0.6 ? ", mostly before 10 minutes" : ""}.` : ""}`;
+    return h(
+      "li",
+      { class: "lu-mu-line", title: full },
+      h("img", { src: icon(v.champ), alt: "" }),
+      h("span", { class: "lu-mu-text" }, h("b", null, name(v.champ)), h("em", null, record), notes.length ? ` · ${notes.join(" · ")}` : "")
+    );
   });
   fill(
     cs.mu,
@@ -123,11 +128,12 @@ function renderMatchup(col, session) {
     best
       ? h(
           "div",
-          { class: "lu-card-actions" },
+          { class: "lu-mu-foot" },
           h(
             "button",
             {
-              class: "lu-btn lu-btn-quiet",
+              class: "lu-mu-runes",
+              title: `Copy the runes from your best ${name(champId)} game into a Lumen page`,
               onclick: async (e) => {
                 const btn = e.currentTarget;
                 btn.disabled = true;
@@ -136,7 +142,7 @@ function renderMatchup(col, session) {
                 toast(res.ok ? `Runes from your best ${name(champId)} game are set.` : res.reason, !res.ok);
               },
             },
-            `Runes from your best ${name(champId)} game`
+            "Use best-game runes"
           )
         )
       : null

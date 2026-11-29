@@ -93,95 +93,112 @@ html.lumen-stage-on .champion-select .champion-select-background {
     linear-gradient(180deg, rgba(1, 10, 19, 0.55) 0%, rgba(1, 10, 19, 0) 18%, rgba(1, 10, 19, 0) 58%, rgba(1, 10, 19, 0.88) 100%);
 }
 
-/* Lumen's card column in champ select. Default spot: right of centre, clear
-   of the enemy team column; the bar on top moves and folds it. */
+/* Lumen in champ select. The client owns the centre (grid, splash,
+   carousel), both team columns and the chat in the bottom left, so Lumen
+   lives in one slot: under the enemy team, above the Quit button. It is
+   drawn like the client's own team rows, a fading panel with hairlines,
+   not a floating box. Layout is 1280x720 logical in every client size. */
 .lu-cs-col {
   position: absolute;
-  top: 96px;
-  right: 292px;
+  right: 20px;
+  bottom: 58px;
   z-index: 5;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: 264px;
-  max-height: calc(100% - 260px);
-  pointer-events: none;
+  width: 262px;
+  max-height: 166px;
+  color: var(--lu-gold-1);
+  font-family: var(--lu-body);
+  background: linear-gradient(270deg, rgba(1, 10, 19, 0.9), rgba(1, 10, 19, 0.62));
+  border-top: 1px solid rgba(120, 90, 40, 0.75);
+  border-bottom: 1px solid rgba(120, 90, 40, 0.4);
+  pointer-events: auto;
+  animation: lu-card-in 380ms var(--lu-ease) both;
 }
-.lu-cs-col.is-placed { right: auto; }
 .lu-cs-col.is-empty { display: none; }
-/* Pick phase: the champion grid owns the centre and the teams own both
-   sides, so the picks sit in the slot under the enemy team, one line each.
-   (Client layout is 1280x720 logical; enemy rows end near y 500.) */
-.lu-cs-col.is-pick:not(.is-placed) { top: auto; bottom: 66px; right: 22px; width: 252px; max-height: 158px; }
-.lu-cs-col.is-pick { gap: 4px; }
-.lu-cs-col.is-pick .lu-skincard,
-.lu-cs-col.is-pick .lu-mu,
-.lu-cs-col.is-pick .lu-pick > .lu-card-name,
-.lu-cs-col.is-pick .lu-pick-note { display: none; }
-.lu-cs-col.is-pick .lu-card { padding: 4px; }
-.lu-cs-col.is-pick .lu-pick-list { margin: 0; gap: 1px; }
-.lu-cs-col.is-pick .lu-pick-row { gap: 8px; padding: 3px 5px; }
-.lu-cs-col.is-pick .lu-pick-row img { width: 28px; height: 28px; }
-.lu-cs-col.is-pick .lu-pick-text { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.lu-cs-col.is-pick .lu-pick-text b { flex: none; }
-.lu-cs-col.is-pick .lu-pick-text small { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lu-cs-col.is-placed { right: auto; bottom: auto; }
 .lu-cs-col.is-dragging { opacity: 0.85; }
 
 .lu-cs-bar {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 7px;
-  height: 26px;
-  padding: 0 4px 0 9px;
-  font-family: var(--lu-body);
-  font-size: 11px;
+  gap: 6px;
+  height: 22px;
+  padding: 0 2px 0 8px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--lu-gold-2);
-  background: rgba(1, 10, 19, 0.78);
-  border: 1px solid var(--lu-gold-5);
+  color: var(--lu-gold-3);
   cursor: grab;
   user-select: none;
   touch-action: none;
-  pointer-events: auto;
 }
 .lu-cs-col.is-dragging .lu-cs-bar { cursor: grabbing; }
-.lu-cs-bar .lu-mark { width: 14px; height: 14px; color: var(--lu-accent); }
-.lu-cs-grip {
-  flex: 1;
-  height: 6px;
-  margin: 0 4px;
-  background-image: radial-gradient(circle, rgba(200, 170, 110, 0.45) 1px, transparent 1.2px);
-  background-size: 5px 3px;
-}
+.lu-cs-bar .lu-mark { width: 11px; height: 11px; color: var(--lu-accent); }
+.lu-cs-grip { flex: 1; }
 .lu-cs-fold {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   padding: 0;
-  color: var(--lu-gold-2);
+  color: var(--lu-gold-3);
   background: none;
   border: 0;
   cursor: pointer;
 }
-.lu-cs-fold .lu-icon { width: 14px; height: 14px; transition: transform 200ms var(--lu-ease); }
+.lu-cs-fold .lu-icon { width: 12px; height: 12px; transition: transform 200ms var(--lu-ease); }
 .lu-cs-fold:hover { color: var(--lu-gold-1); }
-.lu-cs-fold:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 1px; }
+.lu-cs-fold:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: -2px; }
 .lu-cs-col.is-folded .lu-cs-fold .lu-icon { transform: rotate(-90deg); }
 .lu-cs-col.is-folded .lu-cs-cards { display: none; }
 
 .lu-cs-cards {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
 }
 .lu-cs-cards::-webkit-scrollbar { display: none; }
-.lu-cs-cards > * { pointer-events: auto; }
+
+/* Cards inside the slot are sections of one panel, split by a hairline. */
+.lu-cs-cards > .lu-card {
+  padding: 4px 8px 5px;
+  background: none;
+  border: 0;
+  border-top: 1px solid rgba(120, 90, 40, 0.35);
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: none;
+}
+.lu-cs-cards > .lu-card::before { display: none; }
+.lu-cs-cards .lu-card-name { font-size: 13px; letter-spacing: 0.05em; }
+
+/* Skin row: only for a skin you don't own (owned is already obvious). */
+.lu-cs-cards > .lu-skincard { padding: 4px 6px 5px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; }
+.lu-skincard .lu-skin-text { min-width: 0; }
+.lu-skincard .lu-card-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lu-skincard .lu-card-price { margin: 2px 0 0; gap: 2px 8px; font-size: 12px; }
+.lu-skincard .lu-card-price .lu-icon { width: 13px; height: 13px; }
+.lu-skincard .lu-card-actions { margin: 0; padding: 0; border: 0; gap: 2px; }
+.lu-skincard .lu-iconbtn { width: 26px; height: 26px; }
+.lu-cs-cards > .lu-skincard.is-quiet, .lu-skincard.is-quiet { display: none; }
+
+/* Pick phase: matchup and skin wait for the loadout. */
+.lu-cs-col.is-pick .lu-skincard,
+.lu-cs-col.is-pick .lu-mu,
+.lu-cs-col.is-pick .lu-pick > .lu-card-name,
+.lu-cs-col.is-pick .lu-pick-note { display: none; }
+.lu-cs-col.is-pick .lu-cs-cards > .lu-card { padding: 2px 4px 4px; }
+.lu-cs-col.is-pick .lu-pick-list { margin: 0; gap: 0; }
+.lu-cs-col.is-pick .lu-pick-row { gap: 8px; padding: 4px 5px; }
+.lu-cs-col.is-pick .lu-pick-row img { width: 28px; height: 28px; }
+.lu-cs-col.is-pick .lu-pick-text { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.lu-cs-col.is-pick .lu-pick-text b { flex: none; }
+.lu-cs-col.is-pick .lu-pick-text small { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .lu-card {
   position: relative;
@@ -1109,12 +1126,22 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
   border: 0;
   cursor: pointer;
 }
-.lu-mu-head .lu-card-name { font-size: 16px; }
+.lu-mu-head .lu-card-name { font-size: 13px; }
 .lu-mu-head:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 3px; }
 .lu-mu-record { flex: none; font-size: 12px; font-weight: 600; color: var(--lu-gold-2); font-variant-numeric: tabular-nums; }
-.lu-mu-lines { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
-.lu-mu-line { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 9px; align-items: start; font-size: 12.5px; line-height: 1.4; color: var(--lu-gold-1); }
-.lu-mu-line img { width: 24px; height: 24px; border: 1px solid var(--lu-loss); }
+.lu-mu-lines { display: grid; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; }
+.lu-mu-line { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; line-height: 1.3; color: var(--lu-grey-1); }
+.lu-mu-line img { width: 22px; height: 22px; border: 1px solid rgba(200, 70, 60, 0.7); }
+.lu-mu-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lu-mu-text b { margin-right: 5px; font-weight: 700; color: var(--lu-gold-1); }
+.lu-mu-text em { font-style: normal; color: var(--lu-gold-2); }
+.lu-mu-foot { display: flex; justify-content: flex-end; margin-top: 2px; }
+.lu-mu-runes { padding: 0; line-height: 15px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lu-gold-3); background: none; border: 0; cursor: pointer; }
+.lu-mu-runes:hover { color: var(--lu-gold-1); }
+.lu-mu-runes:disabled { opacity: 0.5; cursor: progress; }
+.lu-mu-runes:focus-visible { outline: 2px solid var(--lu-accent); outline-offset: 2px; }
+/* With the skin row on top, two opponents keep the slot from scrolling. */
+.lu-cs-cards:has(> .lu-skincard:not(.is-quiet)) .lu-mu-line:nth-child(n + 3) { display: none; }
 
 .lu-pick .lu-card-name { font-size: 16px; }
 .lu-pick-list { display: grid; gap: 2px; margin: 10px 0 0; padding: 0; list-style: none; }

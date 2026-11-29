@@ -27,9 +27,9 @@ await p.click(".lu-tab:nth-child(2)"); ok((await p.$$(".lu-row")).length >= 6, "
 await p.click(".lu-row:nth-child(1) .lu-row-hit"); ok(!!(await p.$(".lu-detail")), "row opens detail");
 await p.keyboard.press("Escape"); await p.keyboard.press("Escape");
 await p.click("#lu-launcher"); ok(!!(await p.$("#lu-vault")), "launcher opens vault");
-await p.goto("http://127.0.0.1:8787/?scene=champselect"); await p.waitForFunction(() => window.__ready); await p.waitForTimeout(800);
+await p.goto("http://127.0.0.1:8787/?scene=champselect&skin=222038"); await p.waitForFunction(() => window.__ready); await p.waitForTimeout(800);
 ok(await p.$eval(".uikit-background-switcher", (e) => getComputedStyle(e).opacity === "0"), "native background hidden");
-await p.click(".lu-card .lu-btn:last-child"); ok((await p.textContent(".lu-title").catch(()=>"")) === "Jinx" || !!(await p.$(".lu-detail")), "card Vault button opens champion");
+await p.click(".lu-skincard .lu-vault-btn"); ok((await p.textContent(".lu-title").catch(()=>"")) === "Jinx" || !!(await p.$(".lu-detail")), "card Vault button opens champion");
 await p.keyboard.press("Escape"); await p.keyboard.press("Escape");
 await p.evaluate(() => window.__mockSocket.emit("/lol-champ-select/v1/session", null, "Delete"));
 ok(!(await p.$("#lu-stage")) && !(await p.$(".lu-card")), "stage removed when champ select ends");
@@ -54,8 +54,8 @@ await b.close();
   };
   const reqs = (p) => p.evaluate(() => window.__requests);
 
-  let p = await open("?scene=champselect");
-  await p.click(".lu-mu .lu-btn");
+  let p = await open("?scene=champselect&toasts=0");
+  await p.click(".lu-mu .lu-mu-runes");
   await p.waitForTimeout(300);
   let r = (await reqs(p)).find((x) => x.path === "/lol-perks/v1/pages" && x.method === "POST");
   ok2(r && r.body.name === "Lumen: Jinx" && r.body.selectedPerkIds.length === 9 && r.body.current === true, "rune page created from best game");
@@ -64,7 +64,7 @@ await b.close();
   await p.close();
 
   p = await open("?scene=champselect&runes=full");
-  await p.click(".lu-mu .lu-btn");
+  await p.$eval(".lu-mu .lu-mu-runes", (b) => b.click());
   await p.waitForTimeout(300);
   r = (await reqs(p)).filter((x) => x.path.startsWith("/lol-perks"));
   ok2(r.length === 0, "full rune pages: nothing written (Review Focus 4)");
@@ -105,9 +105,15 @@ await b.close();
   // a stale title). For an owned skin the session wins.
   p = await open("?scene=champselect&skin=222004&label=Jinx&toasts=0");
   ok2((await p.textContent(".lu-skincard .lu-card-name")).trim().toLowerCase() === "star guardian jinx", "owned skin: session beats a mismatched carousel label");
+  ok2(!(await p.isVisible(".lu-skincard")), "owned skin: no skin row (the client already says so)");
+  await p.close();
+  // Real client: the title element has another class. Found by its text.
+  p = await open("?scene=champselect&skin=222038&sel=222004&nameclass=x-title&toasts=0");
+  ok2((await p.textContent(".lu-skincard .lu-card-name")).trim().toLowerCase() === "battle cat jinx" && (await p.isVisible(".lu-skincard")), "unowned preview found by title text, any class");
   await p.close();
   p = await open("?scene=champselect&skin=222038&toasts=0");
   ok2((await p.textContent(".lu-skincard .lu-card-name")).trim().toLowerCase() === "battle cat jinx", "unowned skin: carousel preview still shows it");
+  ok2(await p.isVisible(".lu-skincard .lu-iconbtn[aria-pressed]"), "unowned skin: wishlist button in the row");
   await p.close();
 
   p = await open("?scene=champselect&pick=1&toasts=0");

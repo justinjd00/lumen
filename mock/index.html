@@ -115,7 +115,7 @@ const session = (skinId) => ({
   localPlayerCellId: 2,
   myTeam: [
     { cellId: 0, championId: 266, assignedPosition: "top" }, { cellId: 1, championId: 64, assignedPosition: "jungle" },
-    { cellId: 2, championId: picking ? 0 : 222, selectedSkinId: skinId, assignedPosition: "bottom", championPickIntent: 0 },
+    { cellId: 2, championId: picking ? 0 : 222, selectedSkinId: Number(params.get("sel")) || skinId, assignedPosition: "bottom", championPickIntent: 0 },
     { cellId: 3, championId: picking ? 0 : 157, assignedPosition: "middle" }, { cellId: 4, championId: picking ? 0 : 412, championPickIntent: 0, assignedPosition: "utility" } ],
   theirTeam: [{ cellId: 5, championId: 22 }, { cellId: 6, championId: 51 }, { cellId: 7, championId: picking ? 0 : 238 }, { cellId: 8, championId: picking ? 0 : 89 }, { cellId: 9, championId: picking ? 0 : 10 }],
   actions: [[{ id: 1, actorCellId: 0, type: "pick", completed: true, isInProgress: false, championId: 266 }, { id: 2, actorCellId: 5, type: "pick", completed: true, isInProgress: false, championId: 22 }],
@@ -202,7 +202,7 @@ function champSelectDom() {
     <div class="cs-team enemy">${enemies.map((e, i) => player(e, i, "enemy")).join("")}</div>
     ${picking ? `<div class="cs-grid-wrap"><div class="cs-grid-bar"><span>Top</span><span>Jungle</span><span>Mid</span><span class="on">Bottom</span><span>Support</span><input placeholder="Search"></div><div class="cs-grid">${grid}</div></div>` : ""}
     <div class="cs-bottom">
-      ${picking ? "" : `<div class="skin-name-text">${params.get("label") || vis[2].name}</div>
+      ${picking ? "" : `<div class="${params.get("nameclass") || "skin-name-text"}">${params.get("label") || vis[2].name}</div>
       <div class="skin-selection-carousel">${vis.map((s, i) => `<div class="skin-selection-item skin-carousel-offset-${i} ${OWNED.has(s.id) || s.isBase ? "" : "disabled"}"><img src="${s.tilePath}"></div>`).join("")}</div>`}
       <div class="cs-lock">Lock In</div>
     </div>
