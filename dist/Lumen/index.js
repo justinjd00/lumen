@@ -1021,10 +1021,10 @@ function build(stat, acc) {
   const list = [...champions.values()].filter((c) => c.skins.some((s) => s.isBase));
   for (const c of list) {
     c.skins.sort((a, b) => a.id - b.id);
-    const missing = c.skins.filter((s) => !s.owned && !s.isBase);
+    const missing2 = c.skins.filter((s) => !s.owned && !s.isBase);
     c.ownedCount = c.skins.filter((s) => s.owned && !s.isBase).length;
     c.totalCount = c.skins.filter((s) => !s.isBase).length;
-    c.completeCost = missing.reduce((sum, s) => sum + (s.price && s.price.currency === "RP" ? s.price.cost : 0), 0);
+    c.completeCost = missing2.reduce((sum, s) => sum + (s.price && s.price.currency === "RP" ? s.price.cost : 0), 0);
   }
   list.sort((a, b) => b.mastery - a.mastery || a.name.localeCompare(b.name));
   state.champions = list;
@@ -1261,9 +1261,20 @@ var DEFAULT_SETTINGS = {
   // small Lumen button in the client corner
   saleAlerts: true,
   // toast when a wishlist skin is discounted
-  euroPer1000Rp: 0
+  euroPer1000Rp: 0,
   // 0 = hide euro estimate; user sets their own rate
+  filmAuto: false,
+  // open Film Room by itself after a game
+  tiltGuard: false,
+  // opt-in
+  tiltLosses: 2,
+  tiltMinutes: 5,
+  csCards: true,
+  // Matchup Memory and Smart Pick in champ select
+  historyWindow: 50
 };
+var loadKey = (key, fallback) => backend.get(key, fallback);
+var saveKey = (key, value) => backend.set(key, value);
 var listeners2 = /* @__PURE__ */ new Set();
 var wishlist = new Set(backend.get(KEY_WISH, []));
 var settings = { ...DEFAULT_SETTINGS, ...backend.get(KEY_SETTINGS, {}) };
@@ -1732,11 +1743,11 @@ function rail() {
 function collectionMain() {
   const c = data.championById.get(ui.championId);
   if (!c) return h("div", { class: "lu-main" }, h("p", { class: "lu-empty" }, "Pick a champion on the left."));
-  const missing = c.totalCount - c.ownedCount;
+  const missing2 = c.totalCount - c.ownedCount;
   const deals = c.skins.filter((s) => dealOf(s)).length;
   const sentence = [
     `${c.ownedCount} of ${c.totalCount} skins owned.`,
-    missing && c.completeCost ? `${fmt(c.completeCost)} RP to complete${euro(c.completeCost) ? ` (${euro(c.completeCost)})` : ""}.` : missing ? "" : "Complete collection.",
+    missing2 && c.completeCost ? `${fmt(c.completeCost)} RP to complete${euro(c.completeCost) ? ` (${euro(c.completeCost)})` : ""}.` : missing2 ? "" : "Complete collection.",
     deals ? `${deals} on sale right now.` : ""
   ].filter(Boolean).join(" ");
   const skins = c.skins.filter((s) => !ui.hideOwned || !s.owned);
@@ -2102,6 +2113,222 @@ function initLauncher() {
   subscribe(renderButton);
 }
 
+// src/insights/rift.js
+var RIFT_MAX_X = 14870;
+var RIFT_MAX_Y = 14980;
+function zoneOf(x, y) {
+  const u = x / RIFT_MAX_X;
+  const w = y / RIFT_MAX_Y;
+  if (u < 0.24 && w < 0.24) return { area: "base", side: null, half: 100 };
+  if (u > 0.76 && w > 0.76) return { area: "base", side: null, half: 200 };
+  if (u < 0.14 && w > 0.26 || w > 0.86 && u < 0.74) return { area: "top", side: null, half: null };
+  if (w < 0.14 && u > 0.26 || u > 0.86 && w < 0.74) return { area: "bot", side: null, half: null };
+  if (Math.abs(u - w) < 0.075) return { area: "mid", side: null, half: null };
+  if (Math.abs(u + w - 1) < 0.075) return { area: "river", side: u < w ? "top" : "bot", half: null };
+  return { area: "jungle", side: w > u ? "top" : "bot", half: u + w < 1 ? 100 : 200 };
+}
+var dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// src/insights/record.js
+var RIFT_QUEUES = /* @__PURE__ */ new Set([400, 420, 430, 440, 480, 490]);
+var isRiftQueue = (q) => RIFT_QUEUES.has(q);
+function findMe(game, puuid) {
+  const ids = game && game.participantIdentities;
+  if (!Array.isArray(ids)) return null;
+  const hit = ids.find((p) => p.player && p.player.puuid === puuid);
+  return hit ? hit.participantId : null;
+}
+function frameFor(frames, pid, i) {
+  const f = frames[i];
+  return f && f.participantFrames ? f.participantFrames[String(pid)] : null;
+}
+function deriveRole(frames, pid) {
+  const last = Math.min(10, frames.length - 1);
+  if (last < 3) return null;
+  const counts = { top: 0, mid: 0, bot: 0, jungle: 0 };
+  for (let m = 2; m <= last; m++) {
+    const pf = frameFor(frames, pid, m);
+    if (!pf || !pf.position) continue;
+    const z = zoneOf(pf.position.x, pf.position.y);
+    if (z.area in counts) counts[z.area]++;
+  }
+  const at = frameFor(frames, pid, last) || {};
+  if ((at.jungleMinionsKilled || 0) >= 20) return "jungle";
+  const lane = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  if (!lane || lane[1] === 0) return null;
+  if (lane[0] === "jungle") return "jungle";
+  if (lane[0] === "bot") return (at.minionsKilled || 0) < 30 ? "support" : "bot";
+  return lane[0];
+}
+var patchOf = (v) => typeof v === "string" ? v.split(".").slice(0, 2).join(".") : "";
+function buildRecord(game, timeline, myId) {
+  if (!game || !myId || !timeline || !Array.isArray(timeline.frames) || timeline.frames.length < 2) return null;
+  const parts = game.participants || [];
+  const me = parts.find((p) => p.participantId === myId);
+  if (!me) return null;
+  const frames = timeline.frames;
+  const side = me.teamId;
+  const s = me.stats || {};
+  const roles = new Map(parts.map((p) => [p.participantId, deriveRole(frames, p.participantId)]));
+  const role = roles.get(myId) || null;
+  const rivals = role ? parts.filter((p) => p.teamId !== side && roles.get(p.participantId) === role) : [];
+  const opp = rivals.length === 1 ? rivals[0] : null;
+  const min = frames.map((_, i) => {
+    const pf = frameFor(frames, myId, i) || {};
+    const pos = pf.position || { x: 0, y: 0 };
+    return { x: pos.x, y: pos.y, g: pf.totalGold || 0, cs: (pf.minionsKilled || 0) + (pf.jungleMinionsKilled || 0), lv: pf.level || 1 };
+  });
+  const oppMin = opp ? frames.map((_, i) => {
+    const pf = frameFor(frames, opp.participantId, i) || {};
+    return { g: pf.totalGold || 0, cs: (pf.minionsKilled || 0) + (pf.jungleMinionsKilled || 0), lv: pf.level || 1 };
+  }) : null;
+  const allyIds = parts.filter((p) => p.teamId === side && p.participantId !== myId).map((p) => p.participantId);
+  const champOf = new Map(parts.map((p) => [p.participantId, p.championId]));
+  const deaths = [];
+  const kills = [];
+  for (const f of frames) {
+    for (const e of f.events || []) {
+      if (e.type !== "CHAMPION_KILL" || !e.position) continue;
+      const tsec = Math.round((e.timestamp || 0) / 1e3);
+      if (e.victimId === myId) {
+        const near = Math.min(frames.length - 1, Math.round(tsec / 60));
+        const allyNear = allyIds.some((id) => {
+          const pf = frameFor(frames, id, near);
+          return pf && pf.position && dist(pf.position, e.position) < 2e3;
+        });
+        const assisting = (e.assistingParticipantIds || []).filter((id) => {
+          const p = parts.find((q) => q.participantId === id);
+          return p && p.teamId !== side;
+        });
+        deaths.push({ t: tsec, x: e.position.x, y: e.position.y, killer: champOf.get(e.killerId) || 0, attackers: 1 + assisting.length, allyNear });
+      } else if (e.killerId === myId) {
+        kills.push({ t: tsec, x: e.position.x, y: e.position.y });
+      }
+    }
+  }
+  return {
+    id: game.gameId,
+    at: game.gameCreation || 0,
+    dur: game.gameDuration || 0,
+    queue: game.queueId,
+    patch: patchOf(game.gameVersion),
+    win: Boolean(s.win),
+    side,
+    champ: me.championId,
+    role,
+    kda: [s.kills || 0, s.deaths || 0, s.assists || 0],
+    runes: {
+      primary: s.perkPrimaryStyle || 0,
+      sub: s.perkSubStyle || 0,
+      perks: [s.perk0, s.perk1, s.perk2, s.perk3, s.perk4, s.perk5].map((v) => v || 0),
+      shards: [s.statPerk0, s.statPerk1, s.statPerk2].map((v) => v || 0)
+    },
+    items: [s.item0, s.item1, s.item2, s.item3, s.item4, s.item5, s.item6].map((v) => v || 0),
+    opp: opp ? { champ: opp.championId } : null,
+    min,
+    oppMin,
+    deaths,
+    kills,
+    allies: allyIds.map((id) => champOf.get(id)),
+    enemies: parts.filter((p) => p.teamId !== side).map((p) => p.championId)
+  };
+}
+
+// src/insights/history.js
+var KEY = "lumen.history.v1";
+var NO_SYNC = /* @__PURE__ */ new Set(["ChampSelect", "GameStart", "InProgress", "Reconnect"]);
+var PAGE = 20;
+var pace = () => typeof window !== "undefined" && typeof window.__LUMEN_PACE === "number" ? window.__LUMEN_PACE : 300;
+var history = {
+  records: loadKey(KEY, []) || [],
+  syncing: false,
+  progress: { done: 0, total: 0 },
+  lastError: null
+};
+var listeners3 = /* @__PURE__ */ new Set();
+var emit3 = () => listeners3.forEach((fn) => {
+  try {
+    fn(history);
+  } catch (e) {
+    warn("history listener", e);
+  }
+});
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var missing = /* @__PURE__ */ new Set();
+var phase = "None";
+var running = null;
+function persist() {
+  const n = getSettings().historyWindow || 50;
+  history.records.sort((a, b) => b.at - a.at);
+  history.records = history.records.slice(0, n);
+  saveKey(KEY, history.records);
+}
+async function listRiftGames(want) {
+  const out = [];
+  for (let beg = 0; beg < want * 3 && out.length < want; beg += PAGE) {
+    const page = await get(`/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=${beg}&endIndex=${beg + PAGE - 1}`, null);
+    const games = page && page.games && Array.isArray(page.games.games) ? page.games.games : [];
+    if (!games.length) break;
+    for (const g of games) if (g.mapId === 11 && isRiftQueue(g.queueId)) out.push(g);
+    if (games.length < PAGE) break;
+  }
+  return out.slice(0, want);
+}
+function syncHistory({ reason = "manual" } = {}) {
+  if (running) return running;
+  if (NO_SYNC.has(phase)) return Promise.resolve(history);
+  running = (async () => {
+    history.syncing = true;
+    history.lastError = null;
+    emit3();
+    try {
+      const summoner = await get("/lol-summoner/v1/current-summoner", null);
+      const puuid = summoner && summoner.puuid;
+      if (!puuid) throw new Error("no summoner");
+      const want = getSettings().historyWindow || 50;
+      const listed = await listRiftGames(want);
+      const known = new Set(history.records.map((r) => r.id));
+      const todo = listed.filter((g) => !known.has(g.gameId) && !missing.has(g.gameId));
+      history.progress = { done: 0, total: todo.length };
+      emit3();
+      for (const g of todo) {
+        if (NO_SYNC.has(phase)) break;
+        const game = await get(`/lol-match-history/v1/games/${g.gameId}`, null);
+        await sleep(pace() / 2);
+        const timeline = game ? await get(`/lol-match-history/v1/game-timelines/${g.gameId}`, null) : null;
+        const rec = buildRecord(game, timeline, findMe(game, puuid));
+        if (rec) history.records.push(rec);
+        else missing.add(g.gameId);
+        history.progress.done++;
+        if (history.progress.done % 5 === 0) persist();
+        emit3();
+        await sleep(pace());
+      }
+      persist();
+      log(`history: ${history.records.length} games (${reason})`);
+    } catch (e) {
+      history.lastError = String(e && e.message ? e.message : e);
+      warn("history sync failed", e);
+    } finally {
+      history.syncing = false;
+      running = null;
+      emit3();
+    }
+    return history;
+  })();
+  return running;
+}
+function initHistory() {
+  get("/lol-gameflow/v1/gameflow-phase", "None").then((p) => phase = p || "None");
+  observe("/lol-gameflow/v1/gameflow-phase", (p) => {
+    const before = phase;
+    phase = p || "None";
+    if (before !== phase && (phase === "EndOfGame" || phase === "Lobby" || phase === "None")) setTimeout(() => syncHistory({ reason: phase }), 4e3);
+    emit3();
+  });
+  setTimeout(() => syncHistory({ reason: "start" }), 6e3);
+}
+
 // src/index.js
 function injectStyles() {
   if (document.getElementById("lumen-styles")) return;
@@ -2120,8 +2347,9 @@ function load_() {
   initStage();
   initLauncher();
   watch();
+  initHistory();
   setTimeout(load, 2500);
-  window.Lumen = { open: openVault2, reload: load };
+  window.Lumen = { open: openVault2, reload: load, history, syncHistory };
   log("ready");
 }
 export {

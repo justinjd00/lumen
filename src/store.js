@@ -35,7 +35,17 @@ export const DEFAULT_SETTINGS = {
   launcher: true, // small Lumen button in the client corner
   saleAlerts: true, // toast when a wishlist skin is discounted
   euroPer1000Rp: 0, // 0 = hide euro estimate; user sets their own rate
+  filmAuto: false, // open Film Room by itself after a game
+  tiltGuard: false, // opt-in
+  tiltLosses: 2,
+  tiltMinutes: 5,
+  csCards: true, // Matchup Memory and Smart Pick in champ select
+  historyWindow: 50,
 };
+
+// Generic persisted values for other modules (history cache and so on).
+export const loadKey = (key, fallback) => backend.get(key, fallback);
+export const saveKey = (key, value) => backend.set(key, value);
 
 const listeners = new Set();
 let wishlist = new Set(backend.get(KEY_WISH, []));

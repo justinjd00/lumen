@@ -95,11 +95,36 @@ const routes = {
   "/lol-inventory/v1/wallet/RP": { RP: 1135 },
   "/lol-champ-select/v1/session": scene === "champselect" ? session(222004) : null,
 };
+const { makeFixtures } = await import("/mock/fixtures.mjs");
+const fx = makeFixtures(7);
+window.__fx = fx;
+const phase = params.get("phase") || (scene === "champselect" ? "ChampSelect" : "Lobby");
+routes["/lol-summoner/v1/current-summoner"] = { puuid: fx.me.puuid, gameName: "You", summonerId: 1 };
+routes["/lol-gameflow/v1/gameflow-phase"] = phase;
+const historyRoute = (path, url) => {
+  if (path === "/lol-match-history/v1/products/lol/current-summoner/matches") {
+    const q = new URL(url, location.origin).searchParams;
+    const b = +q.get("begIndex"), e = +q.get("endIndex");
+    const games = fx.list.games.games.slice(b, e + 1);
+    return { ...fx.list, games: { ...fx.list.games, gameIndexBegin: b, gameIndexEnd: e, games } };
+  }
+  let m = path.match(/^\/lol-match-history\/v1\/games\/(\d+)$/);
+  if (m) return fx.details.get(+m[1]) || null;
+  m = path.match(/^\/lol-match-history\/v1\/game-timelines\/(\d+)$/);
+  if (m) return fx.timelines.get(+m[1]) || null;
+  return undefined;
+};
+window.__requests = [];
+window.__LUMEN_PACE = 0;
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
   const url = typeof input === "string" ? input : input.url;
   const path = url.split("?")[0];
-  if (path in routes) {
+  const method = (init && init.method) || "GET";
+  if (method !== "GET") window.__requests.push({ method, path, body: init && init.body ? JSON.parse(init.body) : null });
+  const h = historyRoute(path, url);
+  if (h !== undefined) return h === null ? new Response("", { status: 404 }) : new Response(JSON.stringify(h), { status: 200 });
+  if (path in routes && method === "GET") {
     const body = routes[path];
     return body === null ? new Response("", { status: 404 }) : new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
   }
@@ -108,6 +133,7 @@ window.fetch = async (input, init) => {
 };
 
 if (params.get("fresh") !== "0") {
+  if (params.get("history") === "0") localStorage.removeItem("lumen.history.v1");
   localStorage.setItem("lumen.wishlist", JSON.stringify([222038, 222051, 103027, 103097, 222060, 157036]));
   localStorage.removeItem("lumen.seenSales");
   localStorage.setItem("lumen.settings", JSON.stringify({ euroPer1000Rp: Number(params.get("eur") || 0), video: params.get("video") !== "0" }));
@@ -143,8 +169,9 @@ const plugin = await import("/dist/Lumen/index.js");
 plugin.init({ socket });
 plugin.load();
 
-// Lumen waits 2.5 s for the client to settle; the harness can skip that.
+// Lumen waits for the client to settle; the harness can skip that.
 await window.Lumen.reload();
+if (params.get("history") !== "0") await window.Lumen.syncHistory({ reason: "harness" });
 if (scene === "champselect") {
   socket.emit("/lol-champ-select/v1/session", session(222004));
 } else if (scene !== "home") {

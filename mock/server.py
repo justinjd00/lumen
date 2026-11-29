@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = pathlib.Path("/home/claude/cache/cdragon")
 LOCAL_JSON = pathlib.Path("/home/claude/data")
 CDRAGON = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/"
-TYPES = {".js": "text/javascript", ".html": "text/html", ".json": "application/json", ".jpg": "image/jpeg",
+TYPES = {".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html", ".json": "application/json", ".jpg": "image/jpeg",
          ".png": "image/png", ".webm": "video/webm", ".css": "text/css"}
 
 
