@@ -101,6 +101,15 @@ await b.close();
   ok2(await clear(p), "double-click puts it back in its default spot");
   await p.close();
 
+  // Real client: the carousel label can disagree with the session (locale,
+  // a stale title). For an owned skin the session wins.
+  p = await open("?scene=champselect&skin=222004&label=Jinx&toasts=0");
+  ok2((await p.textContent(".lu-skincard .lu-card-name")).trim().toLowerCase() === "star guardian jinx", "owned skin: session beats a mismatched carousel label");
+  await p.close();
+  p = await open("?scene=champselect&skin=222038&toasts=0");
+  ok2((await p.textContent(".lu-skincard .lu-card-name")).trim().toLowerCase() === "battle cat jinx", "unowned skin: carousel preview still shows it");
+  await p.close();
+
   p = await open("?scene=champselect&pick=1&toasts=0");
   ok2(await clear(p), "pick phase: cards keep enemy team and bans visible");
   await p.click(".lu-pick-row");

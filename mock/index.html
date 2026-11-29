@@ -21,7 +21,7 @@
   .cs-header { position: absolute; top: 18px; left: 0; right: 0; text-align: center; }
   .cs-phase { font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f0e6d2; }
   .cs-timer { margin-top: 4px; font-size: 34px; font-weight: 700; color: #f0e6d2; font-variant-numeric: tabular-nums; }
-  .cs-team { position: absolute; top: 96px; display: grid; gap: 10px; }
+  .cs-team { position: absolute; top: 96px; display: grid; gap: 0; grid-auto-rows: 80px; align-items: center; }
   .cs-team.ally { left: 24px; }
   .cs-team.enemy { right: 24px; }
   .cs-team.enemy .cs-player { flex-direction: row-reverse; text-align: right; }
@@ -33,12 +33,12 @@
   .cs-ban { position: relative; width: 28px; height: 28px; border: 1px solid #3c3c41; overflow: hidden; }
   .cs-ban img { width: 100%; height: 100%; filter: grayscale(1) brightness(.6); }
   .cs-ban::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 2px; background: #c8463c; transform: rotate(-45deg); }
-  .cs-grid-wrap { position: absolute; top: 112px; left: 50%; transform: translateX(-50%); width: 540px; }
+  .cs-grid-wrap { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); width: 580px; }
   .cs-grid-bar { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #a09b8c; }
   .cs-grid-bar .on { color: #f0e6d2; }
   .cs-grid-bar input { margin-left: auto; width: 150px; height: 26px; background: #010a13; border: 1px solid #463714; color: #f0e6d2; padding: 0 8px; font: inherit; }
-  .cs-grid { display: grid; grid-template-columns: repeat(8, 58px); gap: 10px; }
-  .cs-grid-item { width: 58px; height: 58px; border: 1px solid #3c3c41; overflow: hidden; }
+  .cs-grid { display: grid; grid-template-columns: repeat(6, 66px); gap: 12px 35px; max-height: 470px; overflow: hidden; }
+  .cs-grid-item { width: 66px; height: 66px; border: 1px solid #3c3c41; overflow: hidden; }
   .cs-grid-item img { width: 100%; height: 100%; }
   .is-picking .uikit-background-switcher { filter: blur(6px) brightness(.25); }
   .cs-player { display: flex; align-items: center; gap: 12px; width: 230px; }
@@ -202,7 +202,7 @@ function champSelectDom() {
     <div class="cs-team enemy">${enemies.map((e, i) => player(e, i, "enemy")).join("")}</div>
     ${picking ? `<div class="cs-grid-wrap"><div class="cs-grid-bar"><span>Top</span><span>Jungle</span><span>Mid</span><span class="on">Bottom</span><span>Support</span><input placeholder="Search"></div><div class="cs-grid">${grid}</div></div>` : ""}
     <div class="cs-bottom">
-      ${picking ? "" : `<div class="skin-name-text">${vis[2].name}</div>
+      ${picking ? "" : `<div class="skin-name-text">${params.get("label") || vis[2].name}</div>
       <div class="skin-selection-carousel">${vis.map((s, i) => `<div class="skin-selection-item skin-carousel-offset-${i} ${OWNED.has(s.id) || s.isBase ? "" : "disabled"}"><img src="${s.tilePath}"></div>`).join("")}</div>`}
       <div class="cs-lock">Lock In</div>
     </div>

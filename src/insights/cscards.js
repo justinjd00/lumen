@@ -210,7 +210,11 @@ function render() {
   if (!col) return;
   // The column has two default spots: a compact corner while the champion
   // grid is open, the side of the splash once you have picked.
-  col.closest(".lu-cs-col").classList.toggle("is-pick", Boolean(myPickAction(session)));
+  const picking = Boolean(myPickAction(session));
+  const shell = col.closest(".lu-cs-col");
+  shell.classList.toggle("is-pick", picking);
+  const label = shell.querySelector(".lu-cs-bar span");
+  if (label) label.textContent = picking ? "Lumen picks" : "Lumen";
   renderMatchup(col, session);
   renderPick(col, session);
 }

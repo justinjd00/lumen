@@ -116,15 +116,23 @@ html.lumen-stage-on .champion-select .champion-select-background {
   pointer-events: none;
 }
 .lu-cs-col.is-placed { right: auto; }
-/* Pick phase: the champion grid owns the centre, so sit compact in the
-   corner below the enemy team and above the loadout buttons. */
-.lu-cs-col.is-pick:not(.is-placed) { top: auto; bottom: 74px; right: 24px; width: 248px; max-height: 236px; }
-.lu-cs-col.is-pick .lu-skincard { display: none; }
-.lu-cs-col.is-pick .lu-card { padding: 11px 13px 10px; }
+.lu-cs-col.is-empty { display: none; }
+/* Pick phase: the champion grid owns the centre and the teams own both
+   sides, so the picks sit in the slot under the enemy team, one line each.
+   (Client layout is 1280x720 logical; enemy rows end near y 500.) */
+.lu-cs-col.is-pick:not(.is-placed) { top: auto; bottom: 66px; right: 22px; width: 252px; max-height: 158px; }
+.lu-cs-col.is-pick { gap: 4px; }
+.lu-cs-col.is-pick .lu-skincard,
+.lu-cs-col.is-pick .lu-mu,
+.lu-cs-col.is-pick .lu-pick > .lu-card-name,
 .lu-cs-col.is-pick .lu-pick-note { display: none; }
-.lu-cs-col.is-pick .lu-pick-list { margin-top: 6px; }
-.lu-cs-col.is-pick .lu-pick-row { padding: 5px 4px; }
-.lu-cs-col.is-pick .lu-pick-text small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.lu-cs-col.is-pick .lu-card { padding: 4px; }
+.lu-cs-col.is-pick .lu-pick-list { margin: 0; gap: 1px; }
+.lu-cs-col.is-pick .lu-pick-row { gap: 8px; padding: 3px 5px; }
+.lu-cs-col.is-pick .lu-pick-row img { width: 28px; height: 28px; }
+.lu-cs-col.is-pick .lu-pick-text { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.lu-cs-col.is-pick .lu-pick-text b { flex: none; }
+.lu-cs-col.is-pick .lu-pick-text small { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .lu-cs-col.is-dragging { opacity: 0.85; }
 
 .lu-cs-bar {
@@ -1808,6 +1816,9 @@ function csColumn(root = findRoot()) {
     col = h("div", { class: "lu-cs-col" });
     const cards = h("div", { class: "lu-cs-cards" });
     col.append(makeBar(col, root), cards);
+    const sync = () => col.classList.toggle("is-empty", cards.childElementCount === 0);
+    new MutationObserver(sync).observe(cards, { childList: true });
+    sync();
     root.append(col);
     setFolded(col, Boolean(loadKey(KEY_FOLD, false)));
     applyPosition(col, root);
@@ -1841,12 +1852,13 @@ var st = {
 function currentSkin() {
   const skins = skinsForChampion(st.championId);
   if (!skins.length) return null;
+  const selected = skins.find((s2) => s2.id === st.sessionSkinId);
   if (st.carouselName) {
     const n = st.carouselName.trim().toLowerCase();
     const byName = skins.find((s2) => s2.name.toLowerCase() === n);
-    if (byName) return byName;
+    if (byName && !byName.owned && !byName.isBase) return byName;
   }
-  return skins.find((s2) => s2.id === st.sessionSkinId) || skins.find((s2) => s2.isBase) || skins[0];
+  return selected || skins.find((s2) => s2.isBase) || skins[0];
 }
 function mount() {
   const root = findRoot();
@@ -3731,7 +3743,11 @@ function render3() {
   }
   const col = csColumn();
   if (!col) return;
-  col.closest(".lu-cs-col").classList.toggle("is-pick", Boolean(myPickAction(session)));
+  const picking = Boolean(myPickAction(session));
+  const shell = col.closest(".lu-cs-col");
+  shell.classList.toggle("is-pick", picking);
+  const label = shell.querySelector(".lu-cs-bar span");
+  if (label) label.textContent = picking ? "Lumen picks" : "Lumen";
   renderMatchup(col, session);
   renderPick(col, session);
 }

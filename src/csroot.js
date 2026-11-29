@@ -99,6 +99,10 @@ export function csColumn(root = findRoot()) {
     col = h("div", { class: "lu-cs-col" });
     const cards = h("div", { class: "lu-cs-cards" });
     col.append(makeBar(col, root), cards);
+    // An empty column (ban phase, cards turned off) shows nothing at all.
+    const sync = () => col.classList.toggle("is-empty", cards.childElementCount === 0);
+    new MutationObserver(sync).observe(cards, { childList: true });
+    sync();
     root.append(col);
     setFolded(col, Boolean(loadKey(KEY_FOLD, false)));
     applyPosition(col, root);

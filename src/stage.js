@@ -36,13 +36,16 @@ const st = {
 function currentSkin() {
   const skins = skinsForChampion(st.championId);
   if (!skins.length) return null;
-  // The carousel title is the truth for what is centred, owned or not.
+  // The session's selected skin is the truth for anything you own. The
+  // carousel title only matters for a skin you don't own: the client lets you
+  // look at it but never selects it, so the session can't tell us about it.
+  const selected = skins.find((s) => s.id === st.sessionSkinId);
   if (st.carouselName) {
     const n = st.carouselName.trim().toLowerCase();
     const byName = skins.find((s) => s.name.toLowerCase() === n);
-    if (byName) return byName;
+    if (byName && !byName.owned && !byName.isBase) return byName;
   }
-  return skins.find((s) => s.id === st.sessionSkinId) || skins.find((s) => s.isBase) || skins[0];
+  return selected || skins.find((s) => s.isBase) || skins[0];
 }
 
 // ---------- mounting ----------
