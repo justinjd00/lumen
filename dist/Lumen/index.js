@@ -1339,8 +1339,8 @@ input:focus-visible + .lu-toggle-box { outline: 2px solid var(--lu-accent); outl
 .lu-ms-chip .lu-icon { width: 15px; height: 15px; }
 .lu-ms-chip:hover { border-color: var(--lu-gold-2); }
 .lu-ms-chip.is-off { color: var(--lu-lose); border-color: var(--lu-lose); }
-.lu-ms-editing .parties-game-navs-item { padding-right: 26px !important; }
-.parties-game-navs-item .lu-ms-chip { top: 50%; right: 0; width: 20px; height: 20px; margin-top: -10px; }
+/* Tabs have a fixed width in the client: the eye sits centred below the label. */
+.parties-game-navs-item .lu-ms-chip { top: calc(100% - 2px); right: auto; left: 50%; width: 20px; height: 20px; margin-left: -10px; }
 .lu-ms-packed { justify-content: flex-start !important; }
 .lu-ms-packed > .game-type-card { margin-right: 36px !important; }
 .parties-game-type-card-category-div .lu-ms-chip { top: 50%; right: 6px; margin-top: -12px; }
