@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumen preview harness</title>
+<style>
+  /* Stand-ins for the client's own fonts and surfaces. The real client
+     defines --font-display (Beaufort) and --font-body (Spiegel). */
+  @font-face { font-family: "Mock Display"; src: url("/node_modules/@fontsource/cinzel/files/cinzel-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Mock Body"; src: url("/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Mock Body"; src: url("/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "Mock Body"; src: url("/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+  :root { --font-display: "Mock Display", serif; --font-body: "Mock Body", sans-serif; }
+  html, body { margin: 0; height: 100%; background: #010a13; color: #f0e6d2; font-family: var(--font-body); overflow: hidden; }
+  .client-nav { position: absolute; inset: 0 0 auto 0; height: 80px; display: flex; align-items: center; gap: 28px; padding: 0 24px; background: linear-gradient(#0a1428, #010a13); border-bottom: 1px solid #463714; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #cdbe91; }
+  .client-play { padding: 10px 26px; border: 2px solid #0596aa; color: #cdfafa; }
+  .client-home { position: absolute; inset: 80px 0 0 0; background: url("/lol-game-data/assets/ASSETS/Characters/Ahri/Skins/Skin27/Images/ahri_splash_centered_27.jpg") center/cover; filter: brightness(.5); }
+
+  .champion-select { position: absolute; inset: 0; font-family: var(--font-body); }
+  .uikit-background-switcher { position: absolute; inset: 0; background: url("/lol-game-data/assets/v1/champion-splashes/222/222000.jpg") center/cover, #0a1428; filter: blur(2px) brightness(.4); }
+  .cs-header { position: absolute; top: 18px; left: 0; right: 0; text-align: center; }
+  .cs-phase { font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f0e6d2; }
+  .cs-timer { margin-top: 4px; font-size: 34px; font-weight: 700; color: #f0e6d2; font-variant-numeric: tabular-nums; }
+  .cs-team { position: absolute; top: 96px; left: 24px; display: grid; gap: 10px; }
+  .cs-player { display: flex; align-items: center; gap: 12px; width: 230px; }
+  .cs-player img { width: 54px; height: 54px; border-radius: 50%; border: 2px solid #785a28; }
+  .cs-player b { display: block; font-size: 14px; color: #f0e6d2; }
+  .cs-player span { font-size: 12px; color: #a09b8c; }
+  .cs-player.me img { border-color: #c8aa6e; }
+  .cs-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; }
+  .skin-name-text { position: absolute; bottom: 150px; left: 0; right: 0; text-align: center; font-size: 18px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #f0e6d2; }
+  .skin-selection-carousel { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; }
+  .skin-selection-item { width: 64px; height: 64px; border: 2px solid #3c3c41; overflow: hidden; cursor: pointer; }
+  .skin-selection-item img { width: 100%; height: 100%; object-fit: cover; }
+  .skin-selection-item.skin-carousel-offset-2 { width: 82px; height: 82px; border-color: #c8aa6e; }
+  .skin-selection-item.disabled img { filter: grayscale(1) brightness(.6); }
+  .cs-lock { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); padding: 9px 44px; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #cdfafa; border: 2px solid #0596aa; background: #1e2328; }
+  .cs-chat { position: absolute; left: 24px; bottom: 16px; width: 300px; height: 120px; border-top: 1px solid #463714; font-size: 12px; color: #a09b8c; padding-top: 8px; }
+  .cs-loadout { position: absolute; right: 24px; bottom: 16px; display: flex; gap: 8px; }
+  .cs-loadout div { width: 40px; height: 40px; border: 1px solid #785a28; background: #1e2328; }
+
+  #mock-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 99999; display: grid; gap: 8px; font: 13px var(--font-body); }
+  .mock-toast { max-width: 360px; padding: 10px 14px; background: #1e2328; border: 1px solid #0596aa; color: #f0e6d2; }
+</style>
+</head>
+<body>
+<div id="mock-toasts"></div>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const scene = params.get("scene") || "vault";
+const champSkinParam = params.get("skin");
+
+// ---------- mock Pengu globals ----------
+window.Toast = {
+  success(msg) { const t = document.createElement("div"); t.className = "mock-toast"; t.textContent = msg; document.getElementById("mock-toasts").append(t); },
+  error(msg) { this.success("Error: " + msg); },
+};
+const listeners = new Map();
+const socket = {
+  observe(uri, fn) { if (!listeners.has(uri)) listeners.set(uri, []); listeners.get(uri).push(fn); return { disconnect() {} }; },
+  emit(uri, data, eventType = "Update") { (listeners.get(uri) || []).forEach((fn) => fn({ uri, data, eventType })); },
+};
+window.__mockSocket = socket;
+
+// ---------- mock account ----------
+const skins = await (await fetch("/lol-game-data/assets/v1/skins.json")).json();
+const OWNED = new Set([103001, 103004, 103007, 103014, 103015, 103042, 222002, 222004, 222013, 222029, 222062, 157006, 157010, 99008, 81009]);
+const MASTERY = { 222: 412000, 103: 286000, 157: 140000, 99: 61000, 81: 33000 };
+const priceFor = (r) => ({ kEpic: 1350, kLegendary: 1820, kUltimate: 3250, kExalted: 0, kTranscendent: 0, kMythic: 0, kRare: 975 })[r] ?? 750;
+const catalog = Object.values(skins).filter((s) => !s.isBase).map((s) => {
+  const cost = priceFor(s.rarity);
+  return { itemId: s.id, inventoryType: "CHAMPION_SKIN", owned: OWNED.has(s.id), prices: cost ? [{ currency: "RP", cost }] : (s.rarity === "kMythic" ? [{ currency: "lol_mythic_essence", cost: 125 }] : []) };
+});
+const inDays = (d) => new Date(Date.now() + d * 864e5).toISOString();
+const sale = (id, cost) => ({ item: { inventoryType: "CHAMPION_SKIN", itemId: id }, sale: { startDate: inDays(-2), endDate: inDays(4.4), prices: [{ currency: "RP", cost, discount: 0 }] } });
+const sales = [sale(222038, 675), sale(103066, 675), sale(222020, 540), sale(157036, 675), sale(99011, 487), sale(81020, 675), sale(266003, 390), sale(1005, 260), sale(238010, 675)];
+const offers = [{ id: "o1", skinId: 103027, championId: 103, originalPrice: 1820, discountPrice: 728, owned: false, revealed: true, expirationDate: inDays(9) }];
+const loot = [
+  { lootId: "CURRENCY_cosmetic", count: 2400, type: "CURRENCY" },
+  { lootId: "CURRENCY_mythic", count: 40, type: "CURRENCY" },
+  { lootId: "CHAMPION_SKIN_RENTAL_222051", type: "SKIN_RENTAL", storeItemId: 222051, count: 1, upgradeEssenceValue: 1050 },
+];
+const mastery = Object.entries(MASTERY).map(([id, pts]) => ({ championId: +id, championPoints: pts }));
+
+const session = (skinId) => ({ localPlayerCellId: 2, myTeam: [
+  { cellId: 0, championId: 157, selectedSkinId: 157000 }, { cellId: 1, championId: 99, selectedSkinId: 99000 },
+  { cellId: 2, championId: 222, selectedSkinId: skinId }, { cellId: 3, championId: 81, selectedSkinId: 81000 }, { cellId: 4, championId: 0, championPickIntent: 103 } ] });
+
+const routes = {
+  "/lol-catalog/v1/items/CHAMPION_SKIN": catalog,
+  "/lol-store/v1/catalog/sales": sales,
+  "/lol-yourshop/v1/offers": offers,
+  "/lol-loot/v1/player-loot": loot,
+  "/lol-champion-mastery/v1/local-player/champion-mastery": mastery,
+  "/lol-inventory/v1/wallet/RP": { RP: 1135 },
+  "/lol-champ-select/v1/session": scene === "champselect" ? session(222004) : null,
+};
+const realFetch = window.fetch.bind(window);
+window.fetch = async (input, init) => {
+  const url = typeof input === "string" ? input : input.url;
+  const path = url.split("?")[0];
+  if (path in routes) {
+    const body = routes[path];
+    return body === null ? new Response("", { status: 404 }) : new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+  if (path.startsWith("/lol-summoner/")) return new Response("", { status: 204 });
+  return realFetch(input, init);
+};
+
+if (params.get("fresh") !== "0") {
+  localStorage.setItem("lumen.wishlist", JSON.stringify([222038, 222051, 103027, 103097, 222060, 157036]));
+  localStorage.removeItem("lumen.seenSales");
+  localStorage.setItem("lumen.settings", JSON.stringify({ euroPer1000Rp: Number(params.get("eur") || 0), video: params.get("video") !== "0" }));
+}
+
+// ---------- scenes ----------
+function champSelectDom() {
+  const champSkins = Object.values(skins).filter((s) => Math.floor(s.id / 1000) === 222).sort((a, b) => a.id - b.id);
+  const center = champSkins.findIndex((s) => s.id === Number(champSkinParam || 222004));
+  const vis = [-2, -1, 0, 1, 2].map((o) => champSkins[(center + o + champSkins.length) % champSkins.length]);
+  const icon = (id) => `/lol-game-data/assets/v1/champion-icons/${id}.png`;
+  document.body.insertAdjacentHTML("beforeend", `
+  <div class="champion-select">
+    <div class="uikit-background-switcher"></div>
+    <div class="cs-header"><div class="cs-phase">Choose your loadout!</div><div class="cs-timer">24</div></div>
+    <div class="cs-team">
+      ${[[157, "Yasuo", "Mid"], [99, "Lux", "Support"], [222, "Jinx", "Bottom"], [81, "Ezreal", "Top"], [103, "Ahri", "Jungle"]].map(([id, n, r], i) => `<div class="cs-player ${i === 2 ? "me" : ""}"><img src="${icon(id)}"><div><b>${n}</b><span>${r}</span></div></div>`).join("")}
+    </div>
+    <div class="cs-bottom">
+      <div class="skin-name-text">${vis[2].name}</div>
+      <div class="skin-selection-carousel">${vis.map((s, i) => `<div class="skin-selection-item skin-carousel-offset-${i} ${OWNED.has(s.id) || s.isBase ? "" : "disabled"}"><img src="${s.tilePath}"></div>`).join("")}</div>
+      <div class="cs-lock">Lock In</div>
+    </div>
+    <div class="cs-chat">Ezreal: gl hf<br>Lux: mid jinx?</div>
+    <div class="cs-loadout"><div></div><div></div><div></div></div>
+  </div>`);
+}
+
+if (scene === "champselect") champSelectDom();
+else document.body.insertAdjacentHTML("beforeend", `<div class="client-nav"><span class="client-play">Play</span><span>Home</span><span>TFT</span><span>Collection</span><span>Store</span></div><div class="client-home"></div>`);
+
+const plugin = await import("/dist/Lumen/index.js");
+plugin.init({ socket });
+plugin.load();
+
+// Lumen waits 2.5 s for the client to settle; the harness can skip that.
+await window.Lumen.reload();
+if (scene === "champselect") {
+  socket.emit("/lol-champ-select/v1/session", session(222004));
+} else if (scene !== "home") {
+  const opts = { vault: {}, wishlist: { view: "wishlist" }, sales: { view: "sales" }, detail: { championId: 222, skinId: Number(params.get("skin") || 222060) }, ahri: { championId: 103 } }[scene] || {};
+  window.Lumen.open(opts);
+  if (params.get("settings") === "1") document.querySelector(".lu-top .lu-iconbtn").click();
+}
+window.__ready = true;
+</script>
+</body>
+</html>
